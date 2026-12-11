@@ -6,73 +6,69 @@
 <title>Paulo Vilches Kirmaÿr · Docencia técnica automotriz</title>
 <meta name="description" content="Paulo Vilches Kirmaÿr: instructor técnico automotriz y licenciado en Educación. Material interactivo, clases grabadas y currículum.">
 <meta name="claude:search" content="Portafolio docente con 51 recursos HTML interactivos de cinco asignaturas técnicas, semestre Primavera 2026. Pantalla de inicio limpia, sin buscador, con una cuadrícula de asignaturas al estilo de un escritorio GNOME; cada asignatura lista sus recursos por unidad y cada recurso se abre a pantalla completa con un botón discreto para volver.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: limpio y ordenado, como un escritorio Linux recién instalado.
-   IDEA: la cuadrícula de aplicaciones de GNOME: cada asignatura es una "app".
-   PICTURE: cinco íconos de asignatura grandes sobre fondo claro, mucho aire.
-   COLOUR and TYPE: paleta Adwaita (fondo #fafafa, tarjetas blancas, azul #3584e4); Cantarell.
-   LAYOUT: inicio centrado; asignatura como lista tipo Ajustes; recurso a pantalla completa con barra fina. */
-:root{color-scheme:light dark;--bg:light-dark(#fafafa,#1e1e1e);--card:light-dark(#fff,#2b2b2b);--ink:light-dark(#2e3436,#f2f2f2);--mute:light-dark(#77767b,#a8a8ad);--line:light-dark(#e2e2e4,#3a3a3a);--hov:light-dark(#f0f0f2,#353535);--blue:#3584e4}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Estilo técnico oscuro: fondo grafito, texto claro, acento ámbar como un instrumento de diagnóstico; IBM Plex Sans y Mono. */
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#16191c;--card:#1c2024;--ink:#e8e6e1;--soft:#b9b6ae;--mute:#8a8a85;--line:#2c3136;--hov:#22272c;--amb:#f0a020}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cantarell,"Ubuntu","Noto Sans",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Plex,"IBM Plex Sans",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 [hidden]{display:none!important}
+.mono{font-family:PlexMono,ui-monospace,monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.intro{max-width:640px;text-align:center}
-.bio{margin:16px 0 0;line-height:1.6}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-.links a{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
-.links a:hover{background:var(--hov)}
-.sec{margin:8px 0 -16px;font-size:18px;font-weight:700;color:var(--mute);text-align:center}
-.home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 20px 64px;gap:40px}
-.home h1{margin:0;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;text-align:center}
-.home .who{margin:10px 0 0;text-align:center;color:var(--mute)}
-.search{width:min(520px,100%);height:48px;padding:0 20px;border:1px solid var(--line);border-radius:24px;background:var(--card);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));gap:28px 36px;justify-content:center}
-.app{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 8px;border:0;border-radius:16px;background:none;cursor:pointer;text-align:center}
-.app:hover{background:var(--hov)}
-.ico{width:88px;height:88px;border-radius:22px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.12);background:linear-gradient(160deg,var(--c1),var(--c2))}
-.app b{font-size:15px;line-height:1.25;font-weight:400}
-.app small{color:var(--mute);font-size:13px}
-.foot{color:var(--mute);font-size:14px;text-align:center}
-.res{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-@media(max-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,140px));gap:20px}}
-@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,150px))}.ico{width:76px;height:76px;font-size:13px}}
+.home{max-width:860px;margin:0 auto;padding:64px 24px 72px}
+.home h1{margin:0;font-size:clamp(30px,4.5vw,42px);font-weight:600;line-height:1.1}
+.home .who{margin:8px 0 20px;color:var(--amb);font-family:PlexMono,monospace;font-size:15px}
+.bio{margin:0;color:var(--soft);max-width:720px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 52px}
+.links a,.links button{display:inline-flex;align-items:center;height:42px;padding:0 16px;border:1px solid #3a3f44;border-radius:4px;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+.links a:hover,.links button:hover,.links button[aria-expanded=true]{border-color:var(--amb);color:var(--amb)}
+.ct{margin:-34px 0 52px;color:var(--soft)}
+.ct button{margin-left:8px;height:32px;padding:0 12px;border:1px solid #3a3f44;border-radius:4px;background:none;cursor:pointer}
+.ct button:hover{border-color:var(--amb);color:var(--amb)}
+#co{margin-left:8px;color:var(--amb);font-size:14px}
+.sec{margin:0;padding-bottom:10px;border-bottom:1px solid var(--line);font:500 13px/1.4 PlexMono,monospace;letter-spacing:.5px;color:var(--amb)}
+.app{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:baseline;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.app:hover b{color:var(--amb)}
+.app .cod{font:500 14px PlexMono,monospace;color:var(--amb)}
+.app b{font-weight:400}
+.app small{font:14px PlexMono,monospace;color:var(--mute)}
+.foot{margin:28px 0 0;color:var(--mute);font-size:14px}
+@media(max-width:560px){.app{grid-template-columns:1fr auto;gap:2px 12px}.app .cod{grid-column:1/-1}}
 </style>
 <section class="home" id="home">
-<div class="intro"><h1>Paulo Vilches Kirmaÿr</h1><p class="who">Instructor técnico automotriz · Licenciado en Educación</p>
+<header><h1>Paulo Vilches Kirmaÿr</h1><p class="who">Instructor técnico automotriz · Licenciado en Educación</p>
 <p class="bio">26 años formando técnicos e ingenieros: docente en INACAP desde 2005 e instructor técnico de la red de concesionarios Ford Chile (GP Strategies) desde 2022. Diagnóstico electrónico, redes de comunicación, sistemas eléctricos y vehículos híbridos y eléctricos de alto voltaje.</p>
-<nav class="links"><a href="clases.html">Clases grabadas</a><a href="cv/CV_Paulo_Vilches_Kirmayr.pdf?v=20261211-1330" target="_blank" rel="noopener">Currículum (PDF)</a><a href="mailto:pvilchesk@gmail.com">Contacto</a></nav></div>
+<nav class="links"><a href="clases.html">Clases grabadas</a><a href="cv/CV_Paulo_Vilches_Kirmayr.pdf?v=20261211-1330" target="_blank" rel="noopener">Currículum (PDF)</a><button type="button" id="ctb" aria-expanded="false" aria-controls="ct">Contacto</button></nav>
+<p class="ct" id="ct" hidden>Correo: <span class="mono" id="cm">pvilchesk@gmail.com</span> <button type="button" id="cc">Copiar</button> <span id="co" role="status"></span></p></header>
 <h2 class="sec">Material interactivo · Primavera 2026</h2>
-<div class="grid" id="grid"></div>
+<div id="grid"></div>
 <p class="foot" id="foot"></p>
 </section>
 
 <style>
-.page{max-width:760px;margin:0 auto;padding:24px 20px 64px}
-.back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:8px;background:var(--hov);cursor:pointer}
-.ph{display:flex;align-items:center;gap:18px;margin:28px 0 24px}
-.ph .ico{width:64px;height:64px;border-radius:16px;font-size:13px;flex:none}
-.ph h2{margin:0;font-size:26px;line-height:1.15}
-.ph p{margin:4px 0 0;color:var(--mute)}
-.u{margin:28px 0 8px;font-size:15px;font-weight:700;color:var(--mute)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.it{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 18px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
-.box .it:first-child{border-top:0}
-.it:hover{background:var(--hov)}
+.page{max-width:860px;margin:0 auto;padding:28px 24px 72px}
+.back{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #3a3f44;border-radius:4px;background:none;cursor:pointer}
+.back:hover{border-color:var(--amb);color:var(--amb)}
+.ph{margin:32px 0 20px}
+.ph .cod{font:500 14px PlexMono,monospace;color:var(--amb)}
+.ph h2{margin:4px 0 0;font-size:28px;font-weight:600;line-height:1.15}
+.ph p{margin:6px 0 0;color:var(--mute);font:14px PlexMono,monospace}
+.u{margin:32px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line);font:500 13px PlexMono,monospace;color:var(--amb)}
+.it{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.it:hover span{color:var(--amb)}
 .it span{flex:1}
-.it em{flex:none;font-style:normal;font-size:13px;color:var(--mute)}
-.it em.Evaluación{color:#c01c28}
+.it em{flex:none;font:normal 13px PlexMono,monospace;color:var(--mute)}
 .it::after{content:"›";color:var(--mute);font-size:20px}
 </style>
 <section class="page" id="subj" hidden></section>
@@ -80,7 +76,7 @@ button,input{font:inherit;color:inherit}
 <style>
 .view{position:fixed;inset:0;background:#fff}
 .view iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.fb{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(36,36,36,.55);color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.45;transition:opacity .2s;backdrop-filter:blur(4px)}
+.fb{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(22,25,28,.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.45;transition:opacity .2s;backdrop-filter:blur(4px)}
 .fb:hover,.fb:focus-visible{opacity:1}
 </style>
 <section class="view" id="view" hidden>
@@ -100,12 +96,12 @@ const order=[];for(const c of codes)for(const x of D.m.filter(y=>y.c===c).sort((
 const hid=f=>f.replace(/\.html$/,'').replace(/[^A-Za-z0-9-]/g,'-');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const row=x=>`<button class="it" type="button" data-f="${esc(x.f)}"><span>${esc(x.t)}</span><em class="${esc(x.k)}">${esc(x.k)}</em></button>`;
-$('grid').innerHTML=codes.map(c=>`<button class="app" type="button" data-c="${c}">${ico(c)}<b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></button>`).join('');
+$('grid').innerHTML=codes.map(c=>`<button class="app" type="button" data-c="${c}"><span class="cod">${esc(c)}</span><b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></button>`).join('');
 $('foot').textContent=`${D.m.length} recursos · funcionan en el navegador, sin instalar nada`;
 function show(id){for(const s of ['home','subj','view'])$(s).hidden=s!==id;document.body.style.overflow=id==='view'?'hidden':''}
-function home(){document.title='Material interactivo P-2026';show('home');$('vf').src='about:blank'}
+function home(){document.title='Paulo Vilches Kirmaÿr · Docencia técnica automotriz';show('home');$('vf').src='about:blank'}
 function subj(c){
-const g=order.filter(x=>x.c===c);let h=`<button class="back" type="button" data-go="inicio">‹ Asignaturas</button><div class="ph">${ico(c)}<div><h2>${esc(D.s[c])}</h2><p>${esc(c)} · ${g.length} recursos</p></div></div>`;
+const g=order.filter(x=>x.c===c);let h=`<button class="back" type="button" data-go="inicio">‹ Asignaturas</button><div class="ph"><span class="cod">${esc(c)}</span><h2>${esc(D.s[c])}</h2><p>${g.length} recursos</p></div>`;
 for(const u of [...new Set(g.map(x=>x.u))])h+=`<h3 class="u">Unidad ${u}</h3><div class="box">${g.filter(x=>x.u===u).map(row).join('')}</div>`;
 $('subj').innerHTML=h;show('subj');$('vf').src='about:blank';scrollTo(0,0)}
 function view(f){const x=D.m.find(y=>y.f===f);if(!x)return home();
@@ -118,6 +114,8 @@ if(a.dataset.c)go(a.dataset.c);else if(a.dataset.f){fsOn();go(hid(a.dataset.f))}
 const fsOn=()=>{try{const r=document.documentElement.requestFullscreen?.();if(r)r.catch(()=>{})}catch(e){}};
 const fsOff=()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
 $('vb').onclick=()=>{fsOff();const x=D.m.find(y=>hid(y.f)===location.hash.slice(1));go(x?x.c:'inicio')};
+$('ctb').onclick=()=>{const o=$('ct').hidden;$('ct').hidden=!o;$('ctb').setAttribute('aria-expanded',String(o))};
+$('cc').onclick=async()=>{const m=$('cm').textContent;try{await navigator.clipboard.writeText(m);$('co').textContent='Copiado'}catch(e){const r=document.createRange();r.selectNodeContents($('cm'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('co').textContent='Selecciónalo y cópialo'}};
 addEventListener('hashchange',route);
 route();
 }

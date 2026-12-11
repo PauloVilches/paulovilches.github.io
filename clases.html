@@ -2,42 +2,47 @@
 <html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clases grabadas · Paulo Vilches Kirmaÿr</title>
 <meta name="description" content="Clases remotas grabadas 2020–2021, ordenadas por asignatura y tema.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fafafa,#1e1e1e);--card:light-dark(#fff,#2b2b2b);--ink:light-dark(#2e3436,#f2f2f2);--mute:light-dark(#77767b,#a8a8ad);--line:light-dark(#e2e2e4,#3a3a3a);--hov:light-dark(#f0f0f2,#353535);--blue:#3584e4}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#16191c;--ink:#e8e6e1;--soft:#b9b6ae;--mute:#8a8a85;--line:#2c3136;--amb:#f0a020}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cantarell,"Ubuntu","Noto Sans",system-ui,sans-serif}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.page{max-width:760px;margin:0 auto;padding:24px 20px 64px}
-.back{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:8px;background:var(--hov);color:var(--ink);text-decoration:none}
-h1{margin:28px 0 4px;font-size:clamp(26px,4vw,34px);line-height:1.15}
-.lead{margin:0 0 8px;color:var(--mute)}
-.asig{margin-top:36px}
-h2{margin:0;font-size:22px}
-.meta{margin:2px 0 0;color:var(--mute);font-size:14px}
-h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.it{display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 18px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
-.box .it:first-child{border-top:0}
-.it:hover{background:var(--hov)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Plex,system-ui,sans-serif}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+a{color:inherit}
+.page{max-width:860px;margin:0 auto;padding:28px 24px 72px}
+.back{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #3a3f44;border-radius:4px;text-decoration:none}
+.back:hover{border-color:var(--amb);color:var(--amb)}
+h1{margin:32px 0 6px;font-size:clamp(28px,4vw,38px);font-weight:600;line-height:1.15}
+.lead{margin:0;color:var(--soft)}
+.asig{margin-top:44px}
+h2{margin:0;font-size:22px;font-weight:600}
+.meta{margin:4px 0 0;color:var(--amb);font:14px PlexMono,monospace}
+h3{margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line);font:500 13px PlexMono,monospace;color:var(--mute)}
+.it{display:flex;align-items:center;gap:14px;min-height:52px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.it:hover span{color:var(--amb)}
 .it span{flex:1}
-.it em{flex:none;font-style:normal;font-size:13px;color:var(--mute);text-align:right}
+.it em{flex:none;font:normal 13px PlexMono,monospace;color:var(--mute);text-align:right}
 .it::after{content:"↗";color:var(--mute)}
-.note{margin-top:36px;color:var(--mute);font-size:14px}
+.note{margin-top:44px;color:var(--mute);font-size:14px}
+.note a{color:var(--amb)}
 @media(max-width:520px){.it{flex-wrap:wrap;gap:2px 10px}.it em{text-align:left;order:3;flex-basis:100%}}
 </style></head><body><main class="page">
 <a class="back" href="./">‹ Inicio</a>
 <h1>Clases grabadas</h1>
 <p class="lead">79 clases remotas de 2020 y 2021, unas 120 horas, ordenadas por asignatura y tema. Cada una abre en YouTube.</p>
 <section class="asig"><h2>Diagnóstico Electrónico de Motores</h2><p class="meta">41 clases · 60 h</p>
-<h3>Inyección gasolina y sensores</h3><div class="box">
+<h3>Inyección gasolina y sensores</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=6QU7LnbuSuA" target="_blank" rel="noopener"><span>Sistema de Inyección Multipunto (MPI) y Electude</span><em>22-03-2021 · 1 h 06 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=Ws5nChRj9X0" target="_blank" rel="noopener"><span>Circuito de Combustible y Electude</span><em>24-03-2021 · 1 h 27 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=Ppad-ytDgG8" target="_blank" rel="noopener"><span>Diagnóstico del sistema MPI y Electude</span><em>29-03-2021 · 1 h 22 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=-jNfNfW8SVU" target="_blank" rel="noopener"><span>Clase práctica: diagnóstico de sensores, osciloscopio y simulador Electude</span><em>07-06-2021 · 1 h 18 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=4VDjJeOs9mU" target="_blank" rel="noopener"><span>Cierre y Repaso de Inyección</span><em>14-06-2021 · 39 min</em></a>
 </div>
-<h3>Inyección diésel y Common Rail</h3><div class="box">
+<h3>Inyección diésel y Common Rail</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=6jgLHF4Qzt8" target="_blank" rel="noopener"><span>Sistemas Diésel y Bomba de Émbolo en Línea</span><em>31-03-2021 · 1 h 19 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=ONcAl69xmnM" target="_blank" rel="noopener"><span>Bombas de Inyección Diésel y Electude</span><em>05-04-2021 · 1 h 24 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=CK3w-qIupA4" target="_blank" rel="noopener"><span>Sensor de Alzada de Aguja e Inyector Bomba</span><em>07-04-2021 · 1 h 25 min</em></a>
@@ -48,7 +53,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 <a class="it" href="https://www.youtube.com/watch?v=0FBDGpWv8wc" target="_blank" rel="noopener"><span>El Inyector Common Rail por Dentro</span><em>28-04-2021 · 1 h 18 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=Tr6XyVChlwI" target="_blank" rel="noopener"><span>Sensor de Presión de Riel y Combustión</span><em>03-05-2021 · 1 h 16 min</em></a>
 </div>
-<h3>Combustión, emisiones y lambda</h3><div class="box">
+<h3>Combustión, emisiones y lambda</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=nwK3Qq2g54U" target="_blank" rel="noopener"><span>Lazo Abierto/Cerrado, AdBlue y DPF</span><em>12-04-2021 · 1 h 01 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=YyHUtgnzN9U" target="_blank" rel="noopener"><span>Combustión y Factor Lambda</span><em>05-05-2021 · 54 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=_KO8Oa8N8T0" target="_blank" rel="noopener"><span>Gases de Escape y Válvula PCV</span><em>10-05-2021 · 1 h 07 min</em></a>
@@ -60,7 +65,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 <a class="it" href="https://www.youtube.com/watch?v=KKOiu7adzHs" target="_blank" rel="noopener"><span>Válvula EGR y Reducción de NOx</span><em>31-05-2021 · 1 h 10 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=GNJZgHKpUMQ" target="_blank" rel="noopener"><span>DPF y Sonda Lambda Banda Ancha</span><em>02-06-2021 · 1 h 06 min</em></a>
 </div>
-<h3>Otras secciones (2020–2021)</h3><div class="box">
+<h3>Otras secciones (2020–2021)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=5CxRkwqgMx8" target="_blank" rel="noopener"><span>Sección 742D</span><em>30-09-2020 · 1 h 45 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=jZ9AnmAgmrw" target="_blank" rel="noopener"><span>Clase sin sección indicada</span><em>30-09-2020 · 1 h 38 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=E8MoHp7Z8ME" target="_blank" rel="noopener"><span>Sección 750V</span><em>01-10-2020 · 1 h 42 min</em></a>
@@ -81,7 +86,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 </div>
 </section>
 <section class="asig"><h2>Electrónica Automotriz</h2><p class="meta">25 clases · 43 h</p>
-<h3>Clases 2021 (sección 730)</h3><div class="box">
+<h3>Clases 2021 (sección 730)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=TD_uxax-XfQ" target="_blank" rel="noopener"><span>Clase sin sección indicada</span><em>15-03-2021 · 1 h 30 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=306w17HIbAY" target="_blank" rel="noopener"><span>Clase sin sección indicada</span><em>22-03-2021 · 1 h 39 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=CXutTJ2ELm8" target="_blank" rel="noopener"><span>Clase 4</span><em>29-03-2021 · 2 h 02 min</em></a>
@@ -89,7 +94,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 <a class="it" href="https://www.youtube.com/watch?v=Eig9Xyf824s" target="_blank" rel="noopener"><span>Clase 6</span><em>12-04-2021 · 1 h 42 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=9SYO4oocyCA" target="_blank" rel="noopener"><span>Clase 7</span><em>19-04-2021 · 2 h 02 min</em></a>
 </div>
-<h3>Clases 2021 (sección 730B)</h3><div class="box">
+<h3>Clases 2021 (sección 730B)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=qAnjcI0y9DE" target="_blank" rel="noopener"><span>Clase 1</span><em>22-04-2021 · 1 h 30 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=bCIDYcI8GJI" target="_blank" rel="noopener"><span>Clase 2</span><em>29-04-2021 · 1 h 47 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=-swZCEMGTRE" target="_blank" rel="noopener"><span>Clase 3</span><em>06-05-2021 · 1 h 30 min</em></a>
@@ -101,7 +106,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 <a class="it" href="https://www.youtube.com/watch?v=bNM-96k45tA" target="_blank" rel="noopener"><span>Clase 9</span><em>17-06-2021 · 2 h 11 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=vIfHiRJoDWM" target="_blank" rel="noopener"><span>Clase 10</span><em>01-07-2021 · 1 h 47 min</em></a>
 </div>
-<h3>Clases 2021 (sección 731A)</h3><div class="box">
+<h3>Clases 2021 (sección 731A)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=wFZfaS-YuCg" target="_blank" rel="noopener"><span>Clase 1</span><em>23-04-2021 · 58 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=WUjhMxI5ovk" target="_blank" rel="noopener"><span>Clase 2</span><em>30-04-2021 · 1 h 52 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=a2NjyPRTpao" target="_blank" rel="noopener"><span>Clase 3</span><em>07-05-2021 · 1 h 05 min</em></a>
@@ -114,7 +119,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 </div>
 </section>
 <section class="asig"><h2>Diagnóstico Electrónico de Sistemas Complementarios</h2><p class="meta">11 clases · 12 h</p>
-<h3>Clases 2020 (sección 702D)</h3><div class="box">
+<h3>Clases 2020 (sección 702D)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=2AELlkWqm2E" target="_blank" rel="noopener"><span>Clase 2</span><em>03-04-2020 · 1 h 09 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=a_V6XFPwkH8" target="_blank" rel="noopener"><span>Clase 3</span><em>17-04-2020 · 1 h 08 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=Sz2XPX6yMio" target="_blank" rel="noopener"><span>Clase 4</span><em>24-04-2020 · 1 h 22 min</em></a>
@@ -129,7 +134,7 @@ h3{margin:22px 0 8px;font-size:15px;color:var(--mute)}
 </div>
 </section>
 <section class="asig"><h2>Electricidad Automotriz</h2><p class="meta">2 clases · 5 h</p>
-<h3>Motor de arranque (2020)</h3><div class="box">
+<h3>Motor de arranque (2020)</h3><div>
 <a class="it" href="https://www.youtube.com/watch?v=Xc4lI6QZN-M" target="_blank" rel="noopener"><span>Motor de arranque</span><em>25-08-2020 · 2 h 10 min</em></a>
 <a class="it" href="https://www.youtube.com/watch?v=f26aQASxf_0" target="_blank" rel="noopener"><span>Motor de arranque</span><em>01-09-2020 · 2 h 30 min</em></a>
 </div>
