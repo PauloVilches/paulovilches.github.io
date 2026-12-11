@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paulo Vilches Kirmaÿr · Docencia técnica automotriz</title>
+<meta name="description" content="Paulo Vilches Kirmaÿr: instructor técnico automotriz y licenciado en Educación. Material interactivo, clases grabadas y currículum.">
+<meta name="claude:search" content="Portafolio docente con 51 recursos HTML interactivos de cinco asignaturas técnicas, semestre Primavera 2026. Pantalla de inicio limpia, sin buscador, con una cuadrícula de asignaturas al estilo de un escritorio GNOME; cada asignatura lista sus recursos por unidad y cada recurso se abre a pantalla completa con un botón discreto para volver.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: limpio y ordenado, como un escritorio Linux recién instalado.
+   IDEA: la cuadrícula de aplicaciones de GNOME: cada asignatura es una "app".
+   PICTURE: cinco íconos de asignatura grandes sobre fondo claro, mucho aire.
+   COLOUR and TYPE: paleta Adwaita (fondo #fafafa, tarjetas blancas, azul #3584e4); Cantarell.
+   LAYOUT: inicio centrado; asignatura como lista tipo Ajustes; recurso a pantalla completa con barra fina. */
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#1e1e1e);--card:light-dark(#fff,#2b2b2b);--ink:light-dark(#2e3436,#f2f2f2);--mute:light-dark(#77767b,#a8a8ad);--line:light-dark(#e2e2e4,#3a3a3a);--hov:light-dark(#f0f0f2,#353535);--blue:#3584e4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cantarell,"Ubuntu","Noto Sans",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.intro{max-width:640px;text-align:center}
+.bio{margin:16px 0 0;line-height:1.6}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.links a{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.links a:hover{background:var(--hov)}
+.sec{margin:8px 0 -16px;font-size:18px;font-weight:700;color:var(--mute);text-align:center}
+.home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 20px 64px;gap:40px}
+.home h1{margin:0;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;text-align:center}
+.home .who{margin:10px 0 0;text-align:center;color:var(--mute)}
+.search{width:min(520px,100%);height:48px;padding:0 20px;border:1px solid var(--line);border-radius:24px;background:var(--card);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));gap:28px 36px;justify-content:center}
+.app{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 8px;border:0;border-radius:16px;background:none;cursor:pointer;text-align:center}
+.app:hover{background:var(--hov)}
+.ico{width:88px;height:88px;border-radius:22px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.12);background:linear-gradient(160deg,var(--c1),var(--c2))}
+.app b{font-size:15px;line-height:1.25;font-weight:400}
+.app small{color:var(--mute);font-size:13px}
+.foot{color:var(--mute);font-size:14px;text-align:center}
+.res{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media(max-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,140px));gap:20px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,150px))}.ico{width:76px;height:76px;font-size:13px}}
+</style>
+<section class="home" id="home">
+<div class="intro"><h1>Paulo Vilches Kirmaÿr</h1><p class="who">Instructor técnico automotriz · Licenciado en Educación</p>
+<p class="bio">26 años formando técnicos e ingenieros: docente en INACAP desde 2005 e instructor técnico de la red de concesionarios Ford Chile (GP Strategies) desde 2022. Diagnóstico electrónico, redes de comunicación, sistemas eléctricos y vehículos híbridos y eléctricos de alto voltaje.</p>
+<nav class="links"><a href="clases.html">Clases grabadas</a><a href="cv/CV_Paulo_Vilches_Kirmayr.pdf" target="_blank" rel="noopener">Currículum (PDF)</a><a href="mailto:pvilchesk@gmail.com">Contacto</a></nav></div>
+<h2 class="sec">Material interactivo · Primavera 2026</h2>
+<div class="grid" id="grid"></div>
+<p class="foot" id="foot"></p>
+</section>
+
+<style>
+.page{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+.back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:8px;background:var(--hov);cursor:pointer}
+.ph{display:flex;align-items:center;gap:18px;margin:28px 0 24px}
+.ph .ico{width:64px;height:64px;border-radius:16px;font-size:13px;flex:none}
+.ph h2{margin:0;font-size:26px;line-height:1.15}
+.ph p{margin:4px 0 0;color:var(--mute)}
+.u{margin:28px 0 8px;font-size:15px;font-weight:700;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.it{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 18px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.box .it:first-child{border-top:0}
+.it:hover{background:var(--hov)}
+.it span{flex:1}
+.it em{flex:none;font-style:normal;font-size:13px;color:var(--mute)}
+.it em.Evaluación{color:#c01c28}
+.it::after{content:"›";color:var(--mute);font-size:20px}
+</style>
+<section class="page" id="subj" hidden></section>
+
+<style>
+.view{position:fixed;inset:0;background:#fff}
+.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fb{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(36,36,36,.55);color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.45;transition:opacity .2s;backdrop-filter:blur(4px)}
+.fb:hover,.fb:focus-visible{opacity:1}
+</style>
+<section class="view" id="view" hidden>
+<iframe id="vf" title="Recurso"></iframe>
+<button type="button" class="fb" id="vb" aria-label="Volver a la lista">‹</button>
+</section>
+
+<script>
+{
+const D={"s": {"GMEA23": "Electrónica Aplicada a Maquinaria Pesada", "GMMC61": "Monitoreo de Condición en Maquinaria II", "MASE22": "Sistemas Eléctricos del Automóvil", "MASM43": "Sistemas Multiplexados de Seguridad y Confortabilidad", "MFB503": "Gestión de Riesgos del Área de Trabajo"}, "m": [{"f": "GMEA23_U1_Compuertas_Logicas.html", "t": "Compuertas lógicas: del sensor al actuador", "c": "GMEA23", "u": 1, "k": "Contenido"}, {"f": "GMEA23_U1_Cuestionario_Repaso_UA1.html", "t": "Repaso Unidad 1", "c": "GMEA23", "u": 1, "k": "Cuestionario"}, {"f": "GMEA23_U1_Rectificacion_Interactivo.html", "t": "Del protoboard al puente rectificador", "c": "GMEA23", "u": 1, "k": "Contenido"}, {"f": "GMEA23_U1_TP1_Taller.html", "t": "Taller de circuitos", "c": "GMEA23", "u": 1, "k": "Taller"}, {"f": "GMEA23_U1_Transistor_TIP122.html", "t": "El transistor: amplificador e interruptor", "c": "GMEA23", "u": 1, "k": "Contenido"}, {"f": "GMEA23_U2_Actuadores.html", "t": "Actuadores: cómo los comanda la ECM", "c": "GMEA23", "u": 2, "k": "Contenido"}, {"f": "GMEA23_U2_Sensores.html", "t": "Sensores: qué informan a la ECM y cómo se miden", "c": "GMEA23", "u": 2, "k": "Contenido"}, {"f": "GMEA23_U2_Sensores_Gestion.html", "t": "Sensores para calcular el combustible", "c": "GMEA23", "u": 2, "k": "Contenido"}, {"f": "GMEA23_U3_Unidades_Control.html", "t": "Unidades de control y comunicación", "c": "GMEA23", "u": 3, "k": "Contenido"}, {"f": "GMMC61_U1_TD2_Ondas_y_Snell.html", "t": "Ondas en el acero", "c": "GMMC61", "u": 1, "k": "Contenido"}, {"f": "GMMC61_U2_DAC_DGS.html", "t": "Leer un informe de ultrasonido", "c": "GMMC61", "u": 2, "k": "Contenido"}, {"f": "GMMC61_U2_S5_Dimensionamiento.html", "t": "Simulador A-Scan", "c": "GMMC61", "u": 2, "k": "Contenido"}, {"f": "GMMC61_U3_Ensayo_EVA3.html", "t": "Ensayo EVA3", "c": "GMMC61", "u": 3, "k": "Cuestionario"}, {"f": "GMMC61_U3_S10_Vibraciones.html", "t": "Forma de onda de la vibración", "c": "GMMC61", "u": 3, "k": "Contenido"}, {"f": "GMMC61_U3_S11_Transductores.html", "t": "Transductores de vibración", "c": "GMMC61", "u": 3, "k": "Contenido"}, {"f": "GMMC61_U3_S12_Componentes.html", "t": "Componentes de maquinaria", "c": "GMMC61", "u": 3, "k": "Contenido"}, {"f": "GMMC61_U3_S13_Desbalanceo_Desalineacion.html", "t": "Desbalanceo y desalineación", "c": "GMMC61", "u": 3, "k": "Contenido"}, {"f": "GMMC61_U4_Act1_Medidor_Analizador.html", "t": "Act. 1 · Medidor y analizador", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "GMMC61_U4_Act2_Montaje_Acelerometro.html", "t": "Act. 2 · Montaje del acelerómetro", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "GMMC61_U4_Act3_Rutas_de_medicion.html", "t": "Act. 3 · Rutas de medición", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "GMMC61_U4_Act4_Rutas_con_software.html", "t": "Act. 4 · Rutas con software y analizador", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "GMMC61_U4_Act5_Senales_analisis_espectral.html", "t": "Act. 5 · Señales para el análisis espectral", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "GMMC61_U4_Act6_Analisis_de_fases.html", "t": "Act. 6 · Análisis de fases", "c": "GMMC61", "u": 4, "k": "Contenido"}, {"f": "MASE22_U1_TD2_Instrumentos.html", "t": "El multímetro en el vehículo", "c": "MASE22", "u": 1, "k": "Contenido"}, {"f": "MASE22_U1_TP1_Taller.html", "t": "Taller de circuitos", "c": "MASE22", "u": 1, "k": "Taller"}, {"f": "MASE22_U2_S1_Bateria12V.html", "t": "Batería de 12 V por dentro", "c": "MASE22", "u": 2, "k": "Contenido"}, {"f": "MASE22_U2_S1_Bateria12V_Cuestionario.html", "t": "Cuestionario batería 12 V", "c": "MASE22", "u": 2, "k": "Cuestionario"}, {"f": "MASE22_U2_S2_Baterias_Construccion.html", "t": "Baterías según su construcción", "c": "MASE22", "u": 2, "k": "Contenido"}, {"f": "MASE22_U2_S3_Analizador_Bateria.html", "t": "Analizador de batería", "c": "MASE22", "u": 2, "k": "Contenido"}, {"f": "MASM43_U1_Diagnostico_CAN_DLC.html", "t": "Diagnóstico de red CAN en el DLC", "c": "MASM43", "u": 1, "k": "Contenido"}, {"f": "MASM43_U2_S6_Climatizacion_Fundamentos.html", "t": "Climatización: fundamentos y ciclo de refrigeración", "c": "MASM43", "u": 2, "k": "Contenido"}, {"f": "MASM43_U2_S6_Cuestionario_Climatizacion.html", "t": "Cuestionario: climatización, fundamentos", "c": "MASM43", "u": 2, "k": "Cuestionario"}, {"f": "MASM43_U2_S7_Calefaccion_Refrigeracion_Motor.html", "t": "Calefacción y refrigeración del motor", "c": "MASM43", "u": 2, "k": "Contenido"}, {"f": "MASM43_U2_Taller_Carga_AC.html", "t": "Taller de aire acondicionado: recuperación, vacío y carga", "c": "MASM43", "u": 2, "k": "Taller"}, {"f": "MASM43_U3_S10_Seguridad_Pasiva.html", "t": "Seguridad pasiva: física del choque, carrocería y SRS", "c": "MASM43", "u": 3, "k": "Contenido"}, {"f": "MASM43_U4_S13_ABS_ASR_ESP.html", "t": "Seguridad activa: ABS, ASR y ESP", "c": "MASM43", "u": 4, "k": "Contenido"}, {"f": "MASM43_U4_S14_Direccion_Electrica_EPS.html", "t": "Dirección eléctrica (EPS)", "c": "MASM43", "u": 4, "k": "Contenido"}, {"f": "MFB503_U1_S5_ISO45001.html", "t": "ISO 45001:2018 en mantenimiento", "c": "MFB503", "u": 1, "k": "Contenido"}, {"f": "MFB503_U2_S11_Gestion_Ambiental.html", "t": "Gestión ambiental en mantenimiento", "c": "MFB503", "u": 2, "k": "Contenido"}]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+const codes=Object.keys(D.s),kinds=['Contenido','Taller','Cuestionario','Evaluación'];
+const col={GMEA23:['#62a0ea','#1c71d8'],GMMC61:['#57e389','#26a269'],MASE22:['#ffbe6f','#e66100'],MASM43:['#c061cb','#813d9c'],MFB503:['#f66151','#c01c28']};
+const ico=c=>`<div class="ico" style="--c1:${col[c][0]};--c2:${col[c][1]}">${esc(c)}</div>`;
+const order=[];for(const c of codes)for(const x of D.m.filter(y=>y.c===c).sort((a,b)=>a.u-b.u||kinds.indexOf(a.k)-kinds.indexOf(b.k)))order.push(x);
+const hid=f=>f.replace(/\.html$/,'').replace(/[^A-Za-z0-9-]/g,'-');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const row=x=>`<button class="it" type="button" data-f="${esc(x.f)}"><span>${esc(x.t)}</span><em class="${esc(x.k)}">${esc(x.k)}</em></button>`;
+$('grid').innerHTML=codes.map(c=>`<button class="app" type="button" data-c="${c}">${ico(c)}<b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></button>`).join('');
+$('foot').textContent=`${D.m.length} recursos · funcionan en el navegador, sin instalar nada`;
+function show(id){for(const s of ['home','subj','view'])$(s).hidden=s!==id;document.body.style.overflow=id==='view'?'hidden':''}
+function home(){document.title='Material interactivo P-2026';show('home');$('vf').src='about:blank'}
+function subj(c){
+const g=order.filter(x=>x.c===c);let h=`<button class="back" type="button" data-go="inicio">‹ Asignaturas</button><div class="ph">${ico(c)}<div><h2>${esc(D.s[c])}</h2><p>${esc(c)} · ${g.length} recursos</p></div></div>`;
+for(const u of [...new Set(g.map(x=>x.u))])h+=`<h3 class="u">Unidad ${u}</h3><div class="box">${g.filter(x=>x.u===u).map(row).join('')}</div>`;
+$('subj').innerHTML=h;show('subj');$('vf').src='about:blank';scrollTo(0,0)}
+function view(f){const x=D.m.find(y=>y.f===f);if(!x)return home();
+const u='m/'+encodeURIComponent(f);if(!$('vf').src.endsWith(u))$('vf').src=u;document.title=x.t;show('view')}
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+if(D.s[h])return subj(h);const x=D.m.find(y=>hid(y.f)===h);if(x)return view(x.f);home()}
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-c],[data-f],[data-go]');if(!a)return;
+if(a.dataset.c)go(a.dataset.c);else if(a.dataset.f){fsOn();go(hid(a.dataset.f))}else go('inicio')});
+const fsOn=()=>{try{const r=document.documentElement.requestFullscreen?.();if(r)r.catch(()=>{})}catch(e){}};
+const fsOff=()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+$('vb').onclick=()=>{fsOff();const x=D.m.find(y=>hid(y.f)===location.hash.slice(1));go(x?x.c:'inicio')};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

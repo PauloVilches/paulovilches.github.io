@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Transductores de vibración · GMMC61 Monitoreo de Condición en Maquinaria II">
+<title>Transductores de vibración · GMMC61 U3 S11</title>
+<style>
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">GMMC61 <span>· U3 · Semana 11</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 9</span>
+</div>
+
+<div class="wrap">
+
+<!-- ============ PORTADA ============ -->
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 3 · Fundamentos del análisis de vibraciones</div>
+  <h1>El sensor decide qué alcanzas a ver</h1>
+  <p>Una vibración mal captada se analiza mal, por bueno que sea el analizador. Acá vas a montar un acelerómetro de cuatro formas distintas, leer su salida en milivolts y cambiarlo por un sensor sin contacto para ver qué magnitud convierte cada uno en señal eléctrica.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 min</b></div>
+    <div>🎛 <b>9 pasos, un control por paso</b></div>
+    <div>📋 <b>6 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué control mover (queda marcado en amarillo) y qué recuadro mirar. Cuando lo haces, aparece la explicación y se habilita «Siguiente». Las palabras con <span class="g" data-g="transductor">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<!-- ============ MISIÓN + EQUIPO ============ -->
+<div id="tour" class="oculto">
+
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 9</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca" id="marca">Analizador de vibraciones · salida del sensor</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledAl"></span><span class="led-rot" id="rotAl">lectura válida</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;align-items:start">
+      <div class="pantalla-caja"><svg id="dib" class="diag" viewBox="0 0 320 210" role="img" aria-label="Esquema del sensor montado"></svg></div>
+      <div class="pantalla-caja"><canvas id="cv" width="700" height="300" aria-label="Señal eléctrica de salida del sensor en el tiempo"></canvas><svg id="banda" class="diag" viewBox="0 0 320 58" style="margin-top:6px" role="img" aria-label="Frecuencia de la vibración frente al rango confiable del montaje"></svg></div>
+    </div>
+
+    <div class="lecturas" id="lecAce">
+      <div class="lect" id="kOut"><div class="r">Salida peak</div><div class="v" id="lOut">—</div></div>
+      <div class="lect" id="kG"><div class="r">Aceleración peak</div><div class="v" id="lG">—</div></div>
+      <div class="lect" id="kHz"><div class="r">Frecuencia</div><div class="v" id="lHz">—</div></div>
+      <div class="lect" id="kCpm"><div class="r">Frecuencia</div><div class="v" id="lCpm">—</div></div>
+      <div class="lect" id="kLim"><div class="r">Límite del montaje</div><div class="v" id="lLim">—</div></div>
+    </div>
+    <div class="lecturas oculto" id="lecEC">
+      <div class="lect" id="kGap"><div class="r">GAP (distancia media)</div><div class="v" id="lGap">—</div></div>
+      <div class="lect" id="kDC"><div class="r">Componente DC</div><div class="v" id="lDC">—</div></div>
+      <div class="lect" id="kAC"><div class="r">Componente AC pk-pk</div><div class="v" id="lAC">—</div></div>
+      <div class="lect" id="kVib"><div class="r">Vibración del eje pk-pk</div><div class="v" id="lVib">—</div></div>
+    </div>
+
+    <div class="controles">
+      <div class="ctl" id="wSen">
+        <div class="r"><span>Tipo de sensor</span></div>
+        <div class="sw"><button id="bAce" class="on">Acelerómetro piezoeléctrico</button><button id="bEC">Corrientes parásitas</button></div>
+      </div>
+      <div class="ctl ace" id="wG">
+        <div class="r"><span>Aceleración de la vibración</span><span class="val mono" id="vG">1,0 g</span></div>
+        <input type="range" id="cG" min="0.2" max="5" step="0.1" value="1">
+      </div>
+      <div class="ctl ace" id="wSens">
+        <div class="r"><span><span class="g" data-g="sensibilidad">Sensibilidad</span> del acelerómetro</span></div>
+        <div class="sw"><button id="bS10">10 mV/g</button><button id="bS100" class="on">100 mV/g</button><button id="bS500">500 mV/g</button></div>
+      </div>
+      <div class="ctl ace" id="wF">
+        <div class="r"><span>Frecuencia de la vibración</span><span class="val mono" id="vF">100 Hz</span></div>
+        <input type="range" id="cF" min="0.30103" max="4" step="0.005" value="2">
+      </div>
+      <div class="ctl ace" id="wMont">
+        <div class="r"><span>Montaje</span></div>
+        <div class="sw"><button id="mEsp" class="on">Espárrago</button><button id="mDis">Disco pegado</button><button id="mIma">Base magnética</button><button id="mPun">Punta</button></div>
+      </div>
+      <div class="ctl ec oculto" id="wGap">
+        <div class="r"><span><span class="g" data-g="gap">GAP</span>: distancia media sonda-eje</span><span class="val mono" id="vGap">1,00 mm</span></div>
+        <input type="range" id="cGap" min="0.4" max="2" step="0.02" value="1">
+      </div>
+      <div class="ctl ec oculto" id="wVib">
+        <div class="r"><span>Vibración del eje (pk-pk)</span><span class="val mono" id="vVib">60 µm</span></div>
+        <input type="range" id="cVib" min="0" max="150" step="2" value="60">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CASOS ============ -->
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Seis casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Pon la mano sobre una lavadora centrifugando: sientes cuánto se sacude la carcasa. Eso hace el acelerómetro. Ahora imagina mirar, sin tocar, cuánto se acerca el tambor a la puerta: eso hace la sonda de corrientes parásitas con el eje. Y el montaje es como grabar con el celular: si lo sostienes suelto, el video tiembla por tu mano y no por lo que filmas. Mientras más firme lo tomas, más detalle fino capta.</div></div>
+
+    <p class="intro">Los dos primeros se calculan. Los otros cuatro se deciden: qué sensor, qué montaje y qué lectura creerle.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<!-- ============ CONSULTA ============ -->
+<div id="zonaRef" class="oculto">
+
+<section>
+  <h2 class="sec"><span class="n">01</span> Qué es un transductor y cuáles se usan</h2>
+  <p class="intro">Un transductor capta una magnitud física —aceleración, desplazamiento, presión, temperatura— y la entrega como una señal eléctrica, normalmente una tensión eléctrica proporcional a esa magnitud. En vibraciones se usan dos familias.</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Sensor</th><th>Qué magnitud convierte en señal</th><th>Contacto</th><th>Dónde se usa</th></tr></thead>
+    <tbody>
+      <tr><td><b>Acelerómetro piezoeléctrico</b></td><td>Aceleración absoluta de la carcasa, en g o m/s²</td><td>Sí, montado sobre la máquina</td><td>El más usado. Rodamientos, motores, bombas, reductores</td></tr>
+      <tr><td><b>Sensor de corrientes parásitas</b> (Eddy current, Foucault)</td><td>Desplazamiento relativo entre la punta de la sonda y el eje, en µm</td><td>No. Trabaja a través del espacio de aire</td><td>Turbomáquinas con cojinetes hidrodinámicos. Requiere eje metálico conductor</td></tr>
+    </tbody>
+  </table></div>
+  <p class="intro" style="margin-top:14px">Los sensores de desplazamiento sin contacto se clasifican por su principio de medición:</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Principio</th><th>Campo que genera</th><th>Qué puede detectar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Capacitivo</b></td><td>Electrostático</td><td>Objetos metálicos y no metálicos: papel, vidrio, plásticos, líquidos</td></tr>
+      <tr><td><b>Inductivo</b></td><td>Electromagnético</td><td>Solo objetos metálicos</td></tr>
+      <tr><td><b>Corrientes parásitas</b></td><td>Electromagnético de alta frecuencia</td><td>Solo materiales conductores. Es el que se usa para medir vibración de ejes</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">02</span> Tipos de acelerómetros</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Tipo</th><th>Cómo funciona</th><th>Cuándo se elige</th></tr></thead>
+    <tbody>
+      <tr><td><b>Piezoeléctrico con preamplificador integrado (IEPE o ICP)</b></td><td>El cristal genera carga eléctrica; un preamplificador dentro del sensor la convierte en tensión eléctrica de baja impedancia. Lo alimenta el <span class="g" data-g="analizador">analizador de vibraciones</span></td><td>Uso general en terreno. Es el estándar actual</td></tr>
+      <tr><td><b>Piezoeléctrico de modo carga</b></td><td>Entrega la carga directamente, sin electrónica interna. Necesita un amplificador de carga externo</td><td>Temperaturas altas, donde la electrónica interna no resiste</td></tr>
+      <tr><td><b>MEMS</b></td><td>Microestructura de silicio que varía su capacitancia con la aceleración</td><td>Sensores inalámbricos y de bajo costo. Responden desde 0 Hz, con menor rango de frecuencia</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card">
+    <p><b>Sensibilidad.</b> Es la tensión eléctrica que entrega el sensor por cada g de aceleración. Con ella se pasa de la tensión eléctrica que lee el analizador a la aceleración real:</p>
+    <div class="calc mono" style="color:var(--trazo);margin:8px 0">a [g] = V<sub>salida</sub> [mV] / S [mV/g] &nbsp;&nbsp;·&nbsp;&nbsp; 1 g = 9,81 m/s²</div>
+    <p style="margin-bottom:0">100 mV/g es la sensibilidad de uso general. 10 mV/g se usa con niveles de vibración altos, para no saturar la entrada del analizador. 500 mV/g se usa con niveles muy bajos, como en máquinas lentas, para que la señal no se pierda en el ruido.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">03</span> Formas de montaje del acelerómetro</h2>
+  <p class="intro">Mientras más rígida es la unión entre sensor y máquina, más alta es la frecuencia que el sensor alcanza a medir con fidelidad. Los límites de esta tabla son orientativos: el valor real lo da el fabricante del sensor y de la base.</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Montaje</th><th>Límite superior aprox.</th><th>Ventaja</th><th>Desventaja</th></tr></thead>
+    <tbody>
+      <tr><td><b>Espárrago</b> (perforación roscada)</td><td>10.000 Hz · 600.000 cpm</td><td>El más fiel. Para monitoreo continuo y lugares peligrosos</td><td>Hay que perforar. Instalar y retirar toma tiempo</td></tr>
+      <tr><td><b>Disco pegado</b> con adhesivo</td><td>7.000 Hz · 420.000 cpm</td><td>Superficie de contacto estable sin perforar la pieza</td><td>Depende de la calidad del pegado y de la limpieza de la superficie</td></tr>
+      <tr><td><b>Base magnética</b></td><td>2.000 Hz · 120.000 cpm</td><td>La más usada en rutas de medición: se pone y se saca en segundos</td><td>Reduce el rango de frecuencia. Si el imán pierde fuerza, la lectura empeora</td></tr>
+      <tr><td><b>Punta</b> o vástago sostenido a mano</td><td>1.000 Hz · 60.000 cpm</td><td>Llega a superficies irregulares o de acceso difícil</td><td>El rango más reducido y la menor repetibilidad</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card aviso"><p style="margin:0"><b>La superficie importa tanto como el método.</b> Suciedad, pintura gruesa, corrosión o material adherido entre la base y la máquina reducen el contacto y empeoran la lectura, sea cual sea el montaje.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">04</span> El sensor de corrientes parásitas</h2>
+  <div class="card">
+    <p>El sistema se compone de la <b>sonda</b> (una bobina encapsulada, fijada a la caja del cojinete), un <b>cable de extensión</b>, el <b>oscilador demodulador</b> y una <b>fuente de alimentación</b>.</p>
+    <p>Su señal tiene dos partes:</p>
+    <p><b>Componente DC</b>: un nivel constante proporcional al GAP, la distancia media entre la punta de la sonda y el eje. Dice <b>dónde está</b> el eje dentro del cojinete.</p>
+    <p style="margin-bottom:0"><b>Componente AC</b>: la parte que oscila. Dice <b>cuánto vibra</b> el eje.</p>
+  </div>
+  <div class="card bien"><p style="margin:0"><b>Se instalan de a dos, a 90° entre sí</b>, normalmente a 45° a cada lado de la vertical del cojinete por disponibilidad de espacio. Con dos sondas se obtiene la posición y la órbita del eje dentro del <span class="g" data-g="hidro">cojinete hidrodinámico</span>.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">05</span> Lo que dicen los recursos de la semana y hay que precisar</h2>
+  <div class="card aviso">
+    <p><b>Sensores capacitivos.</b> El recurso dice que permiten detectar objetos no metálicos. Es correcto, pero no exclusivo: también detectan metálicos. Los que detectan solo metálicos son los inductivos.</p>
+    <p><b>«Los límites más conocidos son desde 2 Hz hasta 1.000 Hz».</b> Esa es la banda en que la norma ISO 10816-3 mide la severidad vibratoria (10 a 1.000 Hz, y 2 a 1.000 Hz en máquinas bajo 600 rpm). No es el límite del acelerómetro: montado con espárrago, un sensor de uso general mide bastante más arriba.</p>
+    <p><b>Desfase entre las tres magnitudes.</b> El recurso de desplazamiento, velocidad y aceleración dice que el desplazamiento va adelantado 90° respecto de la velocidad y que la aceleración va 90° delante del desplazamiento. Es al revés en el primer caso, y son 180° en el segundo: la velocidad adelanta 90° al desplazamiento, y la aceleración adelanta 90° a la velocidad, o sea 180° al desplazamiento. Es lo que viste en el interactivo de la Semana 10.</p>
+    <p style="margin-bottom:0"><b>«Voltaje».</b> El término técnico es tensión eléctrica.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">06</span> Lo que se lleva de esta sesión</h2>
+  <div class="card bien">
+    <p><b>El acelerómetro convierte la aceleración absoluta de la carcasa en señal eléctrica;</b> la sonda de corrientes parásitas convierte el desplazamiento relativo del eje, sin contacto.</p>
+    <p><b>a = V / S.</b> Con 100 mV/g, 300 mV son 3 g.</p>
+    <p><b>Hz × 60 = cpm.</b> 1.000 Hz son 60.000 cpm.</p>
+    <p><b>El montaje fija la frecuencia máxima confiable:</b> espárrago, disco, base magnética, punta, de mayor a menor.</p>
+    <p style="margin-bottom:0"><b>En la sonda sin contacto, DC es posición y AC es vibración.</b> Van de a dos, a 90°.</p>
+  </div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 9 pasos.</b><br>La ficha queda para repasar antes de la evaluación.</div>
+
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  GMMC61 · Monitoreo de Condición en Maquinaria II · Unidad 3, Semana 11 · Criterio de evaluación 3.1.3<br>
+  Simulación docente: modelo simplificado. Los límites de montaje son orientativos y la pérdida de fidelidad sobre el límite se representa como atenuación; en un sensor real, cerca de la resonancia del montaje la lectura también puede amplificarse.
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+const GLOS={
+ "transductor":["Transductor","Dispositivo que capta una magnitud física (aceleración, desplazamiento, presión, temperatura) y la transforma en una señal eléctrica proporcional, normalmente una tensión eléctrica."],
+ "piezo":["Piezoeléctrico","Material, como ciertos cristales y cerámicas, que genera carga eléctrica en sus caras cuando se le aplica una fuerza. En el acelerómetro, la vibración empuja una masa interna contra el cristal."],
+ "sensibilidad":["Sensibilidad","Tensión eléctrica que entrega el sensor por cada unidad de la magnitud medida. En acelerómetros se expresa en mV/g: 100 mV/g significa que con 1 g de aceleración el sensor entrega 100 mV."],
+ "g":["g (aceleración)","Unidad de aceleración igual a la de gravedad: 1 g = 9,81 m/s². Es la unidad habitual de los acelerómetros."],
+ "iepe":["IEPE / ICP","Acelerómetro con preamplificador integrado. El cristal entrega una carga eléctrica pequeña y de alta impedancia, que la mayoría de los instrumentos no puede leer directo; el preamplificador la convierte en tensión eléctrica de baja impedancia. Lo alimenta el analizador de vibraciones."],
+ "analizador":["Analizador de vibraciones","Instrumento portátil con el que el técnico recorre la planta midiendo vibraciones. Recibe la señal del sensor, la convierte en aceleración, velocidad o desplazamiento, muestra la forma de onda y el espectro, y guarda las mediciones de cada punto de la ruta para analizarlas después en el computador. También alimenta al acelerómetro IEPE. En los recursos del AAI aparece como «recolector de datos» o «colector de datos»."],
+ "impedancia":["Alta impedancia","Señal que solo puede entregar una intensidad de corriente eléctrica muy pequeña: se deforma o se pierde apenas se conecta a un cable largo o a un instrumento común. Por eso el acelerómetro necesita preamplificador."],
+ "cpm":["cpm","Ciclos por minuto. Es otra unidad de frecuencia: cpm = Hz × 60. En vibraciones se usa mucho porque se compara directo con las rpm de la máquina."],
+ "esparrago":["Espárrago","Perno sin cabeza, roscado en ambos extremos. Un lado entra en la perforación roscada de la máquina y el otro en la base del acelerómetro."],
+ "gap":["GAP","Distancia media entre la punta de la sonda de corrientes parásitas y la superficie del eje. Aparece en la señal como un nivel constante (componente DC)."],
+ "eddy":["Corrientes parásitas","También llamadas corrientes de Foucault o Eddy current. Corrientes eléctricas que se inducen en un material conductor expuesto a un campo magnético variable. La sonda las induce en el eje y detecta cuánto la cargan: eso depende de la distancia."],
+ "hidro":["Cojinete hidrodinámico","Cojinete de deslizamiento en que el eje gira sobre una película de aceite a presión, sin contacto metálico. Es típico de turbinas y compresores grandes. En terreno se le llama también «descanso». Como el eje se mueve dentro de la película, se mide su desplazamiento relativo."],
+ "resonancia":["Resonancia del montaje","Sensor y base forman un sistema masa-resorte con su propia frecuencia natural. Cerca de ella la lectura se amplifica y sobre ella se atenúa: en ambos casos deja de ser fiel. Mientras más rígido el montaje, más alta esa frecuencia."]
+};
+
+/* =============== estado y modelo =============== */
+const S={sen:'ace', g:1, sens:100, lf:2, mont:'esp', gap:1, vib:60};
+const LIM={esp:10000, dis:7000, ima:2000, pun:1000};
+const NOMM={esp:'espárrago', dis:'disco pegado', ima:'base magnética', pun:'punta'};
+const SENS_EC=7.87; /* V/mm, sensibilidad típica de sonda de corrientes parásitas (200 mV/mil) */
+const fHz=()=>Math.pow(10,S.lf);
+function att(){ const f=fHz(), L=LIM[S.mont]; return f<=L ? 1 : Math.pow(L/f,2); }
+function fmtHz(f){ return f<100 ? coma(f,1) : miles(f); }
+
+/* =============== dibujo del sensor (SVG) =============== */
+let ORB={ax:0,ay:0};
+/* Anima el eje sobre su órbita: la amplitud depende de «Vibración del eje»; la posición media, del GAP */
+function animaEje(){
+  if(S.sen==='ec' && !$('tour').classList.contains('oculto')){
+    const g=$('ejeG'), p=$('ejeP'), w=performance.now()/1000*2*Math.PI*0.7;
+    const dx=ORB.ax*Math.cos(w), dy=ORB.ay*Math.sin(w);
+    if(g) g.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+    if(p) p.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+  }
+  requestAnimationFrame(animaEje);
+}
+requestAnimationFrame(animaEje);
+function dibuja(){
+  let s='';
+  const t='#3dfa8c', r='#8b949e', a='#ffb020', z='#4ea1ff';
+  if(S.sen==='ace'){
+    /* caja de rodamiento con eje */
+    s+=`<rect x="70" y="110" width="180" height="80" rx="6" fill="#1d2126" stroke="${r}" stroke-width="2"/>
+        <circle cx="160" cy="160" r="22" fill="#262b32" stroke="${r}" stroke-width="2"/><circle cx="160" cy="160" r="9" fill="#454c54"/>
+        <text x="160" y="205" fill="${r}" font-size="11" text-anchor="middle">caja de rodamiento</text>`;
+    const cx=160; let top=110;
+    if(S.mont==='esp'){ s+=`<rect x="${cx-4}" y="100" width="8" height="22" fill="${a}"/><line x1="${cx-4}" y1="${104}" x2="${cx+4}" y2="${107}" stroke="#1a1000"/><line x1="${cx-4}" y1="${110}" x2="${cx+4}" y2="${113}" stroke="#1a1000"/><text x="${cx+40}" y="104" fill="${a}" font-size="11">espárrago</text>`; top=100; }
+    if(S.mont==='dis'){ s+=`<rect x="${cx-24}" y="104" width="48" height="6" fill="${a}"/><text x="${cx+32}" y="106" fill="${a}" font-size="11">disco pegado</text>`; top=104; }
+    if(S.mont==='ima'){ s+=`<rect x="${cx-26}" y="88" width="52" height="22" rx="3" fill="#7a1e1e" stroke="#ff4d4d"/><text x="${cx}" y="103" fill="#fff" font-size="10" text-anchor="middle">IMÁN</text>`; top=88; }
+    if(S.mont==='pun'){
+      s+=`<line x1="${cx}" y1="110" x2="${cx+60}" y2="52" stroke="${a}" stroke-width="4"/><circle cx="${cx}" cy="110" r="3" fill="${a}"/>
+          <rect x="${cx+52}" y="20" width="30" height="34" rx="4" fill="#33393f" stroke="${t}" stroke-width="2" transform="rotate(45 ${cx+67} 37)"/>
+          <text x="${cx+90}" y="82" fill="${a}" font-size="11">punta</text>
+          <path d="M${cx+80} 24 C ${cx+120} 0, ${cx+150} 20, 300 10" stroke="${z}" stroke-width="2" fill="none"/>
+          <text x="20" y="30" fill="${r}" font-size="11">sostenido a mano</text>`;
+    } else {
+      s+=`<rect x="${cx-18}" y="${top-46}" width="36" height="46" rx="4" fill="#33393f" stroke="${t}" stroke-width="2"/>
+          <text x="${cx}" y="${top-19}" fill="${t}" font-size="10" text-anchor="middle">ACEL.</text>
+          <path d="M${cx+18} ${top-30} C ${cx+70} ${top-30}, ${cx+80} 20, 300 20" stroke="${z}" stroke-width="2" fill="none"/>`;
+    }
+    s+=`<text x="300" y="14" fill="${z}" font-size="10" text-anchor="end">al analizador de vibraciones</text>`;
+    /* barra de rango del montaje */
+  } else {
+    /* cojinete hidrodinámico, eje y dos sondas a ±45° */
+    const cx=160, cy=118, R=70;
+    const off=(S.gap-1)*8; /* GAP mayor en las sondas superiores = eje más abajo en el cojinete */
+    const A=S.vib/150*12, ax=A*0.7, ay=A; /* órbita del eje, ampliada: 150 µm pk-pk = 12 px de radio */
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1d2126" stroke="${r}" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="${R-10}" fill="#0b2a3a" stroke="#4ea1ff55"/>
+        <text x="${cx}" y="${cy+R+16}" fill="${r}" font-size="11" text-anchor="middle">cojinete hidrodinámico</text>
+        <g id="ejeG"><circle cx="${cx}" cy="${cy+off}" r="38" fill="#454c54" stroke="${t}" stroke-width="2"/><text x="${cx}" y="${cy+off+26}" fill="#e6eaef" font-size="11" text-anchor="middle">eje</text></g>
+        ${A>0.3?`<ellipse cx="${cx}" cy="${cy+off}" rx="${ax}" ry="${ay}" fill="none" stroke="${a}" stroke-width="1.5" stroke-dasharray="3 2"/><circle id="ejeP" cx="${cx}" cy="${cy+off}" r="2.5" fill="${a}"/>`:''}
+        <text x="316" y="176" fill="${a}" font-size="9" text-anchor="end">órbita del centro del eje</text>
+        <text x="316" y="187" fill="${a}" font-size="9" text-anchor="end">(ampliada y en cámara lenta)</text>`;
+    ORB={ax,ay};
+    [-45,45].forEach((ang,i)=>{
+      const rad=(ang-90)*Math.PI/180, ux=Math.cos(rad), uy=Math.sin(rad);
+      const px=cx+ux*(R+28), py=cy+uy*(R+28), qx=cx+ux*(R-6), qy=cy+uy*(R-6);
+      s+=`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${a}" stroke-width="7" stroke-linecap="round"/>
+          <text x="${px+(i?14:-14)}" y="${py-6}" fill="${a}" font-size="11" text-anchor="${i?'start':'end'}">sonda ${i?'X':'Y'}</text>`;
+    });
+    s+=`<line x1="${cx}" y1="${cy-R-30}" x2="${cx}" y2="${cy-R+6}" stroke="${r}" stroke-dasharray="3 3"/>
+        <text x="${cx}" y="${cy-R-34}" fill="${r}" font-size="10" text-anchor="middle">vertical · sondas a 45° y a 90° entre sí</text>`;
+  }
+  $('dib').innerHTML=s;
+}
+
+/* =============== pantalla de señal (canvas) =============== */
+const cv=$('cv'), cx=cv.getContext('2d');
+function ajusta(c,rel){ const r=c.getBoundingClientRect(), k=dpr(); c.width=Math.round(r.width*k); c.height=Math.round(rel*r.width*k); return k; }
+function ruido(i){ const x=Math.sin(i*12.9898)*43758.5453; return (x-Math.floor(x))-0.5; }
+
+function pinta(){
+  dibuja();
+  document.querySelectorAll('.ctl.ace').forEach(e=>e.classList.toggle('oculto',S.sen!=='ace'));
+  document.querySelectorAll('.ctl.ec').forEach(e=>e.classList.toggle('oculto',S.sen!=='ec'));
+  $('banda').classList.toggle('oculto',S.sen!=='ace'); dibBanda();
+  $('lecAce').classList.toggle('oculto',S.sen!=='ace'); $('lecEC').classList.toggle('oculto',S.sen!=='ec');
+  $('bAce').classList.toggle('on',S.sen==='ace'); $('bEC').classList.toggle('on',S.sen==='ec');
+  [['esp','mEsp'],['dis','mDis'],['ima','mIma'],['pun','mPun']].forEach(([k,id])=>$(id).classList.toggle('on',S.mont===k));
+  [[10,'bS10'],[100,'bS100'],[500,'bS500']].forEach(([k,id])=>$(id).classList.toggle('on',S.sens===k));
+
+  const k=ajusta(cv,0.43), W=cv.width, H=cv.height;
+  if(!W||!H){ if(!$('tour').classList.contains('oculto')) requestAnimationFrame(pinta); return; }
+  const mL=52*k, mR=10*k, mT=12*k, mB=26*k, pw=W-mL-mR, ph=H-mT-mB;
+  cx.clearRect(0,0,W,H); cx.fillStyle='#0a1410'; cx.fillRect(0,0,W,H);
+  cx.strokeStyle='#12291d'; cx.lineWidth=1*k;
+  for(let i=0;i<=10;i++){ const x=mL+pw*i/10; cx.beginPath(); cx.moveTo(x,mT); cx.lineTo(x,mT+ph); cx.stroke(); }
+  for(let i=0;i<=4;i++){ const y=mT+ph*i/4; cx.beginPath(); cx.moveTo(mL,y); cx.lineTo(mL+pw,y); cx.stroke(); }
+  cx.font=`${10*k}px ui-monospace,monospace`; cx.fillStyle='#5f8a74';
+
+  let valida=true;
+  if(S.sen==='ace'){
+    const f=fHz(), real=S.g*S.sens, out=real*att(); valida=att()===1;
+    const FS=1000; const cy=mT+ph/2, esc=(ph/2)/FS;
+    cx.textAlign='right'; cx.fillText('+1000',mL-5*k,mT+10*k); cx.fillText('0',mL-5*k,cy+4*k); cx.fillText('-1000',mL-5*k,mT+ph-2*k);
+    cx.save(); cx.translate(12*k,cy); cx.rotate(-Math.PI/2); cx.textAlign='center'; cx.fillText('mV',0,0); cx.restore();
+    const div=0.001, win=10*div; /* base de tiempo FIJA: 1 ms por división, para que los ciclos se aprieten al subir la frecuencia */
+    cx.textAlign='center'; const nc=f*win; cx.fillText(`tiempo · 1 ms/div · ${nc<1?coma(nc,2):nc<10?coma(nc,1):miles(nc)} ciclos en pantalla`, mL+pw/2, mT+ph+19*k);
+    cx.save(); cx.beginPath(); cx.rect(mL,mT,pw,ph); cx.clip();
+    cx.strokeStyle= valida ? '#3dfa8c' : '#ff4d4d'; cx.lineWidth=2*k; cx.beginPath();
+    const N=Math.max(600,Math.ceil(f*win*40)); /* 40 puntos por ciclo: sin esto, a alta frecuencia el trazo se deforma */
+    for(let i=0;i<=N;i++){ const t=win*i/N; const v=out*Math.sin(2*Math.PI*f*t)+6*ruido(i);
+      const x=mL+pw*i/N, y=cy-v*esc; i?cx.lineTo(x,y):cx.moveTo(x,y); }
+    cx.stroke(); cx.restore();
+    if(out>FS){ cx.fillStyle='#ff4d4d'; cx.textAlign='right'; cx.font=`700 ${10*k}px ui-monospace,monospace`; cx.fillText('fuera de escala del analizador',mL+pw-6*k,mT+12*k); }
+    $('lOut').innerHTML=miles(out)+'<small> mV</small>';
+    $('lG').innerHTML=coma(out/S.sens,2)+'<small> g</small>';
+    $('lHz').innerHTML=fmtHz(f)+'<small> Hz</small>';
+    $('lCpm').innerHTML=miles(f*60)+'<small> cpm</small>';
+    $('lLim').innerHTML=miles(LIM[S.mont])+'<small> Hz</small>';
+    $('kOut').classList.toggle('alarma',!valida); $('kG').classList.toggle('alarma',!valida); $('kLim').classList.toggle('alarma',!valida);
+    $('marca').textContent='Analizador de vibraciones · salida del acelerómetro ('+S.sens+' mV/g, '+NOMM[S.mont]+')';
+  } else {
+    const dc=-SENS_EC*S.gap, acpp=SENS_EC*S.vib/1000; /* V */
+    const FS=-20, y0=mT, yv=v=>mT+ph*(v/FS);
+    cx.textAlign='right'; cx.fillText('0 V',mL-5*k,mT+10*k); cx.fillText('-10',mL-5*k,mT+ph/2+4*k); cx.fillText('-20 V',mL-5*k,mT+ph-2*k);
+    const f=25, win=0.12;
+    cx.textAlign='center'; cx.fillText('tiempo · 12 ms por división · eje a 1.500 rpm (25 Hz)', mL+pw/2, mT+ph+19*k);
+    cx.strokeStyle='#ffb02088'; cx.setLineDash([5*k,4*k]); cx.beginPath(); cx.moveTo(mL,yv(dc)); cx.lineTo(mL+pw,yv(dc)); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle='#ffb020'; cx.textAlign='left'; cx.fillText('nivel DC = GAP',mL+6*k,yv(dc)-6*k);
+    cx.save(); cx.beginPath(); cx.rect(mL,mT,pw,ph); cx.clip();
+    cx.strokeStyle='#3dfa8c'; cx.lineWidth=2*k; cx.beginPath();
+    const N=600; const esc=12; /* la AC se dibuja ampliada ×12 para que se vea frente a la DC */
+    for(let i=0;i<=N;i++){ const t=win*i/N; const v=dc+esc*(acpp/2)*Math.sin(2*Math.PI*f*t);
+      const x=mL+pw*i/N; i?cx.lineTo(x,yv(v)):cx.moveTo(x,yv(v)); }
+    cx.stroke(); cx.restore();
+    cx.fillStyle='#5f8a74'; cx.textAlign='right'; cx.fillText('componente AC ampliada ×12',mL+pw-6*k,mT+ph-6*k);
+    $('lGap').innerHTML=coma(S.gap,2)+'<small> mm</small>';
+    $('lDC').innerHTML=coma(dc,2)+'<small> V</small>';
+    $('lAC').innerHTML=miles(acpp*1000)+'<small> mV</small>';
+    $('lVib').innerHTML=miles(S.vib)+'<small> µm</small>';
+    $('marca').textContent='Monitor de sondas · señal de la sonda X (7,87 V/mm)';
+  }
+  $('ledAl').classList.toggle('on',!valida);
+  $('rotAl').textContent = valida? 'lectura válida' : 'lectura no confiable';
+  $('vG').textContent=coma(S.g,1)+' g';
+  $('vF').textContent=fmtHz(fHz())+' Hz';
+  $('vGap').textContent=coma(S.gap,2)+' mm';
+  $('vVib').textContent=S.vib+' µm';
+  chequea();
+}
+/* Base de tiempo en pasos 1-2-5, como un osciloscopio: dentro de cada paso, subir la frecuencia
+   aprieta los ciclos (de 2,5 a 6,25 en pantalla); al pasar de 6,25 la base salta al paso siguiente. */
+function baseTiempo(f){
+  for(let e=-6;e<=1;e++) for(const m of [1,2,5]){ const d=m*Math.pow(10,e); if(f*10*d>=2.5) return d; }
+  return 10;
+}
+/* Barra de frecuencia: rango confiable del montaje (verde) y frecuencia actual (marcador) */
+function dibBanda(){
+  const x0=14,x1=306, lo=Math.log10(2), hi=Math.log10(20000), X=v=>x0+(x1-x0)*(Math.log10(v)-lo)/(hi-lo);
+  const L=LIM[S.mont], f=fHz(), ok=f<=L;
+  let s=`<rect x="${x0}" y="20" width="${X(L)-x0}" height="10" rx="3" fill="#3dfa8c66"/>
+    <rect x="${X(L)}" y="20" width="${x1-X(L)}" height="10" rx="3" fill="#ff4d4d33"/>
+    <text x="${x0}" y="12" fill="#8b949e" font-size="9">rango confiable con ${NOMM[S.mont]}: hasta ${miles(L)} Hz</text>`;
+  [2,10,100,1000,10000].forEach(v=>{ s+=`<line x1="${X(v)}" y1="30" x2="${X(v)}" y2="35" stroke="#5f8a74"/><text x="${X(v)}" y="45" fill="#5f8a74" font-size="8" text-anchor="middle">${v>=1000?miles(v):v}${v===10000?' Hz':''}</text>`; });
+  s+=`
+    <polygon points="${X(f)-5},14 ${X(f)+5},14 ${X(f)},21" fill="${ok?'#ffb020':'#ff4d4d'}"/><line x1="${X(f)}" y1="20" x2="${X(f)}" y2="31" stroke="${ok?'#ffb020':'#ff4d4d'}" stroke-width="2"/>
+    <text x="${Math.min(Math.max(X(f),40),280)}" y="56" fill="${ok?'#ffb020':'#ff4d4d'}" font-size="9" text-anchor="middle">${fmtHz(f)} Hz</text>`;
+  $('banda').innerHTML=s;
+}
+function fmtT(s){ return s>=0.001 ? coma(s*1000, s*1000<10?2:1)+' ms' : coma(s*1e6,0)+' µs'; }
+
+/* =============== controles =============== */
+$('cG').addEventListener('input',e=>{ S.g=+e.target.value; pinta(); });
+$('cF').addEventListener('input',e=>{ S.lf=+e.target.value; pinta(); });
+$('cGap').addEventListener('input',e=>{ S.gap=+e.target.value; pinta(); });
+$('cVib').addEventListener('input',e=>{ S.vib=+e.target.value; pinta(); });
+$('bAce').addEventListener('click',()=>{ S.sen='ace'; pinta(); });
+$('bEC').addEventListener('click',()=>{ S.sen='ec'; pinta(); });
+[[10,'bS10'],[100,'bS100'],[500,'bS500']].forEach(([v,id])=>$(id).addEventListener('click',()=>{ S.sens=v; pinta(); }));
+[['esp','mEsp'],['dis','mDis'],['ima','mIma'],['pun','mPun']].forEach(([v,id])=>$(id).addEventListener('click',()=>{ S.mont=v; pinta(); }));
+
+/* =============== recorrido guiado =============== */
+const TOUR=[
+ { tit:"Primero mira, no toques nada",
+   txt:"Debajo de este recuadro está el equipo. En el dibujo, un acelerómetro montado con espárrago sobre la caja de un rodamiento. En la pantalla con la onda verde, la tensión eléctrica que entrega, en milivolts, tal como la ve el <span class=\"g\" data-g=\"analizador\">analizador de vibraciones</span>.",
+   auto:true, listo:()=>true,
+   hall:"<b>El acelerómetro no entrega «vibración»: entrega milivolts.</b> Adentro tiene un cristal <span class=\"g\" data-g=\"piezo\">piezoeléctrico</span> con una masa encima. Cuando la máquina vibra, la masa empuja el cristal y este genera una carga eléctrica proporcional a la aceleración.<br><br>Esa carga es muy pequeña y de <span class=\"g\" data-g=\"impedancia\">alta impedancia</span>, por eso el sensor trae un preamplificador que la convierte en tensión eléctrica. Es el tipo <span class=\"g\" data-g=\"iepe\">IEPE</span>, el que se usa en terreno." },
+
+ { tit:"Sube «Aceleración de la vibración» a 3 g o más", est:"Mueve el deslizador «Aceleración de la vibración»…",
+   txt:"Arrastra el deslizador «Aceleración de la vibración» hacia la derecha y mira el recuadro «Salida peak».",
+   foco:'wG', mirar:'kOut', clave:'g', listo:()=>S.g>=3,
+   hall:"<b>Con 3 g la salida es 300 mV.</b> El sensor es de 100 mV/g: entrega 100 mV por cada <span class=\"g\" data-g=\"g\">g</span> de aceleración. Ese número es su <span class=\"g\" data-g=\"sensibilidad\">sensibilidad</span>, y viene grabado en el sensor o en su certificado.<br><br>El analizador hace la cuenta al revés para mostrarte la aceleración:<div class=\"calc mono\" style=\"margin-top:6px;color:var(--trazo)\">a = V / S = 300 mV / 100 mV/g = 3 g</div>",
+   simple:"Cada g de vibración son 100 mV. Si el instrumento lee 300 mV, hay 3 g." },
+
+ { tit:"Selecciona la sensibilidad 10 mV/g", est:"Selecciona el botón «10 mV/g»…",
+   txt:"En «Sensibilidad del acelerómetro», selecciona el botón «10 mV/g». No cambies la aceleración. Mira «Salida peak» y «Aceleración peak».",
+   foco:'wSens', mirar:['kOut','kG'], clave:'sens', listo:()=>S.sens===10,
+   hall:"<b>La máquina vibra igual, pero el sensor entrega diez veces menos.</b> La aceleración calculada sigue siendo la misma, porque el analizador divide por la sensibilidad correcta. Lo que cambió es el tamaño de la señal: en pantalla casi no se distingue del ruido.<br><br>Por eso se elige la sensibilidad según el nivel esperado: <b>10 mV/g</b> para vibraciones muy fuertes, que con 100 mV/g saturarían el analizador; <b>100 mV/g</b> para uso general; <b>500 mV/g</b> para niveles muy bajos, como en máquinas lentas.",
+   simple:"Sensor de baja sensibilidad, señal chica. Sirve si la vibración es enorme; si es pequeña, se pierde." },
+
+ { tit:"Selecciona 100 mV/g y sube «Frecuencia» sobre 2.500 Hz", est:"Selecciona el botón «100 mV/g» y mueve el deslizador «Frecuencia de la vibración»…",
+   txt:"Selecciona «100 mV/g» y después arrastra «Frecuencia de la vibración» hacia la derecha. Mira cómo se aprietan los ciclos en la pantalla, cómo avanza el marcador en la barra de frecuencia y los dos recuadros «Frecuencia»: uno en Hz y otro en cpm.",
+   foco:['wSens','wF'], mirar:['kHz','kCpm'], clave:'lf', listo:()=>fHz()>=2500 && S.sens===100,
+   hall:"<b>La misma frecuencia en dos unidades:</b> <span class=\"g\" data-g=\"cpm\">cpm</span> = Hz × 60. 2.500 Hz son 150.000 cpm. Se usan las dos porque las rpm de la máquina se comparan directo con los cpm.<br><br>La pantalla tiene una base de tiempo fija de 1 ms por división, 10 ms en total. A 100 Hz cabe 1 ciclo; a 2.500 Hz caben 25, porque cada ciclo dura solo 0,4 ms (T = 1/f).<br><br>Con espárrago la lectura sigue siendo válida: este montaje es tan rígido que el sensor convierte fielmente la vibración en señal hasta unos 10.000 Hz. A esta frecuencia vibran, por ejemplo, los defectos de rodamiento y de engranajes." },
+
+ { tit:"Selecciona el montaje «Base magnética»", est:"Selecciona el botón «Base magnética»…",
+   txt:"Sin tocar la frecuencia, selecciona el botón «Base magnética» y mira el recuadro «Límite del montaje» y la luz de estado del equipo, que dice «lectura válida» o «lectura no confiable».",
+   foco:'wMont', mirar:['kLim','kOut'], clave:'mont', listo:()=>S.mont==='ima',
+   hall:"<b>La lectura dejó de ser confiable.</b> El imán es la forma más usada en rutas de medición porque se pone y se saca en segundos, pero no es una unión rígida: sensor e imán quedan como una masa sobre un resorte, con su propia <span class=\"g\" data-g=\"resonancia\">resonancia</span>. Sobre unos 2.000 Hz la señal ya no representa la vibración real.<br><br>Fíjate en que la salida bajó aunque la máquina vibra igual. Si no conocieras el límite, concluirías que el rodamiento está mejor de lo que está.",
+   simple:"El imán no queda tan firme como un perno. A frecuencias altas, la señal del sensor deja de ser fiel." },
+
+ { tit:"Ahora selecciona el montaje «Punta»", est:"Selecciona el botón «Punta»…",
+   txt:"Selecciona el botón «Punta», el vástago que se apoya a mano, y mira otra vez el «Límite del montaje».",
+   foco:'wMont', mirar:'kLim', clave:'mont', listo:()=>S.mont==='pun',
+   hall:"<b>La punta es la más limitada: alrededor de 1.000 Hz, es decir 60.000 cpm.</b> Sirve para llegar a superficies irregulares o de acceso difícil, pero el contacto depende de cómo la sostengas.<br><br>Ordenados de mayor a menor frecuencia confiable: <b>espárrago, disco pegado, base magnética, punta</b>. El disco pegado se usa cuando no se puede perforar: se adhiere un disco metálico y el acelerómetro se atornilla a él.<br><br><b>El espárrago es además el montaje de los sensores fijos.</b> Perforar e instalar toma tiempo, pero el sensor queda puesto y cableado al sistema: se usa en el <b>monitoreo continuo</b> y en equipos ubicados en <b>lugares peligrosos o de acceso restringido</b>, donde nadie debería entrar a medir con base magnética o con punta en cada ronda." },
+
+ { tit:"Con la punta, baja «Frecuencia» por debajo de 1.000 Hz", est:"Mueve el deslizador «Frecuencia de la vibración»…",
+   txt:"Arrastra «Frecuencia de la vibración» hacia la izquierda hasta bajar de 1.000 Hz y mira la luz de estado.",
+   foco:'wF', mirar:['kHz','kOut'], clave:'lf', listo:()=>fHz()<1000 && S.mont==='pun',
+   hall:"<b>Volvió a ser válida.</b> El montaje no es bueno o malo en sí: es adecuado o no para la frecuencia que te interesa. Una medición de desbalanceo en un motor a 1.500 rpm (25 Hz) se puede hacer con punta; un defecto de rodamiento a 3.000 Hz, no.<br><br>Por eso antes de medir hay que saber qué falla se busca y a qué frecuencia aparece." },
+
+ { tit:"Selecciona el sensor «Corrientes parásitas»", est:"Selecciona el botón «Corrientes parásitas»…",
+   txt:"Selecciona el botón «Corrientes parásitas». El dibujo cambia a un cojinete con dos sondas. Lee la explicación.",
+   foco:'wSen', mirar:['kDC','kAC'], clave:'sen', listo:()=>S.sen==='ec',
+   hall:"<b>Este sensor no toca la máquina.</b> Es una bobina que induce <span class=\"g\" data-g=\"eddy\">corrientes parásitas</span> en el eje y convierte la distancia hasta él en una señal eléctrica. Por eso entrega <b>desplazamiento relativo</b>: cuánto se mueve el eje respecto de la sonda, en µm.<br><br>Se usa en turbinas y compresores con <span class=\"g\" data-g=\"hidro\">cojinetes hidrodinámicos</span>: ahí el eje flota en aceite y puede moverse dentro del cojinete sin que la carcasa lo acuse. Un acelerómetro en la carcasa no lo vería.<br><br><b>No todo sensor sin contacto sirve para cualquier material.</b> Se distinguen por el campo que generan: el <b>inductivo</b> (campo electromagnético) y el de <b>corrientes parásitas</b> (electromagnético de alta frecuencia) solo reaccionan frente a metales o materiales conductores, como el eje. El <b>capacitivo</b> (campo electrostático) detecta además materiales no metálicos: plástico, papel, vidrio, líquidos.",
+   simple:"El acelerómetro convierte en señal cuánto vibra la carcasa. La sonda sin contacto convierte en señal cuánto se mueve el eje dentro de ella." },
+
+ { tit:"Mueve «GAP» y después «Vibración del eje»", est:"Mueve los deslizadores «GAP» y «Vibración del eje»…",
+   txt:"Arrastra el deslizador «GAP» y mira el recuadro «Componente DC» y la posición del eje en el dibujo. Después mueve «Vibración del eje» y mira «Componente AC pk-pk» y la órbita punteada que recorre el eje.",
+   foco:['wGap','wVib'], mirar:['kDC','kAC'], clave:'gap', listo:()=>Math.abs(S.gap-S0.gap)>=0.2 && S.vib!==S0.vib,
+   hall:"<b>La señal tiene dos partes, y cada una responde a un control distinto.</b><br>La <b>componente DC</b> —el nivel medio— cambia con el <span class=\"g\" data-g=\"gap\">GAP</span>: dice <b>dónde está</b> el eje dentro del cojinete.<br>La <b>componente AC</b> —la parte que oscila— cambia con la vibración: dice <b>cuánto vibra</b> el eje. En el dibujo es el tamaño de la órbita que recorre su centro.<br><br>Por eso se instalan <b>dos sondas a 90° entre sí</b>, normalmente a 45° de la vertical: con las dos se conoce la posición del eje en el plano y su recorrido." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Equipo liberado</h2>
+  <p>Todos los controles quedaron libres: vuelve cuando quieras a probar combinaciones de sensor, sensibilidad, frecuencia y montaje.</p>
+  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se deciden. Más abajo queda abierta la ficha de consulta para repasar antes de la EVA3.</p>`;
+
+/* =============== casos =============== */
+const FIG_OSC=(txt)=>`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/>
+  <path d="M20 60 ${Array.from({length:41},(_,i)=>`L${20+i*7} ${60-38*Math.sin(i*Math.PI/5)}`).join(' ')}" stroke="#3dfa8c" stroke-width="2" fill="none"/>
+  <line x1="20" y1="22" x2="300" y2="22" stroke="#ffb020" stroke-dasharray="4 3"/><text x="300" y="16" fill="#ffb020" font-size="12" text-anchor="end">${txt}</text></svg>`;
+const FIG_RANGOS=(marca)=>{ const lx=v=>20+280*(Math.log10(v)-1)/(4.2-1);
+  const fil=[['Espárrago',10000],['Disco pegado',7000],['Base magnética',2000],['Punta',1000]];
+  return `<svg viewBox="0 0 320 150"><rect x="1" y="1" width="318" height="148" rx="8" fill="#0a1410" stroke="#33393f"/>
+  ${fil.map(([n,l],i)=>`<text x="20" y="${22+i*28}" fill="#8b949e" font-size="11">${n}</text><rect x="${lx(10)}" y="${26+i*28}" width="${lx(l)-lx(10)}" height="8" rx="3" fill="#3dfa8c88"/>`).join('')}
+  <line x1="${lx(marca)}" y1="14" x2="${lx(marca)}" y2="136" stroke="#ff4d4d" stroke-width="2"/><text x="${lx(marca)-4}" y="146" fill="#ff4d4d" font-size="11" text-anchor="end">${miles(marca)} Hz</text>
+  <text x="300" y="146" fill="#5f8a74" font-size="10" text-anchor="end">escala logarítmica</text></svg>`; };
+
+const CASOS=[
+ { t:"Bomba de agua de proceso",
+   fig:FIG_OSC('salida peak: 450 mV'), pie:"Pantalla del analizador: salida del acelerómetro en milivolts.",
+   inf:[["Sensibilidad del acelerómetro","100 mV/g"],["Salida peak medida","450 mV"],["Se pide","Aceleración peak, en g"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:4.5, pista:"a = V / S (tensión eléctrica medida dividida por la sensibilidad del sensor).", tol:0.05, uni:"g",
+   fb:"<b>4,5 g.</b> Se divide la tensión eléctrica medida por la sensibilidad.<div class=\"calc mono\">a = V / S = 450 mV / 100 mV/g = 4,5 g</div> Repasa: paso 2 (sensibilidad, a = V / S).",
+   fbMal:[{v:45000, tol:10, msg:"<b>Multiplicaste en vez de dividir.</b> La sensibilidad dice cuántos mV entrega el sensor por cada g; para volver a g se divide.<div class=\"calc mono\">a = 450 / 100 = 4,5 g</div>"},
+          {v:0.222, tol:0.01, msg:"<b>Dividiste al revés.</b> Es tensión eléctrica medida dividida por sensibilidad, no sensibilidad dividida por tensión eléctrica.<div class=\"calc mono\">a = 450 / 100 = 4,5 g</div>"}] },
+
+ { t:"Ventilador de extracción",
+   fig:`<svg viewBox="0 0 320 110"><rect x="1" y="1" width="318" height="108" rx="8" fill="#0a1410" stroke="#33393f"/><rect x="90" y="22" width="140" height="56" rx="8" fill="#1d2126" stroke="#8b949e"/><text x="160" y="58" fill="#3dfa8c" font-size="26" text-anchor="middle" font-family="monospace">1.780</text><text x="160" y="96" fill="#8b949e" font-size="12" text-anchor="middle">tacómetro · rpm del eje</text></svg>`,
+   pie:"Lectura del tacómetro óptico sobre el eje del ventilador.",
+   inf:[["Velocidad del eje","1.780 rpm"],["Dato","El desbalanceo vibra a 1X: una vez por vuelta"],["Se pide","Frecuencia del desbalanceo, en Hz"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:29.67, pista:"En 1X, la frecuencia en cpm es igual a las rpm. Para pasar a hertz: Hz = cpm / 60.", tol:0.2, uni:"Hz",
+   fb:"<b>29,7 Hz.</b> Una vez por vuelta significa que, en cpm, la frecuencia es igual a las rpm: 1.780 cpm. Para pasar a Hz se divide por 60.<div class=\"calc mono\">f = 1.780 / 60 = 29,7 Hz</div> Repasa: paso 4 (Hz y cpm).",
+   fbMal:[{v:106800, tol:50, msg:"<b>Multiplicaste por 60.</b> Eso pasa de Hz a cpm. Acá vas de rpm (= cpm, para 1X) a Hz: se divide.<div class=\"calc mono\">f = 1.780 / 60 = 29,7 Hz</div>"}] },
+
+ { t:"Defecto de rodamiento a 3.000 Hz",
+   fig:FIG_RANGOS(3000), pie:"Rango confiable aproximado de cada montaje y, en rojo, la frecuencia que se quiere medir.",
+   inf:[["Frecuencia de interés","3.000 Hz (180.000 cpm)"],["Montaje que usó el técnico","Punta sostenida a mano"],["Resultado","«Nivel bajo, rodamiento en buen estado»"]],
+   preg:"¿Le crees al resultado?",
+   alts:["Sí: si el nivel es bajo, el rodamiento está bien",
+         "No: la punta es confiable hasta unos 1.000 Hz. Hay que repetir con espárrago o disco pegado, que llegan sobre 3.000 Hz",
+         "No: hay que repetir con base magnética, que es el montaje más fiel",
+         "Sí, siempre que el acelerómetro sea de 100 mV/g"],
+   ok:1,
+   fb:"<b>Hay que repetir la medición.</b> A 3.000 Hz la punta ya no transmite fielmente la vibración al sensor: un nivel bajo puede ser un defecto real mal medido. La base magnética tampoco alcanza (≈ 2.000 Hz). Espárrago o disco pegado sí. Repasa: pasos 5 a 7 (montajes y su límite de frecuencia)." },
+
+ { t:"Bomba de ácido · planta de lixiviación",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><rect x="40" y="50" width="110" height="50" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="95" y="80" fill="#8b949e" font-size="11" text-anchor="middle">motor</text><rect x="170" y="45" width="110" height="60" rx="30" fill="#1d2126" stroke="#8b949e"/><text x="225" y="80" fill="#8b949e" font-size="11" text-anchor="middle">bomba</text><polygon points="240,14 262,46 218,46" fill="#ffb020"/><text x="240" y="40" fill="#1a1000" font-size="16" text-anchor="middle" font-weight="700">!</text><text x="20" y="24" fill="#ff4d4d" font-size="11">zona con riesgo químico</text></svg>`,
+   pie:"Equipo crítico en zona de acceso restringido.",
+   inf:[["Condición","Zona con riesgo químico, acceso restringido"],["Requisito","Nivel de vibración enviado al sistema en forma continua"]],
+   preg:"¿Qué montaje corresponde?",
+   alts:["Punta: es la más rápida, así el técnico se expone menos tiempo",
+         "Base magnética en cada ronda de medición",
+         "Acelerómetro fijo con espárrago, instalado en forma permanente y cableado al sistema",
+         "Disco pegado, retirando el sensor después de cada medición"],
+   ok:2,
+   fb:"<b>Espárrago fijo.</b> El montaje con espárrago es el más fiel y está pensado justamente para monitoreo continuo y para lugares donde el personal no debe entrar a medir: refinerías, plantas de ácido, termoeléctricas. Se instala una vez y queda enviando datos. Repasa: paso 6 (el espárrago en sensores fijos) y ficha de consulta, recuadro 03 «Formas de montaje del acelerómetro»." },
+
+ { t:"Turbina de vapor · cojinetes hidrodinámicos",
+   fig:`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/><circle cx="160" cy="70" r="46" fill="#1d2126" stroke="#8b949e" stroke-width="2"/><circle cx="160" cy="70" r="38" fill="#0b2a3a"/><circle cx="160" cy="76" r="28" fill="#454c54" stroke="#3dfa8c"/><text x="160" y="80" fill="#e6eaef" font-size="11" text-anchor="middle">eje</text><text x="160" y="125" fill="#8b949e" font-size="10" text-anchor="middle">película de aceite entre eje y cojinete</text></svg>`,
+   pie:"Corte transversal del cojinete.",
+   inf:[["Lo que se quiere saber","Dónde está el eje dentro del cojinete y cuánto vibra"],["Dato","El eje gira sobre una película de aceite, sin contacto metálico"]],
+   preg:"¿Qué instrumentación corresponde?",
+   alts:["Un acelerómetro en la carcasa del cojinete, leyendo velocidad RMS",
+         "Dos sondas de corrientes parásitas a 90° entre sí: la componente DC da la posición y la AC la vibración del eje",
+         "Una sonda de corrientes parásitas, leyendo solo la componente AC",
+         "Un sensor capacitivo, porque el aceite no es metálico"],
+   ok:1,
+   fb:"<b>Dos sondas a 90°.</b> El eje se mueve dentro de la película de aceite y la carcasa casi no lo acusa: se mide desplazamiento relativo con sondas sin contacto. Con dos sondas a 90° se conoce la posición del eje en el plano (DC) y su vibración (AC). Una sola sonda, o solo la parte AC, deja afuera la posición. Repasa: pasos 8 y 9 (corrientes parásitas, GAP y componente AC)." },
+
+ { t:"Tolva de pellet plástico",
+   fig:`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/><polygon points="90,15 230,15 190,110 130,110" fill="#1d2126" stroke="#8b949e" stroke-width="2"/>${Array.from({length:28},(_,i)=>`<circle cx="${128+(i%7)*11}" cy="${100-Math.floor(i/7)*10}" r="4" fill="#4ea1ff"/>`).join('')}<rect x="232" y="55" width="40" height="14" rx="3" fill="#ffb020"/><text x="285" y="66" fill="#ffb020" font-size="11">?</text></svg>`,
+   pie:"Se necesita un sensor de nivel en la pared de la tolva.",
+   inf:[["Material a detectar","Pellet de polietileno (no metálico)"],["Requisito","Detectar sin contacto cuándo el material llega al nivel del sensor"]],
+   preg:"¿Qué principio sirve?",
+   alts:["Inductivo, porque genera un campo electromagnético",
+         "Corrientes parásitas, porque es el sensor sin contacto más preciso",
+         "Capacitivo, porque su campo electrostático detecta también materiales no metálicos",
+         "Ninguno: los sensores sin contacto solo detectan metales"],
+   ok:2,
+   fb:"<b>Capacitivo.</b> El capacitivo detecta materiales metálicos y no metálicos: plásticos, papel, vidrio, líquidos. El inductivo y el de corrientes parásitas necesitan un material metálico o conductor; frente al polietileno no reaccionan. Repasa: paso 8 (qué detecta cada sensor sin contacto) y ficha de consulta, recuadro 01, tabla de sensores sin contacto." }
+];
+
+/* ===== motor común de los interactivos GMMC61 U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Elige una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

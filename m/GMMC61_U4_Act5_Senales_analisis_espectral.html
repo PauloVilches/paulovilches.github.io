@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Act. 5 · Señales para el análisis espectral · GMMC61 Monitoreo de Condición en Maquinaria II · Unidad 4">
+<title>Act. 5 · Señales para el análisis espectral · GMMC61 U4</title>
+<style>
+
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:400; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+#burbuja{pointer-events:none}
+#burbuja .x{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+
+#onda,#espec{max-height:250px}
+.mini{font-size:.82rem;color:var(--rotulo)}
+#calcBtn{display:none!important}
+.autor{flex-basis:100%;font-size:.72rem;color:var(--rotulo);margin-top:-4px}
+@media(max-width:520px){.autor{font-size:.64rem;margin-top:-8px}.top .id span{display:none}}
+.autor a{color:var(--rotulo)}
+.ctl select{width:100%}
+.ctl .sw{flex-wrap:wrap}
+.ctl .sw button{flex:1 1 45%}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">GMMC61 Monitoreo de Condición en Maquinaria II <span>· U4 · Act. 5</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 7</span>
+  <div class="autor">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <b>Versión 01-12-2026f</b></div>
+</div>
+
+<div class="wrap">
+
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 4 · Actividad 5 · Monitoreo de condiciones por análisis de vibraciones</div>
+  <h1>Las señales de vibración: qué forma tienen y qué falla delatan</h1>
+  <p>El analizador entrega dos gráficos de cada punto: la forma de onda y el espectro. Cada falla deja una señal con forma propia: una sola frecuencia, varias sumadas, golpes que se repiten o un ruido sin ritmo. Acá vas a generar cada tipo de señal en la bomba BA-1 (código de la bomba de agua de lavado n.º 1 de la sala de bombas; motor a 1.480 rpm; es una de las bombas de la ruta de la Act. 4) y a aprender a reconocerla, para leer después el espectro de la EVA4.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 a 20 min</b></div>
+    <div>🎛 <b>7 pasos</b></div>
+    <div>📋 <b>7 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué seleccionar (queda marcado en amarillo) y qué mirar. Haz solo lo que pide el paso; al final todo queda libre. Las palabras con <span class="g" data-g="espectro">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<div id="tour" class="oculto">
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 7</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Analizador de vibraciones · BA-1 · 1.480 rpm</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledA"></span><span class="led-rot" id="rotA">—</span>
+    </div>
+    <div class="pantalla-caja"><svg id="onda" class="diag" viewBox="0 0 360 170" role="img" aria-label="Forma de onda: amplitud de la vibración en el tiempo"></svg></div>
+    <div class="pantalla-caja" style="margin-top:8px"><svg id="espec" class="diag" viewBox="0 0 360 170" role="img" aria-label="Espectro: amplitud de la vibración por frecuencia"></svg></div>
+
+    <div class="controles">
+      <div class="ctl" id="wTi">
+        <div class="r"><span>Tipo de señal</span></div>
+        <div class="sw"><button id="bSim">Senoidal simple</button><button id="bCom">Senoidal compuesta</button><button id="bImp">Impacto repetitivo</button><button id="bAle">Aleatoria</button><button id="bBp">Medida: BA-1 · punto 2A</button></div>
+      </div>
+      <div class="ctl" id="wRe">
+        <div class="r"><span>Condición de la máquina al medir</span></div>
+        <select id="cRe" aria-label="Condición de la máquina al medir">
+          <option value="est">Régimen estable (1.480 rpm, carga normal)</option>
+          <option value="arr">Arrancando (la velocidad va subiendo)</option>
+        </select>
+      </div>
+      <div class="ctl" id="wId">
+        <div class="r"><span>¿Qué tipo de señal es la del punto 2A?</span></div>
+        <select id="cId" aria-label="Tipo de señal del punto 2A">
+          <option value="">— selecciona —</option>
+          <option value="simple">Senoidal simple</option>
+          <option value="comp">Senoidal compuesta</option>
+          <option value="imp">Impacto repetitivo</option>
+          <option value="alea">Aleatoria</option>
+        </select>
+      </div>
+    </div>
+      <div class="lecturas">
+      <div class="lect" id="kTi"><div class="r">Tipo de señal</div><div class="v" id="lTi">—</div></div>
+      <div class="lect" id="kRe"><div class="r">¿Se repite igual?</div><div class="v" id="lRe">—</div></div>
+      <div class="lect" id="kPk"><div class="r">Peaks en el espectro</div><div class="v" id="lPk">—</div></div>
+      <div class="lect" id="kFa"><div class="r">Falla que suele dar esta señal</div><div class="v" id="lFa">—</div></div>
+    </div>
+    <div class="panelinfo" id="info"></div>
+
+</div>
+</div>
+
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Siete casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> La forma de onda es escuchar la canción tal cual. El espectro es el ecualizador de la radio: separa la misma canción en graves, medios y agudos, y cada barra es una frecuencia. Una piedra pegada en el neumático hace «tac, tac» a su propio ritmo: eso es un impacto repetitivo. La lluvia sobre el techo, que nunca se repite igual, es una señal aleatoria.</div></div>
+
+    <p class="intro">En todos miras la señal como el técnico que revisa la ruta en el analizador.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<div id="zonaRef" class="oculto">
+<section>
+  <h2 class="sec"><span class="n">01</span> Dos gráficos de la misma vibración</h2>
+  <div class="card">
+    <p><b>Forma de onda:</b> amplitud contra tiempo [ms]. Muestra los golpes.</p>
+    <p><b>Espectro:</b> amplitud contra frecuencia [Hz]. Separa la vibración en sus frecuencias: cada peak es una frecuencia a la que vibra la máquina; el conjunto de peaks delata la causa.</p>
+    <p style="margin-bottom:0"><b>1X</b> = rpm ÷ 60. BA-1: 1.480 ÷ 60 = 24,7 Hz. 2X = 49,3 Hz, 3X = 74,0 Hz.</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">02</span> Tipos de señal</h2>
+  <div class="card">
+    <p><b>Estacionaria:</b> se mantiene igual mientras se mide (régimen estable). Puede ser periódica (senoidal simple, compuesta, impacto repetitivo) o aleatoria. En el arranque la señal no es estacionaria: no se mide la ruta.</p>
+    <p>· <b>Senoidal simple:</b> un peak en 1X → desbalanceo.</p>
+    <p>· <b>Senoidal compuesta:</b> 1X, 2X, 3X… → desalineación (1X y 2X, axial alta) u holgura (muchas armónicas).</p>
+    <p>· <b>Impacto repetitivo:</b> golpes en la forma de onda; peaks f, 2f, 3f que no son múltiplos enteros de 1X → rodamiento dañado.</p>
+    <p style="margin-bottom:0">· <b>Aleatoria:</b> no se repite; piso levantado sin peaks claros → cavitación, turbulencia, roce.</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">03</span> Fuentes</h2>
+  <div class="card"><p style="margin:0">Material de la asignatura, «Semana 14. Severidad vibratoria y espectros vibratorios» (onda senoidal, repetitiva y aleatoria). Tractian, «<a href="https://tractian.com/es/glosario/vibration-frequencies-fault-signatures" target="_blank" rel="noopener">Firmas de falla en vibración: frecuencias y su significado</a>» (1X desbalanceo, 1X y 2X desalineación, armónicas holgura, frecuencias no síncronas de rodamiento).</p></div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  GMMC61 Monitoreo de Condición en Maquinaria II · Unidad 4 · Actividad 5 · Criterios de evaluación 4.1.3 y 4.1.7<br>
+  Simulación docente: las señales son un ejemplo armado para la clase. La frecuencia de falla del rodamiento depende de su modelo; la calcula el software del analizador.<br>
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Versión 01-12-2026f
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+
+const EVAL="la EVA4";
+const GLOS={
+ "ba1":["BA-1","Código del equipo en la planta: bomba de agua de lavado n.º 1 de la sala de bombas (la BA-2 es su respaldo). En planta cada equipo se identifica con un código así en las rutas, el software y las órdenes de trabajo."],
+ "forma":["Forma de onda","Gráfico de la vibración en el tiempo: cómo sube y baja la amplitud milisegundo a milisegundo. Es lo que se vería en un osciloscopio (instrumento que dibuja una señal en el tiempo)."],
+ "espectro":["Espectro","Gráfico de la vibración por frecuencia. El analizador separa la señal en sus frecuencias (con un cálculo llamado FFT, transformada rápida de Fourier) y dibuja un peak en cada una."],
+ "peak":["Peak","Pico del espectro: una frecuencia donde hay vibración. Su altura es la amplitud de esa frecuencia."],
+ "1x":["1X","Frecuencia de giro del eje: rpm ÷ 60. En la BA-1, 1.480 ÷ 60 = 24,7 Hz. 2X es el doble, 3X el triple."],
+ "armonica":["Armónica","Frecuencia que es múltiplo exacto de otra: 2X, 3X, 4X… son armónicas de 1X."],
+ "rms":["RMS (valor eficaz)","Promedio útil de una vibración que sube y baja. En una senoidal es 0,707 × el valor máximo: una onda que llega a 3,0 mm/s marca 2,1 mm/s RMS. La norma de severidad usa este valor."],
+ "radial":["Radial (H o V)","Dirección perpendicular al eje: horizontal (H) o vertical (V)."],
+ "axial":["Axial (A)","Dirección a lo largo del eje."],
+ "descanso":["Descanso","Lugar de la carcasa donde va el rodamiento que sostiene el eje. Ahí se apoya el sensor. Se numeran desde el lado libre del motor: 1 y 2 en el motor, 3 y 4 en la bomba."],
+ "acoplamiento":["Acoplamiento","Pieza que une el eje del motor con el eje de la bomba para transmitir el giro."],
+ "hz":["Hz (hertz)","Veces por segundo. 24,7 Hz son 24,7 vueltas por segundo."],
+  "ruta":["Ruta","Recorrido fijo de mediciones periódicas: los mismos equipos y puntos, en el mismo orden, cada cierto tiempo, para comparar una medición con la anterior."],
+ "estacionaria":["Señal estacionaria","Señal que se mantiene igual mientras se mide: misma velocidad, misma carga. Solo así se puede comparar una ruta con la anterior."],
+ "banda":["Banda ancha","Vibración repartida en muchas frecuencias a la vez, sin un peak que destaque: el espectro se ve como un piso levantado."]
+};
+
+/* ===================== modelo ===================== */
+const F1=1480/60, T=250;              /* 1X en Hz · ventana de la forma de onda en ms */
+const FR=88.4;                        /* frecuencia de repetición de los golpes (ejemplo de falla de pista del rodamiento) */
+const S={tipo:'', re:'est', id:''};
+const NOMBRE={simple:'Senoidal simple',comp:'Senoidal compuesta',imp:'Impacto repetitivo',alea:'Aleatoria',bp:'Medida BA-1 · 2A'};
+let sem=7; const rnd=()=>{ sem=(sem*16807)%2147483647; return sem/2147483647; };
+let RUIDO=[]; const nuevoRuido=()=>{ RUIDO=[]; for(let i=0;i<601;i++) RUIDO.push(Math.random()*2-1); }; nuevoRuido(); let curPrev=0;
+const PISO=[]; for(let f=0;f<=300;f+=3) PISO.push([f,0.35+rnd()*0.45]);
+function fase(tms,h){ const t=tms/1000, Ts=T/1000;           /* en arranque la velocidad sube de 40 % a 100 % */
+  return S.re==='arr' ? 2*Math.PI*h*F1*(0.4*t+0.3*t*t/Ts) : 2*Math.PI*h*F1*t; }
+function senal(tms,tipo){
+  if(tipo==='simple') return 3.0*Math.sin(fase(tms,1));
+  if(tipo==='comp') return 2.2*Math.sin(fase(tms,1))+1.7*Math.sin(fase(tms,2)+0.6)+0.6*Math.sin(fase(tms,3)+1.2);
+  if(tipo==='bp') return 2.5*Math.SQRT2*Math.sin(fase(tms,1))+2.2*Math.SQRT2*Math.sin(fase(tms,2)+0.9)+0.6*Math.SQRT2*Math.sin(fase(tms,3));
+  if(tipo==='imp'){ const per=1000/FR; const g=fase(tms,FR/F1)/(2*Math.PI); const d=(g-Math.floor(g))*per;   /* los golpes siguen la velocidad: en el arranque se van juntando */
+    return 0.7*Math.sin(fase(tms,1)) + 4.2*Math.exp(-d/0.9)*Math.cos(d*5.5); }
+  if(tipo==='alea'){ const i=Math.min(600,Math.round(tms/T*600)); return 1.6*(RUIDO[i]+0.6*RUIDO[Math.max(0,i-1)]+0.4*RUIDO[Math.min(600,i+1)]); }
+  return 0;
+}
+function peaks(tipo){   /* [frecuencia Hz, amplitud RMS mm/s, rótulo] */
+  if(tipo==='simple') return [[F1,2.1,'1X']];
+  if(tipo==='comp') return [[F1,1.6,'1X'],[2*F1,1.2,'2X'],[3*F1,0.4,'3X']];
+  if(tipo==='bp') return [[F1,2.5,'1X'],[2*F1,2.2,'2X'],[3*F1,0.6,'3X']];
+  if(tipo==='imp') return [[F1,0.5,'1X'],[FR,1.3,'f'],[2*FR,1.0,'2f'],[3*FR,0.8,'3f']];
+  return [];
+}
+const REPITE={simple:'sí, cada vuelta',comp:'sí, cada vuelta',bp:'sí, cada vuelta',imp:'sí, cada golpe',alea:'no'};
+const NPK={simple:'1 (en 1X)',comp:'varios: 1X, 2X, 3X',bp:'1X y 2X altos',imp:'familia f, 2f, 3f que no son múltiplos enteros de 1X',alea:'ninguno claro: piso levantado'};
+const FALLA={simple:'desbalanceo',comp:'desalineación u holgura',bp:'¿?',imp:'rodamiento dañado',alea:'cavitación, turbulencia, roce'};
+
+/* ===================== dibujo ===================== */
+let tt=0;
+const C={r:'#8b949e',g:'#5f8a74',gr:'#12291d',v:'#3dfa8c',z:'#4ea1ff',a:'#ffb020',m:'#ff4d4d'};
+function dibujaOnda(){
+  const mL=36,pw=310,top=22,ph=118,YM=8, X=t=>mL+pw*t/T, Y=y=>top+ph/2-y*(ph/2)/YM;
+  let s=`<rect width="360" height="170" rx="8" fill="#0a1410"/><text x="${mL}" y="14" fill="${C.g}" font-size="9">Forma de onda · velocidad [mm/s] contra tiempo [ms]</text>`;
+  [-8,-4,0,4,8].forEach(v=>s+=`<line x1="${mL}" y1="${Y(v)}" x2="${mL+pw}" y2="${Y(v)}" stroke="${C.gr}"/><text x="${mL-4}" y="${Y(v)+3}" fill="${C.g}" font-size="9" text-anchor="end">${v}</text>`);
+  [0,50,100,150,200,250].forEach(t=>s+=`<text x="${X(t)}" y="${top+ph+13}" fill="${C.g}" font-size="9" text-anchor="middle">${t}</text>`);
+  s+=`<text x="${mL+pw}" y="${top+ph+24}" fill="${C.g}" font-size="9" text-anchor="end">tiempo [ms]</text>`;
+  if(!S.tipo){ s+=`<text x="${mL+pw/2}" y="${top+ph/2-6}" fill="${C.r}" font-size="10" text-anchor="middle">Sin señal: selecciona un tipo de señal</text>`; $('onda').innerHTML=s; return; }
+  const cur=(tt*90)%T;                 /* barrido: la traza se dibuja de izquierda a derecha */
+  if(cur<curPrev && S.tipo==='alea') nuevoRuido(); curPrev=cur;   /* la aleatoria nunca se repite: otra traza en cada barrido */
+  let dd='',d=''; for(let i=0;i<=600;i++){ const t=T*i/600; const y=Math.max(-YM,Math.min(YM,senal(t,S.tipo))); const seg=(i?'L':'M')+X(t).toFixed(1)+' '+Y(y).toFixed(1)+' '; dd+=seg; if(t<=cur) d+=seg; }
+  if(S.tipo!=='alea') s+=`<path d="${dd}" fill="none" stroke="${C.v}" stroke-opacity=".28" stroke-width="1.4"/>`;
+  s+=`<path d="${d}" fill="none" stroke="${C.v}" stroke-width="1.6"/><line x1="${X(cur)}" y1="${top}" x2="${X(cur)}" y2="${top+ph}" stroke="${C.a}" stroke-opacity=".6"/>`;
+  if((S.tipo==='simple'||S.tipo==='comp'||S.tipo==='bp') && S.re==='est'){ const p=1000/F1; s+=`<line x1="${X(4*p)}" y1="${top+6}" x2="${X(5*p)}" y2="${top+6}" stroke="${C.z}"/><line x1="${X(4*p)}" y1="${top+2}" x2="${X(4*p)}" y2="${top+10}" stroke="${C.z}"/><line x1="${X(5*p)}" y1="${top+2}" x2="${X(5*p)}" y2="${top+10}" stroke="${C.z}"/><text x="${X(4.5*p)}" y="${top+3}" fill="${C.z}" font-size="8.5" text-anchor="middle">1 vuelta = 40,5 ms</text>`; }
+  if(S.tipo==='imp' && S.re==='est'){ const p=1000/FR; s+=`<line x1="${X(16*p)}" y1="${top+6}" x2="${X(17*p)}" y2="${top+6}" stroke="${C.a}"/><text x="${X(16.5*p)}" y="${top+3}" fill="${C.a}" font-size="8.5" text-anchor="middle">golpe cada 11,3 ms</text>`; }
+  $('onda').innerHTML=s;
+}
+function dibujaEspec(){
+  const mL=36,pw=310,top=22,ph=112,FM=300,YM=3, X=f=>mL+pw*f/FM, Y=y=>top+ph*(1-y/YM);
+  let s=`<rect width="360" height="170" rx="8" fill="#0a1410"/><text x="${mL}" y="14" fill="${C.g}" font-size="9">Espectro · velocidad RMS [mm/s] contra frecuencia [Hz]</text>`;
+  [0,1,2,3].forEach(v=>s+=`<line x1="${mL}" y1="${Y(v)}" x2="${mL+pw}" y2="${Y(v)}" stroke="${C.gr}"/><text x="${mL-4}" y="${Y(v)+3}" fill="${C.g}" font-size="9" text-anchor="end">${v}</text>`);
+  [0,50,100,150,200,250,300].forEach(f=>s+=`<text x="${X(f)}" y="${top+ph+13}" fill="${C.g}" font-size="9" text-anchor="middle">${f}</text>`);
+  s+=`<text x="${mL+pw}" y="${top+ph+24}" fill="${C.g}" font-size="9" text-anchor="end">frecuencia [Hz]</text>`;
+  if(!S.tipo){ s+=`<text x="${mL+pw/2}" y="${top+ph/2}" fill="${C.r}" font-size="10" text-anchor="middle">Sin señal: selecciona un tipo de señal</text>`; $('espec').innerHTML=s; return; }
+  if(S.tipo==='imp') for(let h=1;h<=12;h++) s+=`<line x1="${X(h*F1)}" y1="${top}" x2="${X(h*F1)}" y2="${top+ph}" stroke="${C.z}" stroke-opacity=".28" stroke-dasharray="2 3"/>`;
+  if(S.tipo==='alea'){ s+=`<path d="M${X(0)} ${Y(0)} ${PISO.map(([f,a])=>'L'+X(f).toFixed(1)+' '+Y(a*(0.9+0.1*Math.sin(tt*3+f))).toFixed(1)).join(' ')} L${X(300)} ${Y(0)} Z" fill="${C.v}" fill-opacity=".35" stroke="${C.v}"/>`;
+    s+=`<text x="${X(150)}" y="${Y(1.25)}" fill="${C.a}" font-size="9" text-anchor="middle">piso levantado en toda la banda: no hay un peak que destaque</text>`; }
+  peaks(S.tipo).forEach(([f,a,r])=>{
+    if(S.re==='arr'){ const f0=0.4*f; s+=`<line x1="${X(f)}" y1="${Y(0)}" x2="${X(f)}" y2="${Y(a)}" stroke="${C.r}" stroke-dasharray="3 3"/><text x="${X(f)}" y="${Y(a)-4}" fill="${C.r}" font-size="9" text-anchor="middle">${r}</text><path d="M${X(f0)} ${Y(0)} L${X(f0)} ${Y(a*0.5)} L${X(f)} ${Y(a*0.5)} L${X(f)} ${Y(0)} Z" fill="${C.m}" fill-opacity=".45" stroke="${C.m}"/>`; }
+    else { s+=`<line x1="${X(f)}" y1="${Y(0)}" x2="${X(f)}" y2="${Y(a)}" stroke="${r.includes('f')?C.a:C.v}" stroke-width="3"/><text x="${X(f)}" y="${Y(a)-4}" fill="${r.includes('f')?C.a:C.v}" font-size="8.5" text-anchor="middle">${r}</text>`; }
+  });
+  if(S.re==='arr'&&peaks(S.tipo).length) s+=`<text x="${X(190)}" y="${Y(2.8)}" fill="${C.m}" font-size="9" text-anchor="middle">en el arranque cada peak se corre y se ensancha · punteadas: régimen estable</text>`;
+  if(S.tipo==='imp'&&S.re==='est') s+=`<text x="${mL+pw}" y="${Y(2.7)}" fill="${C.z}" font-size="8.5" text-anchor="end">líneas punteadas: 1X, 2X, 3X…</text>`;
+  $('espec').innerHTML=s;
+}
+
+/* ===================== pinta ===================== */
+function pinta(){
+  dibujaOnda(); dibujaEspec();
+  [['bSim','simple'],['bCom','comp'],['bImp','imp'],['bAle','alea'],['bBp','bp']].forEach(([b,t])=>$(b).classList.toggle('on',S.tipo===t));
+  const arr=S.re==='arr';
+  $('lTi').innerHTML=S.tipo?NOMBRE[S.tipo]:'—';
+  $('lRe').innerHTML=S.tipo?(arr?'no: la velocidad cambia':REPITE[S.tipo]):'—';
+  $('lPk').innerHTML=S.tipo?(arr?'corridos y anchos':NPK[S.tipo]):'—';
+  $('lFa').innerHTML=S.tipo?(arr?'no se diagnostica: medir en régimen estable':(S.tipo==='bp'&&S.id==='comp'?'desalineación':FALLA[S.tipo])):'—';
+  $('kRe').classList.toggle('alarma',arr&&!!S.tipo);
+  $('ledA').classList.toggle('on',arr); $('rotA').textContent=arr?'máquina arrancando':'régimen estable';
+  let inf=[];
+  if(!S.tipo) inf.push('Arriba: la forma de onda (en el tiempo). Abajo: el espectro (por frecuencia). Ambos muestran la misma vibración.');
+  else inf.push({simple:'<b>Senoidal simple:</b> una sola frecuencia. La onda es pareja y se repite igual cada vuelta; el espectro tiene un solo peak, en 1X.',
+    comp:'<b>Senoidal compuesta:</b> varias senoidales sumadas. La onda se repite cada vuelta, pero con jorobas; el espectro muestra un peak por cada una: 1X, 2X, 3X.',
+    imp:'<b>Impacto repetitivo:</b> golpes cortos y fuertes que se repiten. En la onda se ven como espigas; en el espectro aparece una familia de peaks (f, 2f, 3f). f = 88,4 Hz = 3,58 × 1X: no es un múltiplo entero de 1X, y 2f y 3f son múltiplos de f, no de 1X.',
+    alea:'<b>Aleatoria:</b> la onda nunca se repite. El espectro no tiene peaks claros: la vibración está repartida en toda la banda.',
+    bp:'<b>Punto 2A de la BA-1</b> (motor, lado acoplamiento, axial): peaks altos en 1X (2,5 mm/s) y en 2X (2,2 mm/s), y uno menor en 3X.'}[S.tipo]);
+  if(arr&&S.tipo) inf.push('<b style="color:#ff4d4d">Máquina arrancando:</b> la velocidad sube mientras se mide, así que la frecuencia cambia. La señal no es estacionaria y el espectro no sirve para comparar ni diagnosticar.');
+  if(S.id&&S.tipo==='bp') inf.push({comp:'<b>Correcto:</b> varios peaks en armónicas de 1X (1X, 2X, 3X) es una senoidal compuesta. 1X y 2X altos en axial apuntan a desalineación.',
+     simple:'<b style="color:#ff4d4d">No es senoidal simple:</b> esa tendría un solo peak en 1X, y aquí 2X es casi tan alto como 1X.',
+     imp:'<b style="color:#ff4d4d">No es impacto repetitivo:</b> los peaks caen justo en 1X, 2X y 3X, y la onda no tiene espigas.',
+     alea:'<b style="color:#ff4d4d">No es aleatoria:</b> hay peaks claros y la onda se repite cada vuelta.'}[S.id]);
+  $('info').innerHTML=inf.join('<br><br>');
+  $('cRe').value=S.re; $('cId').value=S.id;
+  chequea();
+}
+[['bSim','simple'],['bCom','comp'],['bImp','imp'],['bAle','alea'],['bBp','bp']].forEach(([b,t])=>$(b).addEventListener('click',()=>{ S.tipo=t; pinta(); }));
+$('cRe').addEventListener('change',e=>{ S.re=e.target.value; pinta(); });
+$('cId').addEventListener('change',e=>{ S.id=e.target.value; pinta(); });
+let tPrev=0; (function anima(t){ if(t-tPrev>=50){ tPrev=t; tt=t/1000; if(!$('tour').classList.contains('oculto')){ dibujaOnda(); dibujaEspec(); } } requestAnimationFrame(anima); })(0);
+
+/* ===================== recorrido ===================== */
+const TOUR=[
+ { tit:"Primero mira los dos gráficos",
+   txt:"Debajo de este recuadro está la pantalla del analizador con dos gráficos vacíos. Lee cómo se interpreta cada uno antes de generar señales.",
+   auto:true, listo:()=>true,
+   hall:"<b>Arriba, la <span class=\"g\" data-g=\"forma\">forma de onda</span>:</b> la vibración en el tiempo (eje horizontal en milisegundos). Es como verla en un osciloscopio.<br><br><b>Abajo, el <span class=\"g\" data-g=\"espectro\">espectro</span>:</b> la misma vibración separada por frecuencia (eje horizontal en <span class=\"g\" data-g=\"hz\">Hz</span>). Cada <span class=\"g\" data-g=\"peak\">peak</span> es una frecuencia donde la máquina vibra, y su altura dice cuánto.<br><br><b>La referencia es <span class=\"g\" data-g=\"1x\">1X</span></b>, la frecuencia de giro: rpm ÷ 60. La BA-1 gira a 1.480 rpm, así que 1X = 1.480 ÷ 60 = <b>24,7 Hz</b>; 2X = 49,3 Hz y 3X = 74,0 Hz. Una vuelta dura 1.000 ÷ 24,7 = 40,5 ms.<br><br><b>Por qué velocidad en mm/s y valor RMS:</b> la norma de severidad (ISO 10816-3) evalúa la vibración como velocidad en mm/s, y el espectro muestra cada peak en valor <span class=\"g\" data-g=\"rms\">RMS</span>.",
+   simple:"La forma de onda es como oír una canción completa; el espectro es como el ecualizador del equipo de música, que muestra por separado cuánto suena cada tono." },
+
+ { tit:"Selecciona «Senoidal simple»",
+   est:"Selecciona el botón «Senoidal simple»…",
+   mal:()=>S.tipo&&S.tipo!=='simple'?'<b>Esa no es la que pide este paso.</b> Seleccionaste «'+NOMBRE[S.tipo]+'». En este paso se mira la senoidal simple: selecciona el botón «Senoidal simple».':'',
+   txt:"En «Tipo de señal», selecciona el botón «Senoidal simple». Mira la forma de onda, el espectro y el recuadro «Peaks en el espectro».",
+   foco:'wTi', mirar:'kPk', clave:'tipo', listo:()=>S.tipo==='simple',
+   hall:"<b>Una sola frecuencia, un solo peak.</b> La onda sube y baja pareja y se repite igual cada vuelta (40,5 ms). En el espectro hay un único peak, justo en 1X (24,7 Hz). La onda llega a 3,0 mm/s y el peak marca 2,1 mm/s porque el espectro muestra el valor <span class=\"g\" data-g=\"rms\">RMS</span> (0,707 × el máximo).<br><br><b>En el taller:</b> un peak dominante en 1X, en dirección <span class=\"g\" data-g=\"radial\">radial</span> (perpendicular al eje), es la firma del <b>desbalanceo</b>: el rotor tiene más masa de un lado y tira hacia afuera una vez por vuelta.",
+   simple:"Es como un niño en un columpio: va y viene siempre con el mismo ritmo, una vez por ciclo. Un solo ritmo = un solo peak." },
+
+ { tit:"Selecciona «Senoidal compuesta»",
+   est:"Selecciona el botón «Senoidal compuesta»…",
+   mal:()=>S.tipo&&S.tipo!=='comp'?'<b>Esa no es la que pide este paso.</b> Seleccionaste «'+NOMBRE[S.tipo]+'». Selecciona el botón «Senoidal compuesta».':'',
+   txt:"Selecciona el botón «Senoidal compuesta». Compara la onda con la anterior y cuenta los peaks del espectro.",
+   foco:'wTi', mirar:'kPk', clave:'tipo', listo:()=>S.tipo==='comp',
+   hall:"<b>Varias senoidales sumadas.</b> La onda sigue repitiéndose cada vuelta, pero ya no es pareja: tiene jorobas. El espectro la separa en sus partes: un peak en 1X, otro en 2X y otro en 3X. Esos múltiplos de 1X se llaman <span class=\"g\" data-g=\"armonica\">armónicas</span>.<br><br><b>En el taller:</b> 1X y 2X altos, con la medición <span class=\"g\" data-g=\"axial\">axial</span> (a lo largo del eje) alta, apuntan a <b>desalineación</b> entre motor y bomba. Muchas armónicas (1X hasta 10X o más) apuntan a <b>holgura mecánica</b> (pernos sueltos, base suelta).",
+   simple:"Es como un acorde de guitarra: suenan varias cuerdas a la vez y el oído escucha un solo sonido. El afinador (el espectro) separa cada nota y dice cuáles están sonando." },
+
+ { tit:"Selecciona «Impacto repetitivo»",
+   est:"Selecciona el botón «Impacto repetitivo»…",
+   mal:()=>S.tipo&&S.tipo!=='imp'?'<b>Esa no es la que pide este paso.</b> Seleccionaste «'+NOMBRE[S.tipo]+'». Selecciona el botón «Impacto repetitivo».':'',
+   txt:"Selecciona el botón «Impacto repetitivo». En la forma de onda busca las espigas; en el espectro compara los peaks naranjos con las líneas punteadas de 1X, 2X, 3X.",
+   foco:'wTi', mirar:['kRe','kPk'], clave:'tipo', listo:()=>S.tipo==='imp',
+   hall:"<b>Golpes cortos que se repiten.</b> En la forma de onda se ven como espigas, una cada 11,3 ms (88,4 golpes por segundo). En el espectro aparece una familia de peaks: f = 88,4 Hz, 2f y 3f. f = 88,4 Hz es 3,58 × 1X: <b>no es un múltiplo entero de 1X</b>, y 2f y 3f son múltiplos de f, no de 1X. Las líneas punteadas marcan 1X, 2X, 3X… para comparar.<br><br><b>En el taller:</b> así se ve un <b>rodamiento con la pista dañada</b>: cada bola que pasa por el daño da un golpe. La frecuencia exacta de cada falla depende del modelo del rodamiento y la calcula el software del analizador. En la forma de onda se ve el golpe; en el espectro, con qué frecuencia se repite.",
+   simple:"Es como un neumático con un clavo: hace «tac» en el pavimento cada vez que el clavo toca el suelo. Si cuentas los «tac» por segundo, sabes que viene de la rueda y no del motor." },
+
+ { tit:"Selecciona «Aleatoria»",
+   est:"Selecciona el botón «Aleatoria»…",
+   mal:()=>S.tipo&&S.tipo!=='alea'?'<b>Esa no es la que pide este paso.</b> Seleccionaste «'+NOMBRE[S.tipo]+'». Selecciona el botón «Aleatoria».':'',
+   txt:"Selecciona el botón «Aleatoria». Mira si la onda se repite y busca algún peak que destaque en el espectro.",
+   foco:'wTi', mirar:['kRe','kPk'], clave:'tipo', listo:()=>S.tipo==='alea',
+   hall:"<b>No se repite nunca.</b> La onda cambia todo el tiempo, sin ritmo. El espectro no tiene peaks claros: la vibración está repartida en toda la banda y el espectro se ve como un piso levantado (<span class=\"g\" data-g=\"banda\">banda ancha</span>).<br><br><b>En el taller:</b> en bombas es típica de la <b>cavitación</b> (burbujas de vapor que revientan en el impulsor, suena como piedras dentro de la bomba) y de la <b>turbulencia</b> del líquido; también del roce continuo.",
+   simple:"Es como la lluvia en un techo de zinc: hay mucho ruido, pero ninguna gota marca un ritmo. Las otras señales son como un tambor que toca un compás." },
+
+ { tit:"Mide con la máquina arrancando",
+   est:"En la lista «Condición de la máquina al medir», selecciona «Arrancando (la velocidad va subiendo)»…",
+   txt:"En la lista «Condición de la máquina al medir», selecciona «Arrancando (la velocidad va subiendo)». Mira cómo cambian los peaks y el recuadro «¿Se repite igual?». (Si tenías la señal aleatoria, el analizador vuelve a la senoidal simple para que veas el cambio.)",
+   entrar:()=>{ if(!S.tipo||S.tipo==='alea') S.tipo='simple'; },
+   simple:"Es como sacar una foto con el auto en movimiento: sale corrida. Para compararla con la del mes pasado, las dos se sacan con el auto detenido en el mismo lugar.",
+   foco:'wRe', mirar:['kRe','kFa'], clave:'re', listo:()=>S.re==='arr',
+   hall:"<b>En el arranque la señal no es <span class=\"g\" data-g=\"estacionaria\">estacionaria</span>.</b> Mientras se mide, la velocidad sube: las vueltas se van acortando y cada peak se corre y se ensancha. Así no se puede comparar con la medición anterior ni diagnosticar.<br><br><b>En el taller:</b> la <span class=\"g\" data-g=\"ruta\">ruta</span> se mide con la máquina en <b>régimen estable</b>: velocidad y carga normales, después de que terminó de arrancar. Si la máquina está arrancando o cambiando de carga, se espera." },
+
+ { tit:"Clasifica la señal medida en la BA-1",
+   est:"Vuelve a «Régimen estable (1.480 rpm, carga normal)», selecciona «Medida: BA-1 · punto 2A» y selecciona el tipo en la lista…",
+   mal:()=>S.re!=='est'?'<b>Falta un paso:</b> en «Condición de la máquina al medir», vuelve a «Régimen estable (1.480 rpm, carga normal)». Arrancando, el espectro no sirve para clasificar.':S.tipo!=='bp'?'<b>Falta un paso:</b> selecciona el botón «Medida: BA-1 · punto 2A»; la pregunta es sobre esa medición.':(S.id&&S.id!=='comp')?'<b>Esa no es.</b> Lee el panel de texto bajo los recuadros: explica por qué.':'',
+   txt:"Los puntos se nombran con el número del descanso y la dirección: el <span class=\"g\" data-g=\"descanso\">descanso</span> 2 (lugar de la carcasa donde va el rodamiento) es el del motor junto al <span class=\"g\" data-g=\"acoplamiento\">acoplamiento</span> (la pieza que une el motor con la bomba) y la «A» es <span class=\"g\" data-g=\"axial\">axial</span>, a lo largo del eje. En «Condición de la máquina al medir», vuelve a «Régimen estable (1.480 rpm, carga normal)». Selecciona el botón «Medida: BA-1 · punto 2A» (<span class=\"g\" data-g=\"ba1\">BA-1</span>: bomba de agua de lavado n.º 1) y, en la lista «¿Qué tipo de señal es la del punto 2A?», selecciona el tipo que corresponde. Con cada opción, lee el panel de texto que está bajo los recuadros de lecturas.",
+   foco:['wRe','wTi','wId'], mirar:'kPk', clave:'id', listo:()=>S.re==='est'&&S.tipo==='bp'&&S.id==='comp',
+   hall:"<b>Senoidal compuesta: 1X y 2X altos en axial.</b> En el punto 2A (motor, lado acoplamiento, dirección axial) el espectro tiene 1X = 2,5 mm/s y 2X = 2,2 mm/s. Esa combinación apunta a <b>desalineación</b> entre motor y bomba.<br><br>Para confirmarlo falta un dato más: la <b>fase</b>, que compara en qué momento vibra cada lado del acoplamiento. Eso es la Act. 6." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Analizador liberado</h2>
+  <p>Todos los controles quedaron libres: prueba cada tipo de señal en régimen estable y en arranque.</p>
+  <button class="bNoEnt" id="bNoFin" onclick="document.getElementById('msFin').classList.add('ver');this.style.display='none'">No me quedó claro · explícamelo más simple</button>
+  <div class="masSimple" id="msFin"><b>Dicho de otra manera:</b><br>Piensa en los ruidos de un auto: un zumbido parejo que sube con la velocidad (senoidal simple, una rueda desbalanceada), un zumbido con varios tonos (compuesta), un «tac-tac» que se repite (impacto, un rodamiento o un clavo) y un ruido como de grava sin ritmo (aleatoria). El espectro hace lo mismo que tu oído, pero con números.</div>
+  <p>Abajo hay siete casos. Más abajo queda abierta la ficha de consulta.</p>`;
+
+/* ===================== figuras de los casos ===================== */
+const marco=(h)=>`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/>${h}</svg>`;
+function figEsp(pk,op={}){
+  const FM=op.fm||300, X=f=>34+270*f/FM, Y=a=>104-a*25;
+  let s=`<text x="10" y="13" fill="#5f8a74" font-size="9">${op.tit||'espectro · velocidad RMS [mm/s]'}</text><line x1="34" y1="104" x2="304" y2="104" stroke="#5f8a74"/>`;
+  [0,1,2,3].forEach(v=>s+=`<text x="29" y="${Y(v)+3}" fill="#5f8a74" font-size="8" text-anchor="end">${v}</text>`);
+  if(!op.sinNum) for(let f=0;f<=FM;f+=FM/6) s+=`<text x="${X(f)}" y="116" fill="#5f8a74" font-size="8" text-anchor="middle">${Math.round(f)}</text>`;
+  s+=`<text x="304" y="126" fill="#5f8a74" font-size="8" text-anchor="end">frecuencia [Hz]</text>`;
+  if(op.f1) for(let h=1;h*op.f1<=FM;h++) s+=`<line x1="${X(h*op.f1)}" y1="26" x2="${X(h*op.f1)}" y2="104" stroke="#4ea1ff" stroke-opacity=".35" stroke-dasharray="2 3"/>`;
+  if(op.piso) s+=`<path d="M${X(0)} 104 ${PISO.map(([f,a])=>'L'+X(f*FM/300).toFixed(1)+' '+Y(a).toFixed(1)).join(' ')} L${X(FM)} 104 Z" fill="#3dfa8c" fill-opacity=".35" stroke="#3dfa8c"/>`;
+  if(op.ref) op.ref.forEach(([f,r])=>s+=`<line x1="${X(f)}" y1="30" x2="${X(f)}" y2="104" stroke="#8b949e" stroke-dasharray="3 3"/><text x="${X(f)+3}" y="38" fill="#8b949e" font-size="8">${r}</text>`);
+  if(op.ancho) pk.forEach(([f,a])=>s+=`<path d="M${X(0.4*f)} 104 L${X(0.4*f)} ${Y(a)} L${X(f)} ${Y(a)} L${X(f)} 104 Z" fill="#ff4d4d" fill-opacity=".35" stroke="#ff4d4d"/>`);
+  else pk.forEach(([f,a,r])=>{ const col=(r==='1X'||!op.col)?'#3dfa8c':op.col; s+=`<line x1="${X(f)}" y1="104" x2="${X(f)}" y2="${Y(a)}" stroke="${col}" stroke-width="${op.col?2:3}"/>${r?`<text x="${X(f)}" y="${Y(a)-4}" fill="${col}" font-size="8.5" text-anchor="middle">${r}</text>`:''}`; });
+  return marco(s);
+}
+function figOndaImp(){
+  const X=t=>20+280*t/100, Y=y=>58-y*9; let d='';
+  for(let i=0;i<=500;i++){ const t=100*i/500, per=1000/FR, k=Math.floor(t/per), dd=t-k*per; const y=0.7*Math.sin(2*Math.PI*F1*t/1000)+4.2*Math.exp(-dd/0.9)*Math.cos(dd*5.5); d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(y).toFixed(1)+' '; }
+  const p=1000/FR; let ej=[0,25,50,75,100].map(t=>`<text x="${X(t)}" y="112" fill="#5f8a74" font-size="8" text-anchor="middle">${t}</text>`).join('');
+  return `<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><text x="10" y="14" fill="#5f8a74" font-size="9">forma de onda · velocidad [mm/s] contra tiempo [ms]</text><path d="${d}" fill="none" stroke="#3dfa8c" stroke-width="1.3"/><line x1="${X(3*p)}" y1="34" x2="${X(4*p)}" y2="34" stroke="#ffb020"/><line x1="${X(3*p)}" y1="30" x2="${X(3*p)}" y2="38" stroke="#ffb020"/><line x1="${X(4*p)}" y1="30" x2="${X(4*p)}" y2="38" stroke="#ffb020"/><text x="${X(3.5*p)}" y="28" fill="#ffb020" font-size="8" text-anchor="middle">11,3 ms</text>${ej}</svg>`;
+}
+
+const CASOS_BASE=[
+ { t:"Un solo peak", fig:figEsp([[24.7,2.6,'24,7 Hz']]), pie:"Ventilador a 1.480 rpm, punto radial horizontal (H: perpendicular al eje).",
+   inf:[["Lo que muestra","Un solo peak, en 24,7 Hz (1X)"]],
+   preg:"¿Qué tipo de señal es y qué falla sugiere?",
+   A:[["Senoidal simple: desbalanceo",1,""],
+      ["Senoidal compuesta: desalineación",0,"la compuesta tiene varios peaks (1X, 2X, 3X); aquí hay uno solo."],
+      ["Impacto repetitivo: rodamiento",0,"los golpes del rodamiento dan una familia de peaks que no calza con 1X; aquí el único peak está justo en 1X."],
+      ["Aleatoria: cavitación",0,"la aleatoria no tiene peaks claros, solo un piso levantado; aquí hay un peak bien definido."]],
+   fb:"Un solo peak en 1X, radial, es la firma del desbalanceo. Repasa: paso 2." },
+ { t:"1X y 2X altos", fig:figEsp([[24.7,2.4,'1X'],[49.3,2.1,'2X'],[74,0.5,'3X']],{fm:150}), pie:"Motor-bomba a 1.480 rpm, punto axial junto al acoplamiento.",
+   inf:[["Lo que muestra","1X = 2,4 mm/s y 2X = 2,1 mm/s, en axial"]],
+   preg:"¿Qué falla sugiere?",
+   A:[["Desalineación entre motor y bomba",1,""],
+      ["Desbalanceo del impulsor",0,"el desbalanceo da un peak dominante en 1X radial; aquí 2X es casi tan alto como 1X y la medición es axial."],
+      ["Cavitación",0,"la cavitación da un piso levantado sin peaks claros; aquí hay dos peaks bien definidos."],
+      ["Rodamiento con la pista dañada",0,"el rodamiento da peaks que no son múltiplos enteros de 1X; aquí caen exactamente en 1X y 2X."]],
+   fb:"Senoidal compuesta con 1X y 2X altos en axial: desalineación. Repasa: paso 3." },
+ { t:"Muchas armónicas", fig:figEsp([1,2,3,4,5,6,7,8,9,10].map(h=>[24.7*h,2.2-h*0.17,h<=3||h===10?h+'X':'']),{tit:'espectro · velocidad RMS [mm/s] · 1X = 24,7 Hz'}), pie:"Bomba vertical con la base recién reparada.",
+   inf:[["Lo que muestra","Peaks en 1X, 2X, 3X… hasta 10X"]],
+   preg:"¿Qué revisas primero en terreno?",
+   A:[["Los pernos de anclaje y la base",1,""],
+      ["El balanceo del rotor",0,"el desbalanceo da un solo peak en 1X; aquí hay diez armónicas."],
+      ["La presión de succión de la bomba",0,"eso se revisa si hay cavitación, que da piso levantado; aquí hay peaks bien definidos en armónicas."],
+      ["La alineación del acoplamiento",0,"la desalineación da sobre todo 1X y 2X; aquí hay diez armónicas, firma de holgura mecánica."]],
+   fb:"Muchas armónicas de 1X (hasta 10X o más) indican holgura mecánica. Repasa: paso 3." },
+ { t:"Espigas en la onda", fig:figOndaImp()+figEsp([[24.7,0.5,'1X'],[88.4,1.3,'88,4'],[176.8,1.0,'176,8'],[265.2,0.8,'265,2']],{f1:24.7,col:'#ffb020'}), pie:"Arriba: forma de onda. Abajo: espectro; las líneas punteadas marcan 1X, 2X, 3X… (1X = 24,7 Hz).",
+   inf:[["Lo que muestra","Golpes cada 11,3 ms y peaks en 88,4 · 176,8 · 265,2 Hz"]],
+   preg:"¿Qué tipo de señal es y de qué componente viene?",
+   A:[["Impacto repetitivo: rodamiento",1,""],
+      ["Senoidal compuesta: desalineación",0,"en la desalineación los peaks caen en 1X y 2X; aquí son 88,4 · 176,8 · 265,2 Hz, que no son múltiplos enteros de 24,7 Hz."],
+      ["Aleatoria: turbulencia",0,"la aleatoria no se repite; aquí los golpes llegan a intervalos iguales de 11,3 ms."],
+      ["Senoidal simple: desbalanceo",0,"el desbalanceo da una onda pareja sin espigas y un peak en 1X."]],
+   fb:"Golpes que se repiten y peaks que no son múltiplos enteros de 1X: rodamiento dañado. Repasa: paso 4." },
+ { t:"Piso levantado", fig:figEsp([],{piso:true}), pie:"Bomba con la válvula de succión casi cerrada; suena como piedras adentro.",
+   inf:[["Lo que muestra","Sin peaks claros, vibración repartida de 0 a 300 Hz"]],
+   preg:"¿Qué tipo de señal es y qué falla sugiere?",
+   A:[["Aleatoria: cavitación",1,""],
+      ["Senoidal simple: desbalanceo",0,"el desbalanceo da un peak claro en 1X; aquí no destaca ningún peak."],
+      ["Impacto repetitivo: rodamiento",0,"el rodamiento da una familia de peaks bien definidos; aquí la vibración está repartida sin peaks."],
+      ["El analizador está fallando",0,"un piso levantado es una señal real y conocida: la aleatoria. Con la succión casi cerrada y ruido de piedras, es cavitación."]],
+   fb:"Señal aleatoria de banda ancha en una bomba con la succión restringida: cavitación. Repasa: paso 5." },
+ { t:"Medición en el arranque", fig:figEsp([[24.7,0.9],[49.3,0.6]],{ancho:true,fm:150,ref:[[24.7,'1X'],[49.3,'2X']]}), pie:"El técnico midió mientras la bomba estaba arrancando. Líneas punteadas: dónde estarían 1X y 2X en régimen estable.",
+   inf:[["Lo que muestra","Peaks anchos y corridos hacia frecuencias bajas"]],
+   preg:"¿Qué debe hacer?",
+   A:[["Repetir la medición con la máquina en régimen estable",1,""],
+      ["Diagnosticar con ese espectro",0,"en el arranque la velocidad cambia y los peaks se corren: la señal no es estacionaria y no sirve para diagnosticar."],
+      ["Subir la alarma del punto",0,"la alarma (el límite que avisa cuando un punto vibra de más) no tiene que ver: el problema es cuándo se midió."],
+      ["Cambiar el acelerómetro (el sensor de vibración)",0,"el sensor midió bien lo que pasaba; lo que estaba mal era medir con la máquina arrancando."]],
+   fb:"La ruta se mide en régimen estable: velocidad y carga normales. Repasa: paso 6." },
+ { t:"Dónde está 1X", fig:figEsp([[49.5,2.0,'¿?']],{fm:150,sinNum:true}), pie:"Motor a 2.970 rpm. El eje de frecuencias no trae números: hay que calcular.",
+   inf:[["Velocidad","2.970 rpm"]],
+   preg:"¿En qué frecuencia debe estar su 1X?",
+   A:[["49,5 Hz",1,""],
+      ["2.970 Hz",0,"esas son vueltas por minuto, no por segundo: hay que dividir por 60."],
+      ["24,7 Hz",0,"ese es el 1X de la BA-1, que gira a 1.480 rpm; este motor gira casi al doble."],
+      ["99 Hz",0,"99 Hz es 2X de este motor (2 × 49,5); 1X es rpm ÷ 60."]],
+   fb:"1X = rpm ÷ 60 = 2.970 ÷ 60 = 49,5 Hz. Repasa: paso 1." }
+];
+function mezcla(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const CASOS=CASOS_BASE.map(c=>{ const A=mezcla(c.A.slice()); return {...c, alts:A.map(x=>x[0]), ok:A.findIndex(x=>x[1]), porque:A.map(x=>x[2])}; });
+/* ===== motor común de los interactivos GMMC61 U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  let html=t.hall;
+  if(t.simple) html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button><div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  html+='<div style="margin-top:12px;text-align:right"><button class="bt" onclick="document.getElementById(\'bSig\').click()">'+(P===TOUR.length-1?'Terminar →':'Entendido, seguir →')+'</button></div>';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  const bn=$('bNoEnt'); if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  html+='<div style="margin-top:12px;text-align:right"><button class="bt" onclick="document.getElementById(\'bSig\').click()">'+(P===TOUR.length-1?'Terminar →':'Siguiente →')+'</button></div>';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+  else if(movio && t.mal){ const m=t.mal(); if(m){ $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML=m; } else if($('mHall').classList.contains('ayuda')){ $('mHall').className='hallazgo'; $('mHall').innerHTML=''; } }
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 4px">${CASOS.map((_,k)=>`<span style="min-width:26px;text-align:center;padding:2px 0;border-radius:6px;font-size:.78rem;font-weight:700;border:1px solid var(--borde);${k<iC?'background:var(--borde);color:var(--texto)':k===iC?'background:var(--acento,#ffb020);color:#111':'color:var(--rotulo)'}">${k+1}</span>`).join('')}</div>
+    <div class="pista" style="margin-top:0">Son ${CASOS.length} casos. Al responder este aparece abajo el botón «Siguiente caso».</div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Selecciona una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+    <div class="resp"><button class="bt" id="rNext" style="display:none">Siguiente caso (${iC+2} de ${CASOS.length}) →</button></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  html=html.replace(/Repasa: paso (\d+)\.?/g,(m,n)=>TOUR[n-1]?`Repasa: <button class="bt sec repaso" data-p="${n}" style="padding:4px 10px;font-size:.85rem">paso ${n} · ${TOUR[n-1].tit} (ver)</button>`:m);
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  setTimeout(()=>{ (iC<CASOS.length-1?$('rNext'):v).scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+/* ---------- repaso: abre el texto de un paso ya hecho desde la retroalimentación de un caso ---------- */
+(function(){
+  const m=document.createElement('div'); m.id='repasoM';
+  m.style.cssText='display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);padding:16px;overflow:auto';
+  m.innerHTML='<div style="max-width:640px;margin:30px auto;background:var(--panel,#1d2126);border:1px solid var(--borde);border-radius:12px;padding:16px 18px"><div style="display:flex;gap:10px;align-items:center"><b id="repasoT" style="flex:1"></b><button class="bt" id="repasoX">Cerrar ✕</button></div><div id="repasoD" class="hallazgo ver" style="margin-top:10px"></div></div>';
+  document.body.appendChild(m);
+  $('repasoX').addEventListener('click',()=>{ m.style.display='none'; });
+  m.addEventListener('click',e=>{ if(e.target===m) m.style.display='none'; });
+  document.addEventListener('click',e=>{ const b=e.target.closest('.repaso'); if(!b) return; const t=TOUR[+b.dataset.p-1];
+    $('repasoT').textContent='Paso '+b.dataset.p+' · '+t.tit; $('repasoD').innerHTML=t.hall+(t.simple?'<br><br><b>Dicho de otra manera:</b> '+t.simple:''); m.style.display='block'; });
+})();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

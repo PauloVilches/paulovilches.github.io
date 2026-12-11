@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Act. 3 · Rutas de medición · GMMC61 Monitoreo de Condición en Maquinaria II · Unidad 4">
+<title>Act. 3 · Rutas de medición · GMMC61 U4</title>
+<style>
+
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+
+#dib{max-height:330px}
+.mini{font-size:.82rem;color:var(--rotulo)}
+.eq{cursor:pointer}
+.eq:hover rect{stroke:#ffb020;stroke-width:3}
+#calcBtn{display:none!important}
+.autor{flex-basis:100%;font-size:.72rem;color:var(--rotulo);margin-top:-4px}
+@media(max-width:520px){.autor{font-size:.64rem;margin-top:-8px}.top .id span{display:none}}
+.autor a{color:var(--rotulo)}
+.ctl select{width:100%}
+.ruta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ruta span{background:var(--panel-3);border:1px solid var(--borde-2);border-radius:6px;padding:2px 7px;font-size:.8rem}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">GMMC61 Monitoreo de Condición en Maquinaria II <span>· U4 · Act. 3</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 6</span>
+  <div class="autor">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <b>Versión 24-11-2026</b></div>
+</div>
+
+<div class="wrap">
+
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 4 · Actividad 3 · Monitoreo de condiciones por análisis de vibraciones</div>
+  <h1>La ruta de medición: qué se mide, cada cuánto y en qué orden</h1>
+  <p>Una medición suelta dice poco. Lo que permite ver que una máquina empeora es medirla siempre igual, cada cierto tiempo, y comparar. Eso es una ruta. Acá vas a armar la ruta de un sector de bombas: decidir cada cuánto se mide cada equipo, en qué orden se recorre y en qué condiciones se toma la medición.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 a 20 min</b></div>
+    <div>🎛 <b>6 pasos</b></div>
+    <div>📋 <b>6 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué elegir o tocar (queda marcado en amarillo) y qué mirar. Haz solo lo que pide el paso; al final todo queda libre para explorar. Las palabras con <span class="g" data-g="ruta">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<div id="tour" class="oculto">
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 6</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Sector de bombas · vista desde arriba</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledR"></span><span class="led-rot" id="rotR">—</span>
+    </div>
+    <div class="pantalla-caja"><svg id="dib" class="diag" viewBox="0 0 360 210" role="img" aria-label="Plano del sector de bombas con los equipos y el recorrido del técnico"></svg></div>
+
+    <div class="lecturas">
+      <div class="lect" id="kN"><div class="r">Equipos en la ruta</div><div class="v" id="lN">0</div></div>
+      <div class="lect" id="kPt"><div class="r">Puntos de medición</div><div class="v" id="lPt">0</div></div>
+      <div class="lect" id="kM"><div class="r">Recorrido a pie</div><div class="v" id="lM">—</div></div>
+      <div class="lect" id="kF"><div class="r">Frecuencia de la bomba de alimentación</div><div class="v" id="lF">—</div></div>
+    </div>
+    <div class="panelinfo" id="info"></div>
+
+    <div class="controles">
+      <div class="ctl" id="wCA">
+        <div class="r"><span>Criticidad de la bomba de alimentación (no tiene respaldo; si falla, se detiene la planta)</span></div>
+        <select id="cCA" aria-label="Criticidad de la bomba de alimentación">
+          <option value="">— elige —</option>
+          <option value="gen">General</option>
+          <option value="imp">Importante</option>
+          <option value="cri">Crítica</option>
+        </select>
+      </div>
+      <div class="ctl" id="wCB">
+        <div class="r"><span>Criticidad de las bombas de agua 1 y 2 (una es respaldo de la otra)</span></div>
+        <select id="cCB" aria-label="Criticidad de las bombas de agua">
+          <option value="">— elige —</option>
+          <option value="gen">General</option>
+          <option value="imp">Importante</option>
+          <option value="cri">Crítica</option>
+        </select>
+      </div>
+      <div class="ctl" id="wRu">
+        <div class="r"><span>Si te equivocaste en el orden</span></div>
+        <div class="sw"><button id="mBo">Borrar la ruta y empezar de nuevo</button></div>
+      </div>
+      <div class="ctl" id="wCo">
+        <div class="r"><span>Cuándo se toma la medición</span></div>
+        <select id="cCo" aria-label="Cuándo se toma la medición">
+          <option value="">— elige —</option>
+          <option value="frio">Apenas parte el equipo, en frío</option>
+          <option value="ok">Funcionando a su carga normal y temperatura de trabajo</option>
+          <option value="det">Con el equipo detenido, para no correr riesgos</option>
+          <option value="cual">A cualquier carga, lo importante es medir</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Seis casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Es como controlar el peso: siempre en la misma balanza, a la misma hora y sin zapatos. Si un día te pesas después de almuerzo y con bototos, ese número no se puede comparar con los anteriores. Y quien tiene un problema de salud se controla más seguido: eso es la criticidad.</div></div>
+
+    <p class="intro">En todos decides como el técnico de mantenimiento que arma la ruta o revisa sus resultados.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<div id="zonaRef" class="oculto">
+<section>
+  <h2 class="sec"><span class="n">01</span> Qué es una ruta de medición</h2>
+  <div class="card">
+    <p style="margin:0">Es la lista ordenada de <b>equipos</b> y <b>puntos de medición</b> que se miden <b>cada cierto tiempo</b>, siempre de la misma forma. Sirve para comparar cada medición con la anterior y ver si la máquina se mantiene o empeora.</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">02</span> Criterios para crearla</h2>
+  <div class="card">
+    <p>· <b>Qué equipos:</b> se parte por los críticos: los que detienen la planta, no tienen respaldo o son peligrosos si fallan.</p>
+    <p>· <b>Qué puntos:</b> en cada descanso, en horizontal, vertical y axial (Act. 1). Siempre los mismos, marcados en la máquina.</p>
+    <p>· <b>En qué orden:</b> el que obliga a caminar menos, y siempre el mismo.</p>
+    <p>· <b>En qué condiciones:</b> con el equipo funcionando a su carga normal y a temperatura de trabajo.</p>
+    <p style="margin-bottom:0">· <b>Con qué montaje:</b> base magnética en puntos limpios y marcados (Act. 2).</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">03</span> Cada cuánto se mide</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Criticidad</th><th>Ejemplo de frecuencia</th></tr></thead>
+    <tbody>
+      <tr><td>General (tiene respaldo, su falla no detiene la planta)</td><td>Mensual, que es lo más común en las rutas de planta</td></tr>
+      <tr><td>Importante (sin respaldo, su falla afecta la producción)</td><td>Más seguido, por ejemplo cada dos semanas</td></tr>
+      <tr><td>Crítica (su falla detiene la planta o es peligrosa)</td><td>Más seguido aún, por ejemplo semanal, o con sensores fijos y monitoreo en línea</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card"><p style="margin:0">Son ejemplos: cada planta fija su propia política. Además, si un equipo empieza a empeorar, se acorta su intervalo hasta corregir la falla.</p></div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">04</span> Lo que se lleva de esta actividad</h2>
+  <div class="card bien">
+    <p><b>La ruta repite todo igual:</b> mismos equipos, mismos puntos, mismo orden, mismas condiciones y mismo montaje.</p>
+    <p><b>La criticidad decide cada cuánto se mide.</b></p>
+    <p style="margin-bottom:0"><b>Una medición tomada en otras condiciones no se puede comparar con las anteriores.</b></p>
+  </div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 6 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  GMMC61 Monitoreo de Condición en Maquinaria II · Unidad 4 · Actividad 3 · Criterios de evaluación 4.1.1, 4.1.2 y 4.1.5<br>
+  Simulación docente: la planta, las distancias y las frecuencias son un ejemplo armado para la clase; cada planta fija su propia política de mediciones.<br>
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Versión 24-11-2026
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+
+const EVAL="la EVA4";
+const GLOS={
+ "ruta":["Ruta de medición","Lista ordenada de equipos y puntos que se miden cada cierto tiempo, siempre de la misma forma, para comparar cada medición con la anterior."],
+ "criticidad":["Criticidad","Qué tan grave es para la planta que el equipo falle: si la detiene, si tiene respaldo, si es peligroso."],
+ "respaldo":["Equipo de respaldo","Equipo igual que queda listo para entrar a funcionar si el principal falla. Mientras haya respaldo, una falla no detiene la planta."],
+ "condicion":["Condición de operación","Cómo está trabajando el equipo al medir: velocidad, carga y temperatura. Debe ser la misma en cada medición para poder comparar."]
+};
+
+/* ===================== modelo ===================== */
+const EQ={
+ A:{n:'Bomba de alimentación',x:80,y:52,cr:'cri'},
+ B:{n:'Bomba de agua 1',x:190,y:52,cr:'gen'},
+ C:{n:'Bomba de agua 2',x:280,y:52,cr:'gen'},
+ D:{n:'Compresor',x:290,y:160,cr:'imp'},
+ E:{n:'Ventilador de extracción',x:160,y:160,cr:'gen'}};
+const TALLER={x:30,y:160};
+const FREC={gen:'una vez al mes',imp:'cada 2 semanas',cri:'cada semana, o con monitoreo en línea'};
+const NOMCR={gen:'general',imp:'importante',cri:'crítica'};
+const S={ca:'', cb:'', mod:'', ruta:[], co:''};
+const M_POR_U=0.25;                                   /* metros por unidad del dibujo */
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+function largo(orden){ let p=TALLER, d=0; for(const k of orden){ d+=dist(p,EQ[k]); p=EQ[k]; } d+=dist(p,TALLER); return d*M_POR_U; }
+function permuta(a){ if(a.length<2) return [a]; return a.flatMap((x,i)=>permuta([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r])); }
+const MEJOR=Math.min(...permuta(Object.keys(EQ)).map(largo));
+const rutaOk=()=>S.ruta.length===5 && largo(S.ruta)<=MEJOR*1.12;
+
+/* ===================== dibujo ===================== */
+let tt=0;
+function posCaminante(){
+  if(S.ruta.length<1) return null;
+  const pts=[TALLER,...S.ruta.map(k=>EQ[k]),TALLER];
+  const seg=[]; let tot=0; for(let i=0;i<pts.length-1;i++){ const d=dist(pts[i],pts[i+1]); seg.push(d); tot+=d; }
+  let u=((tt*60)%tot);
+  for(let i=0;i<seg.length;i++){ if(u<=seg[i]){ const f=u/seg[i]; return {x:pts[i].x+(pts[i+1].x-pts[i].x)*f, y:pts[i].y+(pts[i+1].y-pts[i].y)*f}; } u-=seg[i]; }
+  return TALLER;
+}
+function dibuja(){
+  const C={r:'#8b949e',f:'#1d2126',a:'#ffb020',z:'#4ea1ff',v:'#3dfa8c',m:'#ff4d4d'};
+  const crV=k=> k==='A'?S.ca : (k==='B'||k==='C')?S.cb : EQ[k].cr;
+  const colCr={gen:'#3dfa8c',imp:'#ffb020',cri:'#ff4d4d','':'#8b949e'};
+  let s=`<rect x="4" y="4" width="352" height="202" rx="8" fill="#10151a" stroke="#33393f"/>
+    <rect x="12" y="140" width="40" height="40" rx="4" fill="#1d2126" stroke="${C.z}"/><text x="32" y="194" fill="${C.z}" font-size="8.5" text-anchor="middle">taller</text>`;
+  if(S.ruta.length){ const pts=[TALLER,...S.ruta.map(k=>EQ[k]),TALLER];
+    s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ')}" fill="none" stroke="${C.z}" stroke-width="2" stroke-dasharray="5 4"/>`; }
+  for(const k of Object.keys(EQ)){ const e=EQ[k], i=S.ruta.indexOf(k), cr=crV(k);
+    const giro=(tt*6)%(2*Math.PI);
+    s+=`<g class="eq" data-k="${k}" role="button" aria-label="${e.n}">
+      <rect x="${e.x-30}" y="${e.y-17}" width="60" height="34" rx="6" fill="${C.f}" stroke="${i>=0?C.v:C.r}" stroke-width="2"/>
+      <circle cx="${e.x-14}" cy="${e.y}" r="9" fill="#2b3036" stroke="#5d666f"/>
+      <line class="rot" data-cx="${e.x-14}" data-cy="${e.y}" x1="${e.x-14}" y1="${e.y}" x2="${(e.x-14+8*Math.cos(giro)).toFixed(1)}" y2="${(e.y+8*Math.sin(giro)).toFixed(1)}" stroke="#9aa4ad" stroke-width="2"/>
+      <rect x="${e.x+2}" y="${e.y-9}" width="22" height="18" rx="4" fill="#2b3036" stroke="#5d666f"/>
+      <circle cx="${e.x+24}" cy="${e.y-14}" r="4" fill="${colCr[cr]}"/>
+      ${i>=0?`<circle cx="${e.x-26}" cy="${e.y-16}" r="8" fill="${C.v}"/><text x="${e.x-26}" y="${e.y-13}" fill="#08131f" font-size="9" font-weight="700" text-anchor="middle">${i+1}</text>`:''}
+      <text x="${e.x}" y="${e.y+29}" fill="#e6eaef" font-size="8.5" text-anchor="middle">${e.n}</text></g>`; }
+  const w=posCaminante();
+  if(w) s+=`<circle id="walker" cx="${w.x.toFixed(1)}" cy="${w.y.toFixed(1)}" r="5" fill="${C.a}" stroke="#1a1000"/>`;
+  s+=`<text x="12" y="15" fill="${C.r}" font-size="8">Punto de color = criticidad: verde general · amarillo importante · rojo crítica</text><text x="12" y="26" fill="${C.r}" font-size="8">Número verde = orden en la ruta · línea azul = camino del técnico</text>`;
+  $('dib').innerHTML=s;
+}
+function tocaEq(k){
+  if(!S.ruta.includes(k)) S.ruta=[...S.ruta,k]; pinta(); }
+
+/* ===================== pinta ===================== */
+function pinta(){
+  dibuja();
+  $('lN').innerHTML=S.ruta.length+'<small> de 5</small>';
+  $('lPt').innerHTML=(S.ruta.length*12)+'<small> (12 por equipo)</small>';
+  $('lM').innerHTML=S.ruta.length?Math.round(largo(S.ruta))+'<small> m</small>':'—';
+  $('lF').innerHTML=S.ca?FREC[S.ca]:'—';
+  const ok=rutaOk() && S.ca==='cri' && S.cb==='gen' && S.co==='ok';
+  $('ledR').classList.toggle('on',!ok); $('rotR').textContent=ok?'ruta lista':'ruta incompleta';
+  let inf=[];
+  if(S.ca) inf.push(`<b>Bomba de alimentación, ${NOMCR[S.ca]}:</b> se mide ${FREC[S.ca]}.`+(S.ca!=='cri'?' <span style="color:#ff4d4d">Revisa: sin respaldo y con la planta detenida si falla, ¿es solo '+NOMCR[S.ca]+'?</span>':''));
+  if(S.cb) inf.push(`<b>Bombas de agua 1 y 2, ${NOMCR[S.cb]}:</b> se miden ${FREC[S.cb]}.`+(S.cb!=='gen'?' <span style="color:#ff4d4d">Revisa: si una falla, la otra entra a funcionar y la planta sigue.</span>':''));
+  if(S.ruta.length) inf.push(`<b>Ruta:</b><div class="ruta">${S.ruta.map((k,i)=>`<span>${i+1}. ${EQ[k].n}</span>`).join('')}</div>`+(S.ruta.length===5?`<div style="margin-top:6px">Recorrido: ${Math.round(largo(S.ruta))} m · el más corto posible: ${Math.round(MEJOR)} m${rutaOk()?' · <b style="color:#3dfa8c">buen orden</b>':' · <b style="color:#ff4d4d">caminas de más.</b> Pista: la línea azul se cruza o va y vuelve de un lado al otro. Recorre el sector por el borde, como dando una vuelta, sin cruzarlo. Selecciona «Borrar la ruta y empezar de nuevo» y prueba otra vez.'}</div>`:`<div class="mini" style="margin-top:6px">Llevas ${S.ruta.length} de 5: selecciona el siguiente equipo en el plano.</div>`));
+  if(S.co) inf.push({ok:'<b>Funcionando a carga normal y temperatura de trabajo:</b> es la condición que se repite en cada ruta, y por eso las mediciones se pueden comparar.',
+    frio:'<b style="color:#ff4d4d">En frío, recién partido:</b> las holguras y la alineación cambian con la temperatura. Esa medición no se compara con las tomadas en caliente.',
+    det:'<b style="color:#ff4d4d">Detenido:</b> con el equipo detenido no hay vibración que medir. La medición de ruta se toma funcionando, con las protecciones puestas.',
+    cual:'<b style="color:#ff4d4d">A cualquier carga:</b> la vibración cambia con la carga. Si un mes se mide al 100 % y otro al 40 %, la diferencia no dice nada del estado de la máquina.'}[S.co]);
+  $('info').innerHTML=inf.join('<br><br>')||'<span class="mini">Aquí aparecen las decisiones que tomes.</span>';
+  $('cCA').value=S.ca; $('cCB').value=S.cb; $('cCo').value=S.co;
+  chequea();
+}
+$('cCA').addEventListener('change',e=>{ S.ca=e.target.value; pinta(); });
+$('cCB').addEventListener('change',e=>{ S.cb=e.target.value; pinta(); });
+$('cCo').addEventListener('change',e=>{ S.co=e.target.value; pinta(); });
+$('mBo').addEventListener('click',()=>{ S.ruta=[]; pinta(); });
+/* La animación solo mueve atributos (rotor y técnico); el plano no se reemplaza mientras se toca, así ningún toque se pierde. */
+$('dib').addEventListener('click',e=>{ const g=e.target.closest('.eq'); if(g) tocaEq(g.dataset.k); });
+function animaAtributos(){ const g=(tt*6)%(2*Math.PI);
+  $('dib').querySelectorAll('.rot').forEach(l=>{ const cx=+l.dataset.cx, cy=+l.dataset.cy; l.setAttribute('x2',(cx+8*Math.cos(g)).toFixed(1)); l.setAttribute('y2',(cy+8*Math.sin(g)).toFixed(1)); });
+  const w=$('walker'), p=posCaminante(); if(w&&p){ w.setAttribute('cx',p.x.toFixed(1)); w.setAttribute('cy',p.y.toFixed(1)); } }
+let tPrev=0; (function anima(t){ if(t-tPrev>=50){ tPrev=t; tt=t/1000; if(!$('tour').classList.contains('oculto')) animaAtributos(); } requestAnimationFrame(anima); })(0);
+
+/* ===================== recorrido ===================== */
+const TOUR=[
+ { tit:"Primero mira el sector",
+   txt:"Debajo de este recuadro está el plano de un sector de bombas visto desde arriba: cinco equipos, cada uno un motor con su máquina. Abajo a la izquierda está el taller, desde donde sale el técnico.",
+   auto:true, listo:()=>true,
+   hall:"<b>Una <span class=\"g\" data-g=\"ruta\">ruta de medición</span> define cuatro cosas:</b> qué equipos se miden, en qué puntos, en qué orden y cada cuánto. Y se repite siempre igual, para comparar cada medición con la anterior.<br><br>Cada equipo tiene 4 descansos (2 del motor y 2 de la máquina), y en cada uno se mide en horizontal, vertical y axial, como viste en la Act. 1: <b>12 puntos por equipo</b>. Con 5 equipos son 60 puntos en cada ruta." },
+
+ { tit:"Elige la criticidad de la bomba de alimentación",
+   est:"Abre la lista «Criticidad de la bomba de alimentación»…",
+   txt:"La bomba de alimentación <b>no tiene <span class=\"g\" data-g=\"respaldo\">respaldo</span></b>: si falla, se detiene la planta. En la lista «Criticidad de la bomba de alimentación», elige la que corresponde y mira el recuadro «Frecuencia».<br><br>Las tres categorías: <b>general</b> (tiene respaldo o su falla no detiene la planta), <b>importante</b> (sin respaldo; su falla baja la producción sin detener la planta) y <b>crítica</b> (su falla detiene la planta o es peligrosa).",
+   foco:'wCA', mirar:'kF', clave:'ca', listo:()=>S.ca==='cri',
+   hall:"<b>Crítica.</b> Sin respaldo y con la planta detenida si falla: es de los primeros equipos que entran a una ruta, y se mide más seguido, por ejemplo semanal, o con sensores fijos que la vigilan todo el tiempo (monitoreo en línea).<br><br>La <span class=\"g\" data-g=\"criticidad\">criticidad</span> es la que decide <b>cada cuánto</b> se mide un equipo.",
+   simple:"Es como los controles médicos: a un paciente grave se le toman los signos vitales cada pocas horas; a uno sano, una vez al año." },
+
+ { tit:"Elige la criticidad de las bombas de agua",
+   est:"Abre la lista «Criticidad de las bombas de agua 1 y 2»…",
+   txt:"Las bombas de agua 1 y 2 trabajan una a la vez: <b>una es respaldo de la otra</b>. En la lista «Criticidad de las bombas de agua 1 y 2», elige la que corresponde.",
+   foco:'wCB', mirar:'kF', clave:'cb', listo:()=>S.cb==='gen',
+   hall:"<b>General.</b> Si una falla, la otra entra a funcionar y la planta sigue. Se miden en la ruta mensual, que es lo más común en planta.<br><br>El compresor (punto amarillo) es importante: no tiene respaldo, pero su falla afecta la producción sin detenerla. El ventilador de extracción es general. Cada planta fija su propia política; lo que no cambia es el criterio: <b>más crítico, más seguido</b>." },
+
+ { tit:"Arma la ruta: el orden con menos caminata",
+   est:"Selecciona los 5 equipos del plano, uno por uno…",
+   txt:"Imagina que eres el técnico: sales del <b>taller</b> (cuadro azul, abajo a la izquierda del plano), pasas por los cinco equipos y vuelves al taller. Tu tarea es decidir <b>en qué orden</b> los visitas.<br><br><b>Qué hacer:</b> en el plano de abajo, <b>toca los cinco equipos uno por uno</b>, en el orden en que irías. Cada equipo que tocas recibe un número verde (1, 2, 3…) y aparece una línea azul punteada con tu camino.<br><b>Qué mirar:</b> el recuadro «Recorrido a pie» dice cuántos metros caminas. Busca el orden con menos metros.<br><b>Si te equivocas:</b> más abajo, selecciona «Borrar la ruta y empezar de nuevo».",
+   foco:'wRu', mirar:['kN','kM'], clave:'ruta', listo:()=>rutaOk(),
+   hall:"<b>Buen orden.</b> El punto amarillo es el técnico haciendo la ruta. En una planta real son decenas de equipos: un buen orden ahorra horas cada mes.<br><br>Y el orden <b>se mantiene siempre igual</b>: así el técnico no se salta equipos, y el software (en la próxima actividad) le va indicando cuál sigue." },
+
+ { tit:"Elige cuándo se toma la medición",
+   est:"Abre la lista «Cuándo se toma la medición»…",
+   txt:"En la lista «Cuándo se toma la medición», elige la <span class=\"g\" data-g=\"condicion\">condición de operación</span> que debe repetirse en cada ruta. Lee el panel bajo los recuadros con cada opción.",
+   foco:'wCo', clave:'co', listo:()=>S.co==='ok',
+   hall:"<b>Funcionando a su carga normal y temperatura de trabajo.</b> La vibración cambia con la velocidad, con la carga y con la temperatura. Si cada mes se mide en una condición distinta, la diferencia entre mediciones puede deberse a eso y no al estado de la máquina.<br><br>Por eso la ruta fija también la condición, y en el informe se anota cómo estaba trabajando el equipo al medir." },
+
+ { tit:"Resumen: los criterios de una ruta",
+   txt:"Lee el resumen. Lo vas a necesitar en la EVA4, donde planificas una medición.",
+   auto:true, listo:()=>true,
+   hall:"Para crear una ruta se decide:<br>· <b>Qué equipos</b>, partiendo por los críticos.<br>· <b>Qué puntos</b>: cada descanso en H, V y A, marcados en la máquina.<br>· <b>En qué orden</b>: el de menos caminata, siempre el mismo.<br>· <b>Cada cuánto</b>: según la criticidad; la ruta mensual es lo más común.<br>· <b>En qué condición</b>: carga normal y temperatura de trabajo.<br>· <b>Con qué montaje</b>: base magnética en puntos limpios y marcados (Act. 2).<br><br>Y la seguridad no cambia: se mide con la máquina funcionando y las protecciones puestas (Act. 1)." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Sector liberado</h2>
+  <p>Todos los controles quedaron libres: prueba otros órdenes y otras condiciones.</p>
+  <button class="bNoEnt" id="bNoFin" onclick="document.getElementById('msFin').classList.add('ver');this.style.display='none'">No me quedó claro · explícamelo más simple</button>
+  <div class="masSimple" id="msFin"><b>Dicho de otra manera:</b><br>Piensa en un repartidor que cada mañana entrega en las mismas casas. Arma su recorrido para no dar vueltas de más (orden), pasa primero por los clientes que no pueden esperar (criticidad), va siempre a la misma hora (condición) y anota en cada casa lo mismo (puntos). Si un día cambia todo, ya no puede comparar con lo de ayer.</div>
+  <p>Abajo hay seis casos. Más abajo queda abierta la ficha de consulta.</p>`;
+
+/* ===================== figuras de los casos ===================== */
+const marco=(h)=>`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/>${h}</svg>`;
+const figTabla=(tit,filas)=>marco(`<text x="160" y="20" fill="#5f8a74" font-size="10" text-anchor="middle">${tit}</text>${filas.map((f,i)=>`<text x="22" y="${44+i*20}" fill="#8b949e" font-size="10.5">${f[0]}</text><text x="298" y="${44+i*20}" fill="${f[2]||'#3dfa8c'}" font-size="11" font-weight="700" text-anchor="end">${f[1]}</text>`).join('')}`);
+const figEquipo=(etq,col)=>marco(`<rect x="70" y="40" width="80" height="50" rx="6" fill="#1d2126" stroke="#8b949e"/><rect x="170" y="44" width="80" height="42" rx="12" fill="#1d2126" stroke="#8b949e"/><line x1="150" y1="65" x2="170" y2="65" stroke="#9aa4ad" stroke-width="5"/><text x="110" y="104" fill="#8b949e" font-size="9" text-anchor="middle">motor</text><text x="210" y="104" fill="#8b949e" font-size="9" text-anchor="middle">máquina</text><circle cx="265" cy="38" r="7" fill="${col}"/><text x="160" y="22" fill="#e6eaef" font-size="10" text-anchor="middle">${etq}</text>`);
+const figDos=()=>marco(`<text x="160" y="18" fill="#5f8a74" font-size="10" text-anchor="middle">velocidad global RMS · punto 2H · misma bomba</text>
+  <text x="20" y="50" fill="#8b949e" font-size="10">Marzo · al 100 %</text><rect x="130" y="40" width="120" height="14" rx="3" fill="#8b949e"/><text x="300" y="51" fill="#e6eaef" font-size="10" text-anchor="end">3,2 mm/s</text>
+  <text x="20" y="84" fill="#8b949e" font-size="10">Abril · al 40 %</text><rect x="130" y="74" width="60" height="14" rx="3" fill="#8b949e"/><text x="300" y="85" fill="#e6eaef" font-size="10" text-anchor="end">1,6 mm/s</text>`);
+const figPlano=()=>marco(`<rect x="20" y="96" width="26" height="22" fill="#1d2126" stroke="#4ea1ff"/><text x="33" y="126" fill="#4ea1ff" font-size="8" text-anchor="middle">taller</text>${[['P',90,40],['Q',270,40],['R',110,100],['T',250,100]].map(([l,x,y])=>`<rect x="${x-18}" y="${y-12}" width="36" height="24" rx="4" fill="#1d2126" stroke="#8b949e"/><text x="${x}" y="${y+4}" fill="#e6eaef" font-size="11" text-anchor="middle" font-weight="700">${l}</text>`).join('')}`);
+
+const CASOS_BASE=[
+ { t:"Qué es una ruta", fig:figTabla('ruta del sector norte · cada mes',[['1. Bomba 3','12 puntos'],['2. Bomba 4','12 puntos'],['3. Ventilador 1','12 puntos'],['4. Compresor 2','12 puntos']]),
+   pie:"Ruta de un sector, tal como la tiene el técnico.",
+   inf:[["Se pregunta","Qué define una ruta de medición"]],
+   preg:"¿Qué es una ruta de medición?",
+   A:[["La lista ordenada de equipos y puntos que se miden cada cierto tiempo, siempre de la misma forma",1,""],
+      ["El camino más corto para llegar a la máquina que se echó a perder",0,"la ruta se recorre aunque ninguna máquina esté fallando: su objetivo es detectar a tiempo que alguna empieza a empeorar."],
+      ["Una medición única que se hace cuando la máquina es nueva",0,"una medición única no permite ver tendencias: la ruta se repite cada cierto tiempo."],
+      ["La lista de repuestos que lleva el técnico",0,"eso es planificación de insumos; la ruta define equipos, puntos, orden y frecuencia de medición."]],
+   fb:"La ruta define qué equipos, qué puntos, en qué orden y cada cuánto, y se repite siempre igual para comparar. Repasa: paso 1." },
+ { t:"Criticidad de un compresor", fig:figEquipo('Compresor de aire de planta · sin respaldo','#ffb020'),
+   pie:"Compresor único que alimenta las herramientas neumáticas.",
+   inf:[["Respaldo","No tiene"],["Si falla","La producción baja, pero la planta no se detiene"]],
+   preg:"¿Qué criticidad le corresponde?",
+   A:[["Importante",1,""],
+      ["General",0,"general es para equipos con respaldo o cuya falla casi no afecta la producción; este no tiene respaldo y su falla sí la afecta."],
+      ["Crítica",0,"crítica es para equipos cuya falla detiene la planta o es peligrosa; aquí la planta sigue funcionando."],
+      ["No va en la ruta",0,"un equipo sin respaldo que afecta la producción es justamente de los que conviene vigilar."]],
+   fb:"Sin respaldo y con efecto en la producción, sin detener la planta: importante. Se mide más seguido que la ruta mensual. Repasa: pasos 2 y 3." },
+ { t:"Bombas con respaldo", fig:figEquipo('Bombas de agua 1 y 2 · una de respaldo','#3dfa8c'),
+   pie:"Dos bombas iguales: trabaja una y la otra queda lista.",
+   inf:[["Si falla la que trabaja","Entra la otra y la planta sigue"]],
+   preg:"¿Cada cuánto conviene medirlas?",
+   A:[["En la ruta mensual, como equipos generales",1,""],
+      ["Todos los días, porque son bombas",0,"la frecuencia no depende del tipo de máquina sino de su criticidad; con respaldo, la falla de una no detiene la planta."],
+      ["Nunca, porque tienen respaldo",0,"igual se miden: si no, se podrían dañar las dos y se perdería el respaldo."],
+      ["Solo cuando fallen",0,"medir cuando ya fallaron es mantenimiento correctivo; la ruta busca detectar antes."]],
+   fb:"Con respaldo, la falla de una no detiene la planta: criticidad general y ruta mensual, que es lo más común. Repasa: paso 3." },
+ { t:"Dos mediciones que no se comparan", fig:figDos(),
+   pie:"La misma bomba, dos rutas, distinta carga.",
+   inf:[["Conclusión del ayudante","«La bomba mejoró a la mitad»"]],
+   preg:"¿Qué le respondes?",
+   A:[["Que no se puede concluir: se midió con distinta carga; hay que medir siempre en la misma condición de operación",1,""],
+      ["Que tiene razón, la vibración bajó a la mitad",0,"la vibración cambia con la carga: al 40 % vibra menos aunque la bomba esté igual."],
+      ["Que el instrumento de abril está malo",0,"no hay indicio de falla del instrumento: la diferencia se explica por la carga distinta."],
+      ["Que hay que promediar las dos mediciones",0,"promediar dos condiciones distintas no da un dato útil; hay que repetir en la misma condición."]],
+   fb:"La ruta fija la condición: carga normal y temperatura de trabajo. Si cambia, las mediciones no se comparan. Repasa: paso 5." },
+ { t:"Medir en frío", fig:figTabla('lo que anotó el técnico',[['Equipo','Bomba de alimentación'],['Hora','06:10, recién partida'],['Temperatura de la carcasa','18 °C','#ffb020'],['Temperatura de trabajo','60 °C']]),
+   pie:"La bomba se midió apenas partió.",
+   inf:[["Problema","Las rutas anteriores se tomaron a temperatura de trabajo"]],
+   preg:"¿Qué corresponde hacer?",
+   A:[["Repetir la medición cuando la bomba llegue a su temperatura de trabajo",1,""],
+      ["Aceptarla: la temperatura no influye en la vibración",0,"sí influye: con la temperatura cambian las holguras y la alineación."],
+      ["Detener la bomba y medir detenida",0,"detenida no hay vibración que medir."],
+      ["Borrar las mediciones anteriores y usar esta como referencia",0,"se perdería el historial; lo que hay que corregir es la condición de esta medición."]],
+   fb:"La medición se compara con las anteriores solo si se toma en la misma condición: carga normal y temperatura de trabajo. Repasa: paso 5." },
+ { t:"Orden de la ruta", fig:figPlano(),
+   pie:"Cuatro equipos y el taller. El técnico sale del taller y vuelve a él.",
+   inf:[["Se pide","Elegir el orden de recorrido"]],
+   preg:"¿Qué orden conviene?",
+   A:[["P, Q, T, R: siguiendo el contorno, sin cruzar el sector",1,""],
+      ["P, T, R, Q: alternando de un lado al otro",0,"cruza el sector dos veces: más caminata cada vez que se hace la ruta."],
+      ["Cada vez un orden distinto, según el día",0,"el orden se fija y se mantiene, para no saltarse equipos y para que el software indique cuál sigue."],
+      ["Primero el más lejano, Q, y después cualquiera",0,"partir por el más lejano obliga a devolverse; el orden se elige para caminar lo menos posible."]],
+   fb:"El orden se elige para caminar lo menos posible y se mantiene siempre igual. Repasa: paso 4." }
+];
+function mezcla(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const CASOS=CASOS_BASE.map(c=>{ const A=mezcla(c.A.slice()); return {...c, alts:A.map(x=>x[0]), ok:A.findIndex(x=>x[1]), porque:A.map(x=>x[2])}; });
+/* ===== motor común de los interactivos GMMC61 U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Elige una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

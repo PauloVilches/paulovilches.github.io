@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Componentes de maquinaria y rodamientos · GMMC61 Monitoreo de Condición en Maquinaria II">
+<title>Componentes de maquinaria · GMMC61 U3 S12</title>
+<style>
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+.sub{margin-top:16px; padding-top:14px; border-top:1px solid var(--borde)}
+.sub .marca{display:block; margin-bottom:9px}
+#dib{max-height:330px} #rod{max-height:230px}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">GMMC61 <span>· U3 · Semana 12</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 9</span>
+</div>
+
+<div class="wrap">
+
+<!-- ============ PORTADA ============ -->
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 3 · Fundamentos del análisis de vibraciones</div>
+  <h1>Antes de medir, hay que saber qué hay adentro</h1>
+  <p>Una vibración siempre viene de alguna pieza. Acá vas a abrir un motor, una bomba, un ventilador y un reductor, a reconocer el componente que los cuatro comparten, y a calcular cuánto le cuesta a ese componente una carga de más.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 min</b></div>
+    <div>🎛 <b>9 pasos, un control por paso</b></div>
+    <div>📋 <b>6 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué control mover (queda marcado en amarillo) y qué mirar. Cuando lo haces, aparece la explicación y se habilita «Siguiente». Las palabras con <span class="g" data-g="rodamiento">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<!-- ============ MISIÓN + EQUIPO ============ -->
+<div id="tour" class="oculto">
+
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 9</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca" id="marca">Corte esquemático del equipo</span>
+      <div style="flex:1"></div>
+      <span class="led-rot" style="color:var(--gate)">■ rodamientos</span>
+    </div>
+    <div class="pantalla-caja"><svg id="dib" class="diag" viewBox="0 0 360 210" role="img" aria-label="Corte esquemático del equipo seleccionado"></svg></div>
+    <div class="panelinfo" id="info"></div>
+
+    <div class="lecturas oculto" id="lecRed">
+      <div class="lect" id="kNin"><div class="r">Velocidad entrada</div><div class="v" id="lNin">—</div></div>
+      <div class="lect" id="kNout"><div class="r">Velocidad salida</div><div class="v" id="lNout">—</div></div>
+      <div class="lect" id="kTin"><div class="r">Torque entrada</div><div class="v" id="lTin">—</div></div>
+      <div class="lect" id="kTout"><div class="r">Torque salida</div><div class="v" id="lTout">—</div></div>
+    </div>
+
+    <div class="controles">
+      <div class="ctl" id="wEq">
+        <div class="r"><span>Equipo</span></div>
+        <div class="sw"><button id="eMot" class="on">Motor eléctrico</button><button id="eBom">Bomba centrífuga</button><button id="eVen">Ventilador centrífugo</button><button id="eRed">Reductor</button></div>
+      </div>
+      <div class="ctl oculto" id="wI">
+        <div class="r"><span><span class="g" data-g="relacion">Relación de reducción</span></span><span class="val mono" id="vI">5 : 1</span></div>
+        <input type="range" id="cI" min="2" max="6" step="1" value="3">
+      </div>
+    </div>
+
+    <div class="sub">
+      <span class="marca">Rodamiento de apoyo · vida según ISO 281</span>
+      <div class="pantalla-caja"><svg id="rod" class="diag" viewBox="0 0 360 160" role="img" aria-label="Corte del rodamiento seleccionado y cargas que soporta"></svg></div>
+      <div class="lecturas">
+        <div class="lect" id="kP"><div class="r">Carga P</div><div class="v" id="lP">—</div></div>
+        <div class="lect" id="kExp"><div class="r">Exponente p</div><div class="v" id="lExp">—</div></div>
+        <div class="lect" id="kL"><div class="r">Vida L10</div><div class="v" id="lL">—</div></div>
+        <div class="lect" id="kRel"><div class="r">Vida relativa</div><div class="v" id="lRel">—</div></div>
+        <div class="lect" id="kAn"><div class="r">Operación continua</div><div class="v" id="lAn">—</div></div>
+      </div>
+      <div class="controles">
+        <div class="ctl" id="wRod">
+          <div class="r"><span>Tipo de rodamiento</span></div>
+          <select id="cRod" aria-label="Tipo de rodamiento">
+            <option value="bolas">Rígido de bolas</option>
+            <option value="contacto">Bolas de contacto angular</option>
+            <option value="axial">Axial de bolas</option>
+            <option value="cil">Rodillos cilíndricos</option>
+            <option value="conico">Rodillos cónicos</option>
+            <option value="rotula">Oscilante de rodillos (a rótula)</option>
+            <option value="agujas">Agujas</option>
+          </select>
+        </div>
+        <div class="ctl" id="wP">
+          <div class="r"><span>Carga sobre el rodamiento (% de la de diseño)</span><span class="val mono" id="vP">100 %</span></div>
+          <input type="range" id="cP" min="50" max="250" step="5" value="100">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CASOS ============ -->
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Seis casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> La bomba centrífuga funciona como el centrifugado de la lavadora: el agua entra por el centro y sale disparada hacia el borde. Un rodamiento cilíndrico es como las ruedas de una carretilla: aguanta bien el peso de arriba, pero si lo empujas de lado se escapa; el cónico aguanta las dos cosas. Y la vida del rodamiento es como cargar una mochila: con el doble de peso no te cansas el doble, te agotas muchísimo antes.</div></div>
+
+    <p class="intro">Los dos primeros se calculan. Los otros cuatro se deciden con lo que viste en los equipos.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<!-- ============ CONSULTA ============ -->
+<div id="zonaRef" class="oculto">
+
+<section>
+  <h2 class="sec"><span class="n">01</span> Los cuatro equipos</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Equipo</th><th>Función</th><th>Partes principales</th><th>Qué mirar en vibraciones</th></tr></thead>
+    <tbody>
+      <tr><td><b>Motor eléctrico</b></td><td>Convierte energía eléctrica en energía mecánica de rotación</td><td>Estator con bobinado, rotor, eje, ventilador, rodamientos, carcasa</td><td>Desbalanceo del rotor, rodamientos, desalineación con la máquina que mueve</td></tr>
+      <tr><td><b>Bomba centrífuga</b></td><td>Entrega energía a un líquido para moverlo de un punto a otro</td><td>Rodete, carcasa en voluta, sello mecánico, eje, rodamientos, motor de accionamiento</td><td>Desbalanceo del rodete, rodamientos, desalineación, cavitación</td></tr>
+      <tr><td><b>Ventilador centrífugo</b></td><td>Mueve aire o gases: ventilación, extracción, transporte neumático</td><td>Rodete con álabes (a menudo en voladizo), carcasa, eje, rodamientos, motor</td><td>Desbalanceo por acumulación de material o desgaste en los álabes, rodamientos</td></tr>
+      <tr><td><b>Reductor</b></td><td>Baja la velocidad y aumenta el torque en la misma proporción, descontadas las pérdidas</td><td>Carcasa, engranajes (piñón y corona), ejes de entrada y salida, rodamientos</td><td>Engranajes, rodamientos, desalineación en los acoplamientos de entrada y salida</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card bien"><p style="margin:0"><b>Los cuatro comparten dos elementos: ejes y rodamientos.</b> Toda la vibración generada por las piezas que giran pasa por los rodamientos antes de llegar a la carcasa. Por eso ahí se mide, y por eso se les llama los «fusibles mecánicos» del equipo.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">02</span> Clasificación de las bombas</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Familia</th><th>Principio</th><th>Ejemplos</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dinámicas</b></td><td>Un rodete que gira le entrega velocidad al líquido, y la carcasa la transforma en presión</td><td><b>Centrífugas</b>: el líquido entra en dirección axial por el ojo del rodete y sale por la periferia, en dirección tangencial.<br><b>Periféricas</b> (tipo turbina, de vórtice o regenerativas): los álabes generan remolinos a alta velocidad en un canal anular.</td></tr>
+      <tr><td><b>Desplazamiento positivo</b></td><td>Un volumen encerrado se traslada desde la aspiración a la descarga</td><td>De engranajes, de paletas, de pistones, de tornillo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">03</span> Tipos de rodamientos</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Tipo</th><th>Elemento rodante</th><th>Carga radial</th><th>Carga axial</th><th>Uso típico</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rígido de bolas</b></td><td>Bolas</td><td>Media</td><td>Media, en ambos sentidos</td><td>El más común: motores eléctricos, ventiladores</td></tr>
+      <tr><td><b>Bolas de contacto angular</b></td><td>Bolas</td><td>Media</td><td>Alta, en un sentido</td><td>Bombas, husillos. Se montan en pares</td></tr>
+      <tr><td><b>Axial de bolas</b></td><td>Bolas</td><td>No soporta</td><td>Alta</td><td>Cargas solo axiales a baja velocidad</td></tr>
+      <tr><td><b>Rodillos cilíndricos</b></td><td>Rodillos</td><td>Alta</td><td>No soporta (salvo diseños con pestaña)</td><td>Motores grandes, reductores</td></tr>
+      <tr><td><b>Rodillos cónicos</b></td><td>Rodillos cónicos</td><td>Alta</td><td>Alta, en un sentido</td><td>Ruedas, reductores. Se montan en pares</td></tr>
+      <tr><td><b>Oscilante de rodillos (a rótula)</b></td><td>Rodillos abombados</td><td>Muy alta</td><td>Media</td><td>Cargas pesadas con ejes que flexionan: harneros, transportadores</td></tr>
+      <tr><td><b>Agujas</b></td><td>Rodillos largos y delgados</td><td>Alta</td><td>No soporta</td><td>Poco espacio radial: cajas de cambio, crucetas</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">04</span> Vida del rodamiento · ISO 281</h2>
+  <div class="card">
+    <p><b>Vida L10:</b> el número de revoluciones (o de horas a velocidad constante) que alcanza o supera el 90 % de un grupo de rodamientos iguales, trabajando en las mismas condiciones. El 10 % restante falla antes por fatiga.</p>
+    <div class="calc mono" style="color:var(--trazo);margin:8px 0">L10 = (C / P)<sup>p</sup> &nbsp;[millones de revoluciones] &nbsp;·&nbsp; L10h = 10⁶ / (60 · n) · (C / P)<sup>p</sup> &nbsp;[horas]</div>
+    <p style="margin-bottom:0"><b>C</b> = capacidad de carga dinámica (catálogo) · <b>P</b> = carga dinámica equivalente, P = X·F<sub>r</sub> + Y·F<sub>a</sub>, con X e Y del catálogo · <b>n</b> = rpm · <b>p</b> = 3 para bolas, 10/3 para rodillos.</p>
+  </div>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Aumento de la carga</th><th>Vida que queda · bolas</th><th>Vida que queda · rodillos</th></tr></thead>
+    <tbody>
+      <tr><td><b>+10 %</b></td><td>75 % (pierde 25 %)</td><td>73 % (pierde 27 %)</td></tr>
+      <tr><td><b>+50 %</b></td><td>30 % (pierde 70 %)</td><td>26 % (pierde 74 %)</td></tr>
+      <tr><td><b>+100 %</b> (el doble)</td><td>12,5 % = 1/8</td><td>10 % = 1/10</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card aviso"><p style="margin:0"><b>De dónde sale la carga de más:</b> desalineación, desbalanceo, tensión excesiva de correas, montaje defectuoso. Ninguna aparece en el catálogo, y todas entran en P. La norma además corrige la vida por lubricación y contaminación (vida modificada), con tablas del fabricante.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">05</span> Lo que dice el recurso de la semana y hay que corregir</h2>
+  <div class="card aviso">
+    <p><b>«La vibración se transmite a través del ultrasonido».</b> No. La vibración es una onda mecánica que se propaga por la estructura de la máquina: ejes, rodamientos, soportes, carcasa. El ultrasonido es otra cosa, materia de las unidades 1 y 2.</p>
+    <p><b>«Al aumentar la carga en un 10 %, disminuye la vida en un 72 %».</b> Es al revés: con 10 % más de carga, la vida <b>queda</b> en 73-75 % del original; la pérdida es de 25-27 %. Se calcula con la fórmula de la norma: 1,1<sup>-3</sup> = 0,75 para bolas.</p>
+    <p><b>«Un aumento de 100 % disminuye la vida en 10».</b> La vida queda en 1/8 para rodamientos de bolas (2<sup>-3</sup>) y en aproximadamente 1/10 para rodillos (2<sup>-10/3</sup>).</p>
+    <p style="margin-bottom:0"><b>El ensayo de los 100 rodamientos y los porcentajes por año</b> son una ilustración para entender la L10, no el procedimiento de la norma ni datos de un fabricante. Lo que hay que retener es la definición: el 90 % alcanza o supera esa vida.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">06</span> Lo que se lleva de esta sesión</h2>
+  <div class="card bien">
+    <p><b>Motor, bomba, ventilador y reductor tienen ejes y rodamientos.</b> Ahí pasa y ahí se mide la vibración.</p>
+    <p><b>La bomba centrífuga recibe el líquido por el ojo del rodete</b>, en dirección axial, y lo entrega por la periferia.</p>
+    <p><b>El reductor divide la velocidad y multiplica el torque</b> por su relación, menos las pérdidas.</p>
+    <p><b>Cada rodamiento soporta un tipo de carga.</b> Cónicos y de contacto angular: radial y axial. Cilíndricos y agujas: solo radial.</p>
+    <p style="margin-bottom:0"><b>La vida cae con el cubo de la carga.</b> El doble de carga deja 1/8 de la vida en bolas y 1/10 en rodillos.</p>
+  </div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 9 pasos.</b><br>La ficha queda para repasar antes de la evaluación.</div>
+
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  GMMC61 · Monitoreo de Condición en Maquinaria II · Unidad 3, Semana 12 · Criterio de evaluación 3.1.2<br>
+  Esquemas simplificados, sin escala; los movimientos se muestran en cámara lenta. La vida se calcula con la fórmula básica de ISO 281 sobre una vida de referencia de 40.000 h a la carga de diseño; no incluye los factores de lubricación y contaminación de la vida modificada.
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+const GLOS={
+ "rodamiento":["Rodamiento","Elemento que apoya un eje y reduce la fricción mediante elementos rodantes (bolas o rodillos) entre un anillo interior y uno exterior. Se le llama «fusible mecánico» porque es la pieza que se desgasta primero y avisa."],
+ "estator":["Estator","Parte fija del motor. Tiene el bobinado que, alimentado con corriente alterna, genera el campo magnético giratorio."],
+ "rotor":["Rotor","Parte que gira dentro del estator, montada sobre el eje. El campo magnético del estator lo arrastra."],
+ "rodete":["Rodete","Rueda con álabes que gira dentro de la bomba o del ventilador y le entrega velocidad al fluido. También se le llama impulsor."],
+ "voluta":["Voluta","Carcasa en forma de caracol que rodea al rodete. Su sección crece hacia la salida y transforma la velocidad del fluido en presión."],
+ "sello":["Sello mecánico","Conjunto de dos caras pulidas, una fija y una que gira con el eje, que impide que el líquido escape por donde el eje atraviesa la carcasa."],
+ "voladizo":["Montaje en voladizo","El rodete queda fuera de los dos rodamientos, en el extremo del eje. Cualquier desbalanceo en él genera un momento que cargan los rodamientos."],
+ "relacion":["Relación de reducción","Cuántas vueltas da el eje de entrada por cada vuelta del de salida. Una relación 10 : 1 divide la velocidad por 10 y multiplica el torque por 10, menos las pérdidas."],
+ "torque":["Torque","Momento de giro que entrega o recibe un eje. Se mide en N·m. Potencia = torque × velocidad angular."],
+ "l10":["Vida L10","Vida que alcanza o supera el 90 % de un grupo de rodamientos iguales trabajando en las mismas condiciones. El 10 % restante falla antes por fatiga."],
+ "fatiga":["Fatiga por rodadura","Desprendimiento de material en las pistas o en los elementos rodantes por el paso repetido de la carga. Empieza bajo la superficie y termina en picaduras."],
+ "radial":["Carga radial","Fuerza perpendicular al eje: el peso del rotor, la tensión de una correa, el desbalanceo."],
+ "axial":["Carga axial","Fuerza en la dirección del eje: el empuje hidráulico en una bomba, el empuje de engranajes helicoidales."]
+};
+
+/* =============== estado y modelo =============== */
+const S={eq:'mot', i:3, rod:'bolas', P:100};
+const ROD={
+ bolas:{n:'Rígido de bolas', p:3, rad:'media', ax:'media', txt:'Soporta carga radial y algo de axial en ambos sentidos. Es el más común: motores eléctricos y ventiladores.'},
+ contacto:{n:'Bolas de contacto angular', p:3, rad:'media', ax:'alta', txt:'Las pistas están desplazadas: la carga pasa en diagonal. Soporta carga axial alta en un sentido. Se montan en pares.'},
+ axial:{n:'Axial de bolas', p:3, rad:'no', ax:'alta', txt:'Solo carga axial. Las bolas van entre dos arandelas (golillas). No soporta carga radial.'},
+ cil:{n:'Rodillos cilíndricos', p:10/3, rad:'alta', ax:'no', txt:'Contacto en línea: mucha capacidad radial. Sin pestañas no soporta carga axial.'},
+ conico:{n:'Rodillos cónicos', p:10/3, rad:'alta', ax:'alta', txt:'Rodillos y pistas inclinados: soportan carga radial y axial combinadas, la axial en un sentido. Se montan en pares, enfrentados. Típicos en ruedas y reductores.'},
+ rotula:{n:'Oscilante de rodillos (a rótula)', p:10/3, rad:'alta', ax:'media', txt:'Dos hileras de rodillos abombados y pista exterior esférica: tolera que el eje flexione o quede inclinado. Para cargas muy pesadas.'},
+ agujas:{n:'Agujas', p:10/3, rad:'alta', ax:'no', txt:'Rodillos largos y muy delgados. Mucha capacidad radial en poco espacio radial. No soporta carga axial.'}
+};
+const L_REF=40000, N_MOT=1480, T_MOT=9550*15/N_MOT, ETA=0.95;
+const vida=()=>L_REF*Math.pow(100/S.P, ROD[S.rod].p);
+
+const INFO={
+ mot:`<h4>Motor eléctrico</h4>Convierte energía eléctrica en energía mecánica. El <span class="g" data-g="estator">estator</span>, con su bobinado, crea un campo magnético giratorio que arrastra al <span class="g" data-g="rotor">rotor</span>. El rotor va montado en el eje, y el eje se apoya en dos rodamientos, uno en cada tapa. En el extremo opuesto al acoplamiento lleva un ventilador para enfriarse.`,
+ bom:`<h4>Bomba centrífuga</h4>El líquido entra en <b>dirección axial</b>, por el centro —el ojo— del <span class="g" data-g="rodete">rodete</span>. Los álabes lo aceleran hacia afuera y sale por la periferia en dirección tangencial, hacia la <span class="g" data-g="voluta">voluta</span>, donde la velocidad se convierte en presión. Donde el eje sale de la carcasa va el <span class="g" data-g="sello">sello mecánico</span>. Los rodamientos van en un soporte aparte, lejos del líquido.`,
+ ven:`<h4>Ventilador centrífugo</h4>El mismo principio que la bomba centrífuga, pero con aire o gases. El rodete suele ir <span class="g" data-g="voladizo">en voladizo</span>, fuera de los dos rodamientos. En extracción de polvo o humos, el material se pega en los álabes o los desgasta de forma pareja o dispareja: el rodete pierde su equilibrio y aparece desbalanceo.`,
+ red:`<h4>Reductor</h4>Un piñón pequeño en el eje de entrada mueve una corona grande en el eje de salida. La salida gira más lento y con más <span class="g" data-g="torque">torque</span>, en la proporción de la <span class="g" data-g="relacion">relación de reducción</span>. Cada eje se apoya en sus propios rodamientos. Ejemplo con motor de 15 kW a 1.480 rpm.<br>El dibujo muestra una etapa, hasta 6 : 1. Para relaciones mayores se ponen dos o tres etapas en serie, y la relación total es el producto de las etapas: 4 : 1 y 5 : 1 dan 20 : 1.`
+};
+
+/* =============== dibujos =============== */
+const C={t:'#3dfa8c', r:'#8b949e', a:'#ffb020', z:'#4ea1ff', f:'#1d2126', f2:'#33393f'};
+const rodIco=(x,y,h=26)=>`<rect x="${x-7}" y="${y-h/2}" width="14" height="${h}" rx="2" fill="${C.a}"/><circle cx="${x}" cy="${y-h/2+6}" r="3" fill="#1a1000"/><circle cx="${x}" cy="${y+h/2-6}" r="3" fill="#1a1000"/>`;
+const rot=(x,y,txt,anc='middle',col=C.r)=>`<text x="${x}" y="${y}" fill="${col}" font-size="10.5" text-anchor="${anc}">${txt}</text>`;
+const flecha=(x1,y1,x2,y2,col=C.z)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="3" marker-end="url(#pf)"/>`;
+const DEFS=`<defs><marker id="pf" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${C.z}"/></marker></defs>`;
+
+function dibEquipo(){
+  let s=DEFS;
+  if(S.eq==='mot'){
+    s+=`<defs><clipPath id="clRot"><rect x="100" y="88" width="140" height="44" rx="3"/></clipPath><clipPath id="clVen"><rect x="284" y="72" width="38" height="76"/></clipPath></defs>
+      <line x1="10" y1="110" x2="345" y2="110" stroke="${C.r}" stroke-width="8"/>
+      <rect x="70" y="45" width="200" height="130" rx="10" fill="${C.f}" stroke="${C.r}" stroke-width="2"/>
+      <rect x="90" y="56" width="160" height="24" fill="${C.f2}" stroke="${C.r}"/><rect x="90" y="140" width="160" height="24" fill="${C.f2}" stroke="${C.r}"/>
+      ${Array.from({length:9},(_,i)=>`<line x1="${98+i*18}" y1="58" x2="${106+i*18}" y2="78" stroke="#b87333" stroke-width="2"/><line x1="${98+i*18}" y1="142" x2="${106+i*18}" y2="162" stroke="#b87333" stroke-width="2"/>`).join('')}
+      <rect x="100" y="88" width="140" height="44" rx="3" fill="#454c54"/>
+      <g clip-path="url(#clRot)"><g id="aRot">${Array.from({length:10},(_,i)=>`<line x1="100" y1="${64+i*10}" x2="240" y2="${76+i*10}" stroke="#6b7580" stroke-width="3"/>`).join('')}</g></g>
+      <rect x="100" y="88" width="140" height="44" rx="3" fill="none" stroke="${C.t}"/>
+      ${rodIco(78,110)}${rodIco(262,110)}
+      <rect x="150" y="27" width="40" height="18" rx="2" fill="${C.f2}" stroke="${C.r}"/>
+      <g clip-path="url(#clVen)"><g id="aVen">${Array.from({length:12},(_,i)=>`<line x1="288" y1="${48+i*10}" x2="318" y2="${48+i*10}" stroke="${C.r}" stroke-width="3"/>`).join('')}</g></g>
+      <rect x="284" y="72" width="38" height="76" rx="6" fill="none" stroke="${C.r}" stroke-dasharray="3 3"/>
+      <g id="aPul">${Array.from({length:6},()=>`<circle r="3.2" fill="#ff4d4d"/>`).join('')}</g>
+      ${rot(196,40,'caja de conexiones','start')}${rot(170,205,'estator con bobinado (arriba y abajo)')}${rot(170,114,'rotor (gira)','middle','#e6eaef')}
+      ${rot(304,64,'ventilador')}${rot(30,98,'eje','start')}${rot(78,188,'rodamiento')}${rot(262,188,'rodamiento')}
+      ${rot(6,14,'● vibración: rotor → rodamientos → carcasa','start','#ff4d4d')}`;
+    $('marca').textContent='Corte esquemático · motor eléctrico (en movimiento)';
+  }
+  if(S.eq==='bom'||S.eq==='ven'){
+    const ven=S.eq==='ven', R=ven?54:46, X=110;
+    s+=`<line x1="${X}" y1="110" x2="350" y2="110" stroke="${C.r}" stroke-width="8"/>
+      <rect x="${X-R-14}" y="${110-R-14}" width="${2*R+28}" height="${2*R+28}" rx="10" fill="${C.f}" stroke="${C.r}" stroke-width="2"/>
+      <defs><clipPath id="clImp"><rect x="${X-16}" y="${110-R}" width="32" height="${2*R}"/></clipPath></defs>
+      <rect x="${X-8}" y="${110-R}" width="16" height="${2*R}" fill="#454c54" stroke="${C.t}"/>
+      <g clip-path="url(#clImp)"><g id="aAla">${Array.from({length:Math.ceil(2*R/14)+3},(_,i)=>`<line x1="${X-14}" y1="${110-R-14+i*14}" x2="${X+14}" y2="${110-R-14+i*14}" stroke="${C.t}" stroke-width="2"/>`).join('')}</g></g>
+      <g id="aFlu" data-x="${X}" data-r="${R}">${Array.from({length:14},()=>`<circle r="2.6" fill="${S.eq==='ven'?'#c9d4df':C.z}"/>`).join('')}</g>
+      ${flecha(0,110,X-14,110)}
+      ${flecha(X,110-R-14,X,10)}
+      ${ven?'':`<rect x="${X+R+14}" y="98" width="14" height="24" fill="#6a5acd"/>${rot(X+R+21,140,'sello')}${rot(X+R+21,152,'mecánico')}`}
+      <rect x="200" y="88" width="90" height="44" rx="4" fill="${C.f}" stroke="${C.r}" stroke-width="2"/>
+      ${rodIco(215,110)}${rodIco(275,110)}
+      <rect x="298" y="96" width="12" height="28" fill="${C.f2}" stroke="${C.r}"/>
+      <rect x="314" y="78" width="42" height="64" rx="6" fill="${C.f}" stroke="${C.r}"/>
+      ${rot(2,100,ven?'aire':'líquido','start',C.z)}
+      ${rot(2,203,'entrada axial, por el ojo del rodete','start',C.z)}
+      ${rot(X+8,20,'salida tangencial','start',C.z)}
+      ${rot(X,110+R+28,ven?'rodete en voladizo':'rodete en la voluta')}
+      ${rot(245,80,'soporte de rodamientos')}${rot(304,158,'acoplamiento')}${rot(335,114,'motor')}`;
+    $('marca').textContent='Corte esquemático · '+(ven?'ventilador centrífugo':'bomba centrífuga')+' (en movimiento)';
+  }
+  if(S.eq==='red'){
+    const m=2.6, z1=10, z2=10*S.i, r1=m*z1/2, r2=m*z2/2, cy=108, x1=82, x2=x1+r1+r2;
+    const rueda=(id,cx,r,z,col)=>{ let p=''; for(let k=0;k<z;k++){ const a0=2*Math.PI*k/z, h=Math.PI/z;
+        [[a0-h*0.55,r-2.4],[a0-h*0.3,r+2.4],[a0+h*0.3,r+2.4],[a0+h*0.55,r-2.4]].forEach(([a,rr],j)=>{ p+=(k||j?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)+' '; }); }
+      return `<g id="${id}" data-cx="${cx}"><path d="${p}Z" fill="${col}" stroke="${C.t}" stroke-width="1.2"/><line x1="${cx}" y1="${cy}" x2="${cx+r*0.75}" y2="${cy}" stroke="${C.a}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${Math.max(4,r*0.18)}" fill="#1d2126" stroke="${C.r}"/></g>`; };
+    s+=`<rect x="44" y="${cy-r2-16}" width="${x2+r2+18-44}" height="${2*r2+32}" rx="10" fill="${C.f}" stroke="${C.r}" stroke-width="2"/>
+      <line x1="2" y1="${cy}" x2="${x1}" y2="${cy}" stroke="${C.r}" stroke-width="6"/>
+      <line x1="${x2}" y1="${cy}" x2="356" y2="${cy}" stroke="${C.r}" stroke-width="9"/>
+      ${rueda('aG1',x1,r1,z1,'#5d666f')}${rueda('aG2',x2,r2,z2,'#3a4148')}
+      ${rodIco(50,cy,20)}${rodIco(x2+r2+11,cy,28)}
+      ${rot(2,cy+20,'entrada:','start',C.z)}${rot(2,cy+32,'rápido,','start',C.z)}${rot(2,cy+44,'poco','start',C.z)}${rot(2,cy+56,'torque','start',C.z)}
+      ${rot(358,cy+26,'salida:','end',C.z)}${rot(358,cy+38,'lento,','end',C.z)}${rot(358,cy+50,'mucho torque','end',C.z)}
+      ${rot(x1,cy-r1-8,'piñón · '+z1+' dientes')}${rot(x2,cy+r2+12>200?cy+r2-6:cy+r2+12,'corona · '+z2+' dientes','middle','#e6eaef')}
+      ${rot(358,12,'raya amarilla: marca de una vuelta','end',C.a)}`;
+    $('marca').textContent='Corte esquemático · reductor de engranajes, una etapa (en movimiento, cámara lenta)';
+  }
+  $('dib').innerHTML=s;
+}
+
+function dibRod(){
+  const d=ROD[S.rod]; let s=DEFS;
+  const cap=v=>v==='alta'?C.t:v==='media'?C.a:'#454c54';
+  s+=`<line x1="20" y1="140" x2="230" y2="140" stroke="${C.r}" stroke-width="6"/>${rot(24,154,'eje','start')}`;
+  const anIn=`<rect x="70" y="112" width="110" height="18" rx="3" fill="#5d666f"/>`, anOut=`<rect x="70" y="18" width="110" height="18" rx="3" fill="#5d666f"/>`;
+  const e=C.a;
+  if(S.rod==='bolas') s+=anOut+anIn+`<circle cx="125" cy="74" r="36" fill="${e}"/>`;
+  if(S.rod==='contacto') s+=`<rect x="70" y="18" width="110" height="18" fill="#5d666f"/><rect x="150" y="36" width="30" height="16" fill="#5d666f"/><rect x="70" y="112" width="110" height="18" fill="#5d666f"/><rect x="70" y="96" width="30" height="16" fill="#5d666f"/><circle cx="125" cy="74" r="34" fill="${e}"/><line x1="98" y1="112" x2="152" y2="36" stroke="#1a1000" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if(S.rod==='axial') s+=`<rect x="70" y="20" width="18" height="110" rx="3" fill="#5d666f"/><rect x="162" y="20" width="18" height="110" rx="3" fill="#5d666f"/><circle cx="125" cy="75" r="36" fill="${e}"/>`;
+  if(S.rod==='cil') s+=anOut+anIn+`<rect x="95" y="40" width="60" height="68" rx="3" fill="${e}"/>`;
+  if(S.rod==='conico') s+=`<polygon points="70,18 180,18 180,30 70,48" fill="#5d666f"/><polygon points="70,112 180,96 180,130 70,130" fill="#5d666f"/><polygon points="88,50 166,36 166,96 88,108" fill="${e}"/>`;
+  if(S.rod==='rotula') s+=`<path d="M70 18 H180 V30 Q125 52 70 30 Z" fill="#5d666f"/>${anIn}<ellipse cx="102" cy="76" rx="22" ry="34" fill="${e}"/><ellipse cx="148" cy="76" rx="22" ry="34" fill="${e}"/>`;
+  if(S.rod==='agujas') s+=`<rect x="50" y="52" width="150" height="12" rx="2" fill="#5d666f"/><rect x="50" y="88" width="150" height="12" rx="2" fill="#5d666f"/><rect x="58" y="66" width="134" height="20" rx="9" fill="${e}"/>`;
+  /* marca que gira sobre el elemento rodante y zona de contacto cargada */
+  s+=`<g id="aEle"><line x1="125" y1="74" x2="125" y2="52" stroke="#1a1000" stroke-width="3"/></g>`;
+  const k=Math.min(1,Math.max(0,(S.P-80)/170));
+  s+=`<ellipse cx="125" cy="${S.rod==='axial'?75:110}" rx="${S.rod==='axial'?6:18}" ry="${S.rod==='axial'?18:5}" ${S.rod==='axial'?'transform="translate(36 0)"':''} fill="#ff4d4d" opacity="${(0.15+0.85*k).toFixed(2)}"/>`;
+  s+=`<line x1="125" y1="-4" x2="125" y2="14" stroke="${C.z}" stroke-width="${(2+6*S.P/250).toFixed(1)}"/><polygon points="${125-4-3*S.P/250},12 ${125+4+3*S.P/250},12 125,${19+3*S.P/250}" fill="${C.z}"/>${rot(132,10,'carga '+S.P+' %','start',C.z)}`;
+  /* flechas de capacidad */
+  s+=`<line x1="270" y1="14" x2="270" y2="58" stroke="${cap(d.rad)}" stroke-width="5" ${d.rad==='no'?'stroke-dasharray="5 4"':''}/>
+      <polygon points="262,56 278,56 270,70" fill="${cap(d.rad)}"/>${rot(286,40,'radial: '+(d.rad==='no'?'no soporta':d.rad),'start',cap(d.rad)==='#454c54'?C.r:cap(d.rad))}
+      <line x1="240" y1="110" x2="296" y2="110" stroke="${cap(d.ax)}" stroke-width="5" ${d.ax==='no'?'stroke-dasharray="5 4"':''}/>
+      <polygon points="294,102 294,118 308,110" fill="${cap(d.ax)}"/>${rot(240,134,'axial: '+(d.ax==='no'?'no soporta':d.ax),'start',cap(d.ax)==='#454c54'?C.r:cap(d.ax))}
+      ${rot(125,154,d.n)}`;
+  $('rod').innerHTML=s;
+  $('rod').setAttribute('viewBox','0 -8 360 168');
+}
+
+/* =============== animación: cada movimiento muestra algo del funcionamiento =============== */
+const RPS=0.5; /* vueltas por segundo del eje de entrada, en cámara lenta */
+function anim(ts){
+  if(!$('tour').classList.contains('oculto')){
+    const t=ts/1000;
+    const rot=$('aRot'); if(rot) rot.setAttribute('transform',`translate(0 ${((t*RPS*40)%10).toFixed(2)})`);
+    const ven=$('aVen'); if(ven) ven.setAttribute('transform',`translate(0 ${((t*RPS*40)%10).toFixed(2)})`);
+    const pul=$('aPul');
+    if(pul){ /* pulsos de vibración: del centro del rotor a cada rodamiento y de ahí a la carcasa */
+      const tram=[[[170,110],[78,110],[78,45]],[[170,110],[262,110],[262,45]]];
+      [...pul.children].forEach((c,i)=>{ const tr=tram[i%2], f=((t*0.45+Math.floor(i/2)/3)%1);
+        const [a,b,d]=tr, L1=Math.hypot(b[0]-a[0],b[1]-a[1]), L2=Math.hypot(d[0]-b[0],d[1]-b[1]), u=f*(L1+L2);
+        const [x,y]= u<L1 ? [a[0]+(b[0]-a[0])*u/L1, a[1]+(b[1]-a[1])*u/L1] : [b[0]+(d[0]-b[0])*(u-L1)/L2, b[1]+(d[1]-b[1])*(u-L1)/L2];
+        c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('opacity',(1-0.6*f).toFixed(2)); });
+    }
+    const ala=$('aAla'); if(ala) ala.setAttribute('transform',`translate(0 ${((t*RPS*56)%14).toFixed(2)})`);
+    const flu=$('aFlu');
+    if(flu){ /* fluido: entra a lo largo del eje y sale por la periferia, hacia arriba */
+      const X=+flu.dataset.x, R=+flu.dataset.r;
+      [...flu.children].forEach((c,i)=>{ const f=(t*0.35+i/14)%1, dy=((i*7)%5-2)*3;
+        let x,y; if(f<0.5){ x=f/0.5*(X-14); y=110+dy; } else { const g=(f-0.5)/0.5; x=X+dy; y=110-R-14-g*(110-R-24); }
+        c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); });
+    }
+    const g1=$('aG1'), g2=$('aG2');
+    if(g1&&g2){ const a=(t*RPS*360)%360, cy=108;
+      g1.setAttribute('transform',`rotate(${a.toFixed(2)} ${g1.dataset.cx} ${cy})`);
+      g2.setAttribute('transform',`rotate(${(-a/S.i+180/(10*S.i)).toFixed(2)} ${g2.dataset.cx} ${cy})`); }
+    const el=$('aEle'); if(el){ const cx=125, cy=S.rod==='axial'?75:74; el.setAttribute('transform',`rotate(${((t*RPS*720)%360).toFixed(1)} ${cx} ${cy})`); }
+  }
+  requestAnimationFrame(anim);
+}
+requestAnimationFrame(anim);
+
+/* =============== pinta =============== */
+function pinta(){
+  dibEquipo(); dibRod();
+  $('info').innerHTML=INFO[S.eq]+`<div style="margin-top:8px"><b>Rodamiento seleccionado:</b> ${ROD[S.rod].txt}</div>`;
+  [['mot','eMot'],['bom','eBom'],['ven','eVen'],['red','eRed']].forEach(([k,id])=>$(id).classList.toggle('on',S.eq===k));
+  $('wI').classList.toggle('oculto',S.eq!=='red'); $('lecRed').classList.toggle('oculto',S.eq!=='red');
+  $('vI').textContent=S.i+' : 1'; $('vP').textContent=S.P+' %';
+  $('lNin').innerHTML=miles(N_MOT)+'<small> rpm</small>';
+  $('lNout').innerHTML=coma(N_MOT/S.i,1)+'<small> rpm</small>';
+  $('lTin').innerHTML=coma(T_MOT,1)+'<small> N·m</small>';
+  $('lTout').innerHTML=miles(T_MOT*S.i*ETA)+'<small> N·m</small>';
+  const L=vida(), rel=L/L_REF*100, p=ROD[S.rod].p;
+  $('lP').innerHTML=S.P+'<small> %</small>';
+  $('lExp').innerHTML=p===3?'3<small> (bolas)</small>':'10/3<small> (rodillos)</small>';
+  $('lL').innerHTML=miles(L)+'<small> h</small>';
+  $('lRel').innerHTML=(rel>=10?coma(rel,0):coma(rel,1))+'<small> %</small>';
+  $('lAn').innerHTML=coma(L/8760,1)+'<small> años</small>';
+  $('kL').classList.toggle('alarma',rel<50); $('kRel').classList.toggle('alarma',rel<50);
+  $('cRod').value=S.rod;
+  chequea();
+}
+
+/* =============== controles =============== */
+[['mot','eMot'],['bom','eBom'],['ven','eVen'],['red','eRed']].forEach(([k,id])=>$(id).addEventListener('click',()=>{ S.eq=k; pinta(); }));
+$('cI').addEventListener('input',e=>{ S.i=+e.target.value; pinta(); });
+$('cRod').addEventListener('change',e=>{ S.rod=e.target.value; pinta(); });
+$('cP').addEventListener('input',e=>{ S.P=+e.target.value; pinta(); });
+
+/* =============== recorrido guiado =============== */
+const TOUR=[
+ { tit:"Primero mira, no toques nada: el motor eléctrico",
+   txt:"Debajo de este recuadro está el corte de un motor eléctrico, en movimiento. Los bloques amarillos son los rodamientos. Sigue los puntos rojos: muestran el camino que recorre la vibración del rotor. Después lee el texto que aparece bajo el dibujo.",
+   auto:true, listo:()=>true,
+   hall:"<b>Todo lo que gira descansa en dos rodamientos.</b> El rotor va fijo al eje, y el eje se apoya en un rodamiento en cada tapa del motor. Si el rotor tiene su masa mal repartida, la fuerza que eso genera llega a la carcasa a través de esos rodamientos: es el camino que recorren los puntos rojos.<br><br>Por eso, en un motor, la vibración se mide sobre las tapas, lo más cerca posible de cada rodamiento." },
+
+ { tit:"Selecciona el equipo «Bomba centrífuga»", est:"Selecciona el botón «Bomba centrífuga»…",
+   txt:"Selecciona el botón «Bomba centrífuga». Mira las flechas azules: muestran por dónde entra y por dónde sale el líquido.",
+   foco:'wEq', clave:'eq', listo:()=>S.eq==='bom',
+   hall:"<b>El líquido entra por el centro del rodete, en la dirección del eje, y sale por la periferia.</b> Esa es la definición de bomba centrífuga, una de las bombas dinámicas. La otra familia, las de desplazamiento positivo, encierra un volumen y lo empuja: engranajes, paletas, pistones, tornillo.<br><br>Fíjate en que aparecen dos piezas nuevas —rodete y sello mecánico— y las mismas de siempre: eje y rodamientos.",
+   simple:"Entra por el medio, sale por el borde. El rodete lo lanza hacia afuera." },
+
+ { tit:"Selecciona el equipo «Ventilador centrífugo»", est:"Selecciona el botón «Ventilador centrífugo»…",
+   txt:"Selecciona el botón «Ventilador centrífugo» y lee la descripción.",
+   foco:'wEq', clave:'eq', listo:()=>S.eq==='ven',
+   hall:"<b>Mismo principio, otro fluido.</b> El ventilador centrífugo mueve aire o gases. Su rodete es más grande y suele ir <span class=\"g\" data-g=\"voladizo\">en voladizo</span>.<br><br>Lo que importa para vibraciones: en extracción de polvo, humos o material particulado, los álabes acumulan material o se desgastan. El rodete pierde su equilibrio y aparece <b>desbalanceo</b>, que crece semana a semana. Lo vas a ver en detalle en la Semana 13." },
+
+ { tit:"Selecciona «Reductor» y sube «Relación de reducción» a 5 : 1 o más", est:"Selecciona el botón «Reductor» y mueve el deslizador «Relación de reducción»…",
+   txt:"Selecciona «Reductor». Aparece el deslizador «Relación de reducción»: llévalo a 5 : 1 o más. Mira cómo giran las dos ruedas dentadas y los recuadros «Velocidad salida» y «Torque salida».",
+   foco:['wEq','wI'], mirar:['kNout','kTout'], clave:'i', listo:()=>S.eq==='red' && S.i>=5,
+   hall:"<b>La velocidad se divide por la relación y el torque se multiplica por ella.</b> Con 5 : 1, el motor a 1.480 rpm entrega 296 rpm a la salida, y el torque sube de 97 a unos 460 N·m. No es exactamente 5 veces porque se pierde alrededor de un 5 % en los engranajes y rodamientos.<br><br>Mira el dibujo: la corona tiene 5 veces más dientes que el piñón, así que el piñón da 5 vueltas por cada vuelta de la corona. Fíjate también en que <b>giran en sentidos opuestos</b>: cada par de engranajes invierte el sentido de giro.",
+   simple:"Más lento, pero con más fuerza. Lo que pierde en velocidad lo gana en torque." },
+
+ { tit:"En la lista «Tipo de rodamiento», elige «Rodillos cónicos»", est:"Abre la lista «Tipo de rodamiento» y elige «Rodillos cónicos»…",
+   txt:"Abajo, en el bloque «Rodamiento de apoyo», abre la lista «Tipo de rodamiento» y elige «Rodillos cónicos». Mira las dos flechas de carga junto al dibujo.",
+   foco:'wRod', clave:'rod', listo:()=>S.rod==='conico',
+   hall:"<b>Las dos flechas quedaron en verde: soporta carga <span class=\"g\" data-g=\"radial\">radial</span> y <span class=\"g\" data-g=\"axial\">axial</span> a la vez.</b> Lo logra porque rodillos y pistas están inclinados. Por eso va en ruedas de vehículos y en reductores, donde los engranajes empujan el eje en ambas direcciones.<br><br>Recorre la lista con calma: cada tipo dibuja sus flechas. Un rodillo cilíndrico, por ejemplo, aguanta mucha carga radial pero ninguna axial." },
+
+ { tit:"Elige «Rígido de bolas» y sube la carga a 110 %", est:"Elige «Rígido de bolas» en la lista y mueve el deslizador «Carga sobre el rodamiento»…",
+   txt:"Elige «Rígido de bolas» en la lista. Después lleva «Carga sobre el rodamiento» a 110 % y mira «Vida L10» y «Vida relativa».",
+   foco:['wRod','wP'], mirar:['kL','kRel'], clave:'P', listo:()=>S.rod==='bolas' && S.P>=110 && S.P<=115,
+   hall:"<b>Un 10 % más de carga y la vida quedó en 75 %: se perdió una cuarta parte.</b> La norma ISO 281 calcula la <span class=\"g\" data-g=\"l10\">vida L10</span> así:<div class=\"calc mono\" style=\"margin:6px 0;color:var(--trazo)\">L10 = (C / P)<sup>3</sup> para bolas</div>C es la capacidad del rodamiento, del catálogo; P es la carga real. Como la carga va al cubo, cualquier aumento pequeño pesa mucho.",
+   simple:"La vida no baja en la misma proporción que sube la carga: baja mucho más." },
+
+ { tit:"Sube la carga a 200 %", est:"Mueve el deslizador «Carga sobre el rodamiento»…",
+   txt:"Lleva «Carga sobre el rodamiento» a 200 % o más. Mira «Vida relativa».",
+   foco:'wP', mirar:'kRel', clave:'P', listo:()=>S.rod==='bolas' && S.P>=200,
+   hall:"<b>El doble de carga deja 1/8 de la vida: 12,5 %.</b> De 40.000 h a 5.000 h. Un rodamiento que debía durar 4,6 años de operación continua dura siete meses.<div class=\"calc mono\" style=\"margin:6px 0;color:var(--trazo)\">(1/2)³ = 1/8</div>Esa carga extra casi nunca viene del proceso: viene de una desalineación, de un desbalanceo o de una correa demasiado tensa." },
+
+ { tit:"Con 200 %, elige «Rodillos cilíndricos» en la lista", est:"Elige «Rodillos cilíndricos» en la lista «Tipo de rodamiento»…",
+   txt:"Sin tocar la carga, elige «Rodillos cilíndricos» en la lista y mira «Exponente p» y «Vida relativa».",
+   foco:'wRod', mirar:['kExp','kRel'], clave:'rod', listo:()=>ROD[S.rod].p>3 && S.P>=200,
+   hall:"<b>En rodillos el exponente es 10/3 y la vida queda en 10 %.</b> Castiga un poco más que en bolas. En números redondos: el doble de carga deja 1/8 de la vida en bolas y 1/10 en rodillos.<br><br>Ojo con el recurso de la semana: dice que con 10 % más de carga la vida «disminuye en un 72 %». No: <b>queda</b> en 73 a 75 %." },
+
+ { tit:"Para cerrar: qué significa L10",
+   txt:"Lee la explicación final.",
+   auto:true, listo:()=>true,
+   hall:"<b>L10 es la vida que alcanza o supera el 90 % de los rodamientos iguales</b>, trabajando en las mismas condiciones. El 10 % restante falla antes por <span class=\"g\" data-g=\"fatiga\">fatiga por rodadura</span>. No es la vida promedio ni la máxima: es un piso que cumple la gran mayoría.<br><br>El monitoreo de vibraciones existe para eso: el rodamiento avisa con su vibración antes de fallar, y permite cambiarlo en una detención programada en vez de en una falla catastrófica." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Equipos liberados</h2>
+  <p>Todos los controles quedaron libres: revisa los cuatro equipos y los siete tipos de rodamiento cuando quieras.</p>
+  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se deciden. Más abajo queda abierta la ficha de consulta para repasar antes de la EVA3.</p>`;
+
+/* =============== casos =============== */
+const FIG_TREN=`<svg viewBox="0 0 320 110"><rect x="1" y="1" width="318" height="108" rx="8" fill="#0a1410" stroke="#33393f"/><line x1="20" y1="60" x2="300" y2="60" stroke="#8b949e" stroke-width="6"/><rect x="30" y="30" width="90" height="60" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="75" y="64" fill="#8b949e" font-size="11" text-anchor="middle">motor</text><line x1="130" y1="44" x2="150" y2="76" stroke="#ff4d4d" stroke-width="3"/><text x="140" y="102" fill="#ff4d4d" font-size="10" text-anchor="middle">acoplamiento desalineado</text><rect x="165" y="30" width="110" height="60" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="220" y="64" fill="#8b949e" font-size="11" text-anchor="middle">bomba</text><rect x="113" y="50" width="12" height="20" fill="#ffb020"/></svg>`;
+const CASOS=[
+ { t:"Motor de bomba con acoplamiento desalineado",
+   fig:FIG_TREN, pie:"La desalineación del acoplamiento aumenta la carga sobre el rodamiento del lado acoplamiento (amarillo).",
+   inf:[["Rodamiento","Rígido de bolas"],["Vida L10 a la carga de diseño","40.000 h"],["Efecto de la desalineación","La carga sobre el rodamiento sube al doble"],["Se pide","Vida L10 con la desalineación, en horas"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:5000, pista:"En rodamientos de bolas, L = L<sub>ref</sub> × (P<sub>ref</sub> / P)³. La vida cambia con el cubo de la razón de cargas.", tol:50, uni:"h",
+   fb:"<b>5.000 h.</b> En bolas la vida va con el cubo de C/P. Si la carga se duplica:<div class=\"calc mono\">L = 40.000 × (1/2)³ = 40.000 / 8 = 5.000 h</div> Repasa: paso 7 (carga al 200 %).",
+   fbMal:[{v:20000, tol:50, msg:"<b>Lo calculaste como si fuera proporcional.</b> La vida no baja a la mitad cuando la carga se duplica: baja con el cubo.<div class=\"calc mono\">L = 40.000 × (1/2)³ = 5.000 h</div>"},
+          {v:4000, tol:50, msg:"<b>Usaste 1/10, que es el resultado aproximado para rodillos.</b> Este rodamiento es de bolas: exponente 3.<div class=\"calc mono\">L = 40.000 / 8 = 5.000 h</div>"}] },
+
+ { t:"Reductor de correa transportadora",
+   fig:`<svg viewBox="0 0 320 110"><rect x="1" y="1" width="318" height="108" rx="8" fill="#0a1410" stroke="#33393f"/><rect x="40" y="30" width="80" height="50" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="80" y="60" fill="#8b949e" font-size="11" text-anchor="middle">motor</text><text x="80" y="98" fill="#4ea1ff" font-size="11" text-anchor="middle">1.476 rpm</text><rect x="150" y="20" width="110" height="70" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="205" y="52" fill="#8b949e" font-size="11" text-anchor="middle">reductor</text><text x="205" y="68" fill="#3dfa8c" font-size="13" text-anchor="middle">12 : 1</text><line x1="120" y1="55" x2="150" y2="55" stroke="#8b949e" stroke-width="5"/><line x1="260" y1="55" x2="305" y2="55" stroke="#8b949e" stroke-width="8"/><text x="290" y="98" fill="#4ea1ff" font-size="11" text-anchor="middle">¿rpm?</text></svg>`,
+   pie:"Motor, reductor y eje de salida hacia el tambor de la correa.",
+   inf:[["Velocidad del motor","1.476 rpm"],["Relación de reducción","12 : 1"],["Se pide","Velocidad del eje de salida, en rpm"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:123, pista:"n<sub>salida</sub> = n<sub>entrada</sub> / relación de reducción.", tol:0.6, uni:"rpm",
+   fb:"<b>123 rpm.</b> La relación dice cuántas vueltas da la entrada por cada vuelta de la salida: se divide.<div class=\"calc mono\">n salida = 1.476 / 12 = 123 rpm</div> Repasa: paso 4 (reductor).",
+   fbMal:[{v:17712, tol:5, msg:"<b>Multiplicaste.</b> Un reductor baja la velocidad: se divide por la relación. Lo que se multiplica es el torque.<div class=\"calc mono\">n salida = 1.476 / 12 = 123 rpm</div>"}] },
+
+ { t:"Catálogo del fabricante",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/>${Array.from({length:10},(_,i)=>`<g transform="translate(${30+i*27},30)"><circle cx="10" cy="10" r="10" fill="${i===9?'#ff4d4d':'#3dfa8c'}"/><circle cx="10" cy="10" r="4" fill="#0a1410"/></g>`).join('')}<text x="160" y="80" fill="#8b949e" font-size="12" text-anchor="middle">a la vida L10: 9 de cada 10 siguen funcionando</text></svg>`,
+   pie:"Diez rodamientos iguales, en las mismas condiciones, al cumplir su vida L10.",
+   inf:[["Dato del catálogo","Vida L10 = 25.000 h"],["Pregunta del supervisor","«¿Entonces todos duran 25.000 horas?»"]],
+   preg:"¿Qué le respondes?",
+   alts:["Sí: todos duran exactamente 25.000 h si están bien lubricados",
+         "No: es la vida promedio; la mitad dura más y la mitad menos",
+         "No: el 90 % alcanza o supera las 25.000 h, y hasta un 10 % puede fallar antes",
+         "No: es la vida máxima; ninguno pasa de 25.000 h"],
+   ok:2,
+   fb:"<b>El 90 % alcanza o supera esa vida.</b> L10 es la vida que alcanza o supera el 90 % de un grupo de rodamientos iguales en las mismas condiciones. No es un promedio ni un máximo: muchos duran bastante más. Pero hasta uno de cada diez puede fallar antes, y por eso se monitorea. Repasa: paso 9 (qué significa L10)." },
+
+ { t:"Bomba de agua de enfriamiento",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><rect x="110" y="20" width="100" height="80" rx="10" fill="#1d2126" stroke="#8b949e"/><rect x="152" y="30" width="16" height="60" fill="#454c54" stroke="#3dfa8c"/><line x1="168" y1="60" x2="300" y2="60" stroke="#8b949e" stroke-width="6"/><text x="60" y="64" fill="#4ea1ff" font-size="22" text-anchor="middle">?</text><text x="160" y="14" fill="#4ea1ff" font-size="14" text-anchor="middle">?</text></svg>`,
+   pie:"Corte lateral de una bomba centrífuga. El eje sale hacia la derecha.",
+   inf:[["Equipo","Bomba centrífuga de una etapa"],["Tarea","Indicar al ayudante dónde se conecta la cañería de aspiración"]],
+   preg:"¿Por dónde entra el líquido?",
+   alts:["Por la periferia del rodete, en dirección tangencial",
+         "Por el centro del rodete, el ojo, en la dirección del eje",
+         "Por el sello mecánico, que guía el líquido hacia el rodete",
+         "Por cualquier lado: la bomba centrífuga es reversible"],
+   ok:1,
+   fb:"<b>Por el ojo del rodete.</b> En la bomba centrífuga el líquido entra en dirección axial por el ojo del rodete y sale por la periferia, en dirección tangencial, hacia la voluta. La aspiración va al frente, alineada con el eje; la descarga, arriba o al costado. Repasa: paso 2 (bomba centrífuga)." },
+
+ { t:"Rueda de un carro de transferencia",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><circle cx="110" cy="62" r="42" fill="#1d2126" stroke="#8b949e" stroke-width="3"/><circle cx="110" cy="62" r="10" fill="#ffb020"/><line x1="110" y1="4" x2="110" y2="40" stroke="#3dfa8c" stroke-width="4"/><text x="118" y="16" fill="#3dfa8c" font-size="11">radial</text><line x1="170" y1="62" x2="230" y2="62" stroke="#3dfa8c" stroke-width="4"/><text x="235" y="66" fill="#3dfa8c" font-size="11">axial en curvas</text></svg>`,
+   pie:"La rueda recibe el peso del carro y, en las curvas, un empuje lateral.",
+   inf:[["Carga radial","Alta: peso del carro"],["Carga axial","Importante, en las curvas"],["Se pide","Tipo de rodamiento para el buje de la rueda"]],
+   preg:"¿Cuál eliges?",
+   alts:["Rodillos cilíndricos, porque tienen la mayor capacidad radial",
+         "Agujas, porque ocupan poco espacio",
+         "Axial de bolas, porque la carga axial es importante",
+         "Rodillos cónicos montados en par, porque soportan radial y axial combinadas"],
+   ok:3,
+   fb:"<b>Rodillos cónicos en par.</b> Los rodillos cónicos soportan carga radial alta y axial a la vez; montados en par, enfrentados, toman la axial en ambos sentidos. Cilíndricos y agujas no soportan axial; el axial de bolas no soporta radial. Repasa: paso 5 (rodillos cónicos) y ficha, recuadro 03 «Tipos de rodamientos»." },
+
+ { t:"Ventilador de extracción de polvo",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><line x1="40" y1="100" x2="290" y2="100" stroke="#45525c"/>${[18,22,27,33,41,50].map((v,i)=>`<rect x="${55+i*38}" y="${100-v*1.6}" width="22" height="${v*1.6}" fill="#3dfa8c"/>`).join('')}<text x="160" y="14" fill="#8b949e" font-size="11" text-anchor="middle">vibración a 1X (velocidad de giro), mes a mes</text></svg>`,
+   pie:"Tendencia de la vibración a la frecuencia de giro durante seis meses.",
+   inf:[["Servicio","Extracción de polvo de un molino"],["Tendencia","Vibración a 1X subiendo mes a mes, sin otras frecuencias"],["Último cambio de rodamientos","Hace 2 meses"]],
+   preg:"¿Qué es lo más probable?",
+   alts:["Los rodamientos nuevos vinieron defectuosos",
+         "Acumulación de polvo o desgaste en los álabes del rodete, que generan desbalanceo",
+         "Cavitación, como en las bombas",
+         "Es normal: todo ventilador aumenta su vibración con el tiempo"],
+   ok:1,
+   fb:"<b>Desbalanceo del rodete.</b> Una vibración a la velocidad de giro (1X) que crece en forma sostenida es la firma del desbalanceo, y en extracción de polvo la causa típica es material pegado o desgaste en los álabes. Se limpia o se balancea el rodete. La cavitación ocurre con líquidos, no con aire. Repasa: paso 3 (ventilador centrífugo)." }
+];
+
+/* ===== motor común de los interactivos GMMC61 U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Elige una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

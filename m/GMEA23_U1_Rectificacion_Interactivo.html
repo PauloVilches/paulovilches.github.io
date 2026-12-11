@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del protoboard al puente rectificador · GMEA23</title>
+<style>
+:root{
+  --bg:#0d1117; --sf:#161b22; --sf2:#1d242e; --sf3:#262f3a;
+  --tx:#e9eef4; --tx2:#a3b1c2; --tx3:#6e7d8e;
+  --ln:#2a3441; --ln2:#3a4655;
+  --ac:#54a8ff; --ac2:#1c6fd4;
+  --ok:#3fc46f; --okb:#0f2d1c; --no:#e5484d; --nob:#331316;
+  --wr:#e8a30c; --wrb:#332608;
+  --scr:#0a1a0f; --tr:#5ef08a; --tr2:#4aa8f0;
+  --cu:#c98b3a;
+}
+[data-t="claro"]{
+  --bg:#f2f5f9; --sf:#fff; --sf2:#eaeff5; --sf3:#dde5ee;
+  --tx:#131c26; --tx2:#42566b; --tx3:#76889b;
+  --ln:#d3dce6; --ln2:#b9c6d5;
+  --okb:#e2f6ea; --nob:#fdeaeb; --wrb:#fdf3de;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--tx); font-size:17px; line-height:1.55;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; padding-bottom:70px}
+.w{max-width:680px; margin:0 auto; padding:0 15px}
+
+header{position:sticky; top:0; z-index:40; background:var(--sf); border-bottom:1px solid var(--ln);
+  padding:9px 15px; display:flex; align-items:center; gap:10px}
+header .id{font-weight:700; font-size:.83rem}
+header .id i{color:var(--tx3); font-style:normal; font-weight:500}
+header .sp{flex:1}
+.mk{font-size:.8rem; color:var(--tx3); white-space:nowrap}
+.mk b{font-size:1.15rem; color:var(--ac)}
+.tm{background:var(--sf2); border:1px solid var(--ln2); color:var(--tx2); border-radius:7px;
+    padding:5px 9px; font-size:.75rem; cursor:pointer; font-family:inherit}
+#bar{height:3px; background:var(--ac); width:0; transition:width .25s}
+
+.hero{padding:26px 0 20px; border-bottom:1px solid var(--ln); margin-bottom:24px}
+.hero .eb{color:var(--ac); font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase}
+.hero h1{font-size:1.8rem; line-height:1.15; margin:.3em 0; letter-spacing:-.02em}
+.hero p{color:var(--tx2); margin:0}
+.tag{display:inline-block; background:var(--sf2); border:1px solid var(--ln); border-radius:20px;
+     padding:4px 11px; font-size:.75rem; color:var(--tx2); margin:12px 6px 0 0}
+
+section{margin-bottom:38px; scroll-margin-top:60px}
+h2{font-size:1.28rem; margin:0 0 4px; display:flex; gap:10px; align-items:baseline; line-height:1.25}
+h2 .n{flex:none; background:var(--ac2); color:#fff; font-size:.72rem; font-weight:800;
+      border-radius:6px; padding:3px 8px}
+.lead{color:var(--tx2); margin:0 0 16px; font-size:.96rem}
+h3{font-size:1rem; margin:22px 0 8px}
+p{margin:0 0 12px}
+.chico{font-size:.85rem; color:var(--tx3)}
+mark{background:rgba(84,168,255,.2); color:inherit; padding:1px 4px; border-radius:3px}
+.card{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:16px; margin:13px 0}
+.nota{border-left:3px solid var(--ac); background:var(--sf2); padding:12px 14px;
+      border-radius:0 8px 8px 0; margin:14px 0; font-size:.93rem}
+.nota.w{border-left-color:var(--wr); background:var(--wrb)}
+.nota.d{border-left-color:var(--no); background:var(--nob)}
+
+/* ---- lienzos svg ---- */
+.pane{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:12px; margin:14px 0}
+.pane svg{width:100%; height:auto; display:block; touch-action:manipulation}
+
+/* protoboard */
+.hole{fill:#0c1016; stroke:#2b3542; stroke-width:.6; cursor:pointer}
+[data-t="claro"] .hole{fill:#5a6672; stroke:#8b97a4}
+.hole.hi{fill:var(--ok); stroke:var(--ok)}
+.hole.hi2{fill:var(--ac); stroke:var(--ac)}
+.pb-body{fill:#e8e4d8; stroke:#b9b3a4; stroke-width:1}
+[data-t="claro"] .pb-body{fill:#f0ece0}
+.pb-rail{stroke-width:1.6; fill:none}
+.pb-lbl{font-size:6px; fill:#6b6355; font-weight:700}
+.pb-txt{font-size:7px; fill:var(--tx2)}
+
+/* chips */
+.chips{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0}
+.chips button{flex:1; min-width:78px; min-height:42px; background:var(--sf2); border:1px solid var(--ln);
+  border-radius:9px; color:var(--tx2); font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; padding:8px 6px}
+.chips button.on{background:var(--ac2); border-color:var(--ac); color:#fff}
+.chips.mini button{min-width:56px; min-height:36px; font-size:.8rem}
+
+/* osciloscopio */
+.scope{background:var(--scr); border:2px solid #1e3a28; border-radius:9px; padding:8px; margin:10px 0}
+.scope svg{display:block; width:100%; height:auto}
+.grid{stroke:#17361f; stroke-width:.5}
+.grid.mid{stroke:#255c36; stroke-width:.9}
+.wv{fill:none; stroke:var(--tr); stroke-width:1.8; stroke-linejoin:round}
+.wv2{fill:none; stroke:var(--tr2); stroke-width:1.2; stroke-dasharray:3 2; opacity:.75}
+.slbl{font-size:5.5px; fill:#4a8f5f}
+.readout{display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px; margin:10px 0}
+.ro{background:var(--sf2); border:1px solid var(--ln); border-radius:8px; padding:9px 10px}
+.ro .k{font-size:.64rem; text-transform:uppercase; letter-spacing:.08em; color:var(--tx3); font-weight:700}
+.ro .v{font-size:1.12rem; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace; margin-top:2px}
+.ro.a .v{color:var(--ac)} .ro.g .v{color:var(--ok)} .ro.w .v{color:var(--wr)}
+
+.sl{display:flex; align-items:center; gap:12px; margin:12px 0}
+.sl label{font-size:.8rem; color:var(--tx3); flex:none; min-width:74px; font-weight:600}
+.sl input[type=range]{flex:1; accent-color:var(--ac); height:30px}
+.sl .val{font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; min-width:72px; text-align:right; font-size:.9rem}
+
+/* puente: diodos */
+.d-body{fill:var(--sf3); stroke:var(--ln2); stroke-width:1.4}
+.d-tri{fill:var(--tx2); stroke:none}
+.d-bar{stroke:var(--tx2); stroke-width:2}
+.d-on .d-body{fill:var(--okb); stroke:var(--ok)}
+.d-on .d-tri{fill:var(--ok)} .d-on .d-bar{stroke:var(--ok)}
+.wire{stroke:var(--ln2); stroke-width:2.2; fill:none}
+.wire.hot{stroke:var(--no); stroke-width:3}
+.wire.cold{stroke:var(--ac); stroke-width:3}
+.clbl{font-size:8px; fill:var(--tx2); font-weight:700; text-anchor:middle}
+.clbl2{font-size:7px; fill:var(--tx3); text-anchor:middle}
+
+/* ejercicios */
+.ej{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:16px; margin:13px 0}
+.ej .cab{display:flex; gap:8px; align-items:center; margin-bottom:10px}
+.ej .cab .t{font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ac); flex:1}
+.ej .cab .p2{font-size:.72rem; color:var(--tx3)}
+.ej .q{margin-bottom:13px; font-size:.98rem}
+.ops{display:flex; flex-direction:column; gap:8px}
+.op{display:flex; gap:11px; align-items:flex-start; width:100%; text-align:left;
+  background:var(--sf2); border:1px solid var(--ln); border-radius:9px; padding:13px 14px;
+  font:inherit; font-size:.94rem; color:var(--tx); cursor:pointer; min-height:46px}
+.op .k{flex:none; font-weight:800; color:var(--tx3); min-width:1.1em}
+.op.ok{background:var(--okb); border-color:var(--ok)} .op.ok .k{color:var(--ok)}
+.op.no{background:var(--nob); border-color:var(--no)} .op.no .k{color:var(--no)}
+.fb{display:none; margin-top:12px; padding:12px 14px; border-radius:9px; font-size:.92rem; border:1px solid var(--ln)}
+.fb.on{display:block}
+.fb.b{background:var(--okb); border-color:var(--ok)}
+.fb.m{background:var(--nob); border-color:var(--no)}
+.fb .lb{display:block; font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+.fb.b .lb{color:var(--ok)} .fb.m .lb{color:var(--no)}
+.fb .why{margin-bottom:8px} .fb .rep{margin-top:8px; padding-top:8px; border-top:1px solid var(--ln)}
+
+.tw{overflow-x:auto; margin:14px 0; border:1px solid var(--ln); border-radius:10px}
+table{border-collapse:collapse; width:100%; font-size:.88rem}
+th{background:var(--sf2); text-align:left; padding:10px 12px; font-size:.68rem; letter-spacing:.07em;
+   text-transform:uppercase; color:var(--tx3); border-bottom:1px solid var(--ln)}
+td{padding:10px 12px; border-bottom:1px solid var(--ln); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace}
+
+.pasos{list-style:none; padding:0; margin:0; counter-reset:p}
+.pasos li{counter-increment:p; position:relative; padding-left:36px; margin-bottom:11px}
+.pasos li::before{content:counter(p); position:absolute; left:0; top:1px; width:25px; height:25px;
+  background:var(--ac2); color:#fff; border-radius:7px; display:grid; place-items:center; font-size:.8rem; font-weight:800}
+footer{border-top:1px solid var(--ln); margin-top:34px; padding-top:16px; color:var(--tx3); font-size:.8rem}
+.done{background:var(--sf); border:2px solid var(--ac); border-radius:11px; padding:18px; margin-top:16px; text-align:center}
+.done .big{font-size:2.2rem; font-weight:800; color:var(--ac)}
+@media(max-width:640px){ body{font-size:16px} .hero h1{font-size:1.55rem} }
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body>
+
+<header>
+  <div class="id">GMEA23 <i>· Unidad 1</i></div>
+  <div class="sp"></div>
+  <div class="mk"><b id="pt">0</b>/<span id="tot">0</span></div>
+  <button class="tm" id="tm">☀</button>
+</header>
+<div id="bar"></div>
+
+<div class="w">
+
+<div class="hero">
+  <div class="eb">Circuitos electrónicos análogos y digitales</div>
+  <h1>Del protoboard al puente rectificador</h1>
+  <p>Cómo está conectado por dentro un protoboard, cómo se monta un rectificador y qué se ve en el osciloscopio en cada paso.</p>
+  <div>
+    <span class="tag">Electrónica Aplicada a Maquinaria Pesada</span>
+    <span class="tag">Criterios 1.1.6 y 1.1.7</span>
+    <span class="tag">Apoyo al TP1 · sin nota</span>
+  </div>
+</div>
+
+<!-- ==================================== 1 protoboard -->
+<section id="s1">
+  <h2><span class="n">01</span> El protoboard por dentro</h2>
+  <p class="lead">Un protoboard no tiene cables a la vista, pero por debajo hay tiras metálicas que unen agujeros entre sí. Si no sabes cuáles están unidos, el circuito no funciona y no vas a saber por qué. <b>Selecciona cualquier agujero</b> y se marcan todos los que están conectados a él.</p>
+
+  <div class="pane">
+    <svg viewBox="0 0 360 176" id="pb" role="img" aria-label="Protoboard">
+      <rect x="4" y="4" width="352" height="168" rx="5" class="pb-body"/>
+      <!-- rieles -->
+      <line x1="14" y1="16" x2="346" y2="16" class="pb-rail" stroke="#d24a4a"/>
+      <line x1="14" y1="34" x2="346" y2="34" class="pb-rail" stroke="#3a6fd2"/>
+      <line x1="14" y1="142" x2="346" y2="142" class="pb-rail" stroke="#d24a4a"/>
+      <line x1="14" y1="160" x2="346" y2="160" class="pb-rail" stroke="#3a6fd2"/>
+      <text x="8" y="14" class="pb-lbl" fill="#d24a4a">+</text>
+      <text x="8" y="32" class="pb-lbl" fill="#3a6fd2">−</text>
+      <text x="8" y="140" class="pb-lbl" fill="#d24a4a">+</text>
+      <text x="8" y="158" class="pb-lbl" fill="#3a6fd2">−</text>
+      <!-- canal central -->
+      <rect x="14" y="84" width="332" height="9" fill="#d8d3c4" stroke="#b9b3a4" stroke-width=".6"/>
+      <text x="180" y="91" class="pb-lbl" text-anchor="middle" fill="#8a8478">canal central</text>
+      <g id="holes"></g>
+    </svg>
+  </div>
+  <div class="readout"><div class="ro a" style="grid-column:1/-1"><div class="k">Seleccionado</div><div class="v" id="pbinfo" style="font-size:.95rem; font-family:inherit; font-weight:600">Selecciona un agujero</div></div></div>
+
+  <div class="nota w">
+    <b>Las dos reglas que hacen fallar el montaje.</b> En la zona central, los <b>cinco agujeros de una misma columna</b> están unidos entre sí, y el <b>canal del medio los separa</b>: arriba y abajo son columnas distintas aunque estén alineadas. En los rieles laterales, en cambio, la conexión corre <b>a lo largo</b> de toda la fila.
+  </div>
+  <div class="nota">
+    Por eso el canal central existe: ahí se monta un circuito integrado a caballo, y cada patita cae en una columna independiente. Si no hubiera canal, todas las patitas quedarían cortocircuitadas.
+  </div>
+
+  <div class="ej">
+    <div class="cab"><span class="t">Ejercicio 1</span><span class="p2">1 punto</span></div>
+    <div class="q">Montas un diodo con una patita en la <b>columna 12, fila superior</b> y la otra en la <b>columna 12, fila inferior</b>, cruzando el canal. ¿Qué ocurre?</div>
+    <div class="pane"><svg viewBox="0 0 360 216" role="img" aria-label="Protoboard ampliado: diodo en la columna 12 cruzando el canal central"><rect x="70" y="8" width="230" height="200" rx="6" class="pb-body"/><rect x="78" y="103" width="214" height="16" fill="#d8d3c4" stroke="#b9b3a4" stroke-width=".6"/><text x="110" y="22" class="pb-lbl" text-anchor="middle" style="font-size:9px">10</text><circle cx="110" cy="32" r="3.4" class="hole"/><circle cx="110" cy="130" r="3.4" class="hole"/><circle cx="110" cy="47" r="3.4" class="hole"/><circle cx="110" cy="145" r="3.4" class="hole"/><circle cx="110" cy="62" r="3.4" class="hole"/><circle cx="110" cy="160" r="3.4" class="hole"/><circle cx="110" cy="77" r="3.4" class="hole"/><circle cx="110" cy="175" r="3.4" class="hole"/><circle cx="110" cy="92" r="3.4" class="hole"/><circle cx="110" cy="190" r="3.4" class="hole"/><text x="146" y="22" class="pb-lbl" text-anchor="middle" style="font-size:9px">11</text><circle cx="146" cy="32" r="3.4" class="hole"/><circle cx="146" cy="130" r="3.4" class="hole"/><circle cx="146" cy="47" r="3.4" class="hole"/><circle cx="146" cy="145" r="3.4" class="hole"/><circle cx="146" cy="62" r="3.4" class="hole"/><circle cx="146" cy="160" r="3.4" class="hole"/><circle cx="146" cy="77" r="3.4" class="hole"/><circle cx="146" cy="175" r="3.4" class="hole"/><circle cx="146" cy="92" r="3.4" class="hole"/><circle cx="146" cy="190" r="3.4" class="hole"/><text x="182" y="22" class="pb-lbl" text-anchor="middle" style="font-size:9px">12</text><circle cx="182" cy="32" r="3.4" class="hole"/><circle cx="182" cy="130" r="3.4" class="hole"/><circle cx="182" cy="47" r="3.4" class="hole"/><circle cx="182" cy="145" r="3.4" class="hole"/><circle cx="182" cy="62" r="3.4" class="hole"/><circle cx="182" cy="160" r="3.4" class="hole"/><circle cx="182" cy="77" r="3.4" class="hole"/><circle cx="182" cy="175" r="3.4" class="hole"/><circle cx="182" cy="92" r="3.4" class="hole"/><circle cx="182" cy="190" r="3.4" class="hole"/><text x="218" y="22" class="pb-lbl" text-anchor="middle" style="font-size:9px">13</text><circle cx="218" cy="32" r="3.4" class="hole"/><circle cx="218" cy="130" r="3.4" class="hole"/><circle cx="218" cy="47" r="3.4" class="hole"/><circle cx="218" cy="145" r="3.4" class="hole"/><circle cx="218" cy="62" r="3.4" class="hole"/><circle cx="218" cy="160" r="3.4" class="hole"/><circle cx="218" cy="77" r="3.4" class="hole"/><circle cx="218" cy="175" r="3.4" class="hole"/><circle cx="218" cy="92" r="3.4" class="hole"/><circle cx="218" cy="190" r="3.4" class="hole"/><text x="254" y="22" class="pb-lbl" text-anchor="middle" style="font-size:9px">14</text><circle cx="254" cy="32" r="3.4" class="hole"/><circle cx="254" cy="130" r="3.4" class="hole"/><circle cx="254" cy="47" r="3.4" class="hole"/><circle cx="254" cy="145" r="3.4" class="hole"/><circle cx="254" cy="62" r="3.4" class="hole"/><circle cx="254" cy="160" r="3.4" class="hole"/><circle cx="254" cy="77" r="3.4" class="hole"/><circle cx="254" cy="175" r="3.4" class="hole"/><circle cx="254" cy="92" r="3.4" class="hole"/><circle cx="254" cy="190" r="3.4" class="hole"/><circle cx="182" cy="92" r="6.5" fill="none" stroke="var(--wr)" stroke-width="2"/><circle cx="182" cy="130" r="6.5" fill="none" stroke="var(--wr)" stroke-width="2"/><line x1="182" y1="92" x2="182" y2="130" stroke="#9aa3ad" stroke-width="2"/><rect x="175" y="99" width="14" height="24" rx="2" fill="#3a2a2a" stroke="#7a4a4a" stroke-width="1.2"/><rect x="175" y="117" width="14" height="5" fill="#d8d8d8"/><text x="62" y="25" class="clbl2" style="text-anchor:end">columna</text><text x="62" y="64" class="clbl2" style="text-anchor:end">mitad</text><text x="62" y="73" class="clbl2" style="text-anchor:end">superior</text><text x="62" y="110" class="clbl2" style="text-anchor:end">canal</text><text x="62" y="119" class="clbl2" style="text-anchor:end">central</text><text x="62" y="162" class="clbl2" style="text-anchor:end">mitad</text><text x="62" y="171" class="clbl2" style="text-anchor:end">inferior</text><line x1="192" y1="111" x2="318" y2="111" stroke="var(--wr)" stroke-width="1"/><text x="322" y="108" class="clbl2" style="text-anchor:start" fill="var(--wr)">diodo</text><text x="322" y="117" class="clbl2" style="text-anchor:start" fill="var(--wr)">cruzando</text><text x="322" y="126" class="clbl2" style="text-anchor:start" fill="var(--wr)">el canal</text></svg></div>
+    <div class="ops" data-g="p1" data-ok="2">
+      <button class="op" data-i="0"><span class="k">A</span><span>El diodo queda cortocircuitado: ambas patitas están en la misma columna.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>El diodo queda desconectado, porque el canal no deja pasar corriente.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Queda bien montado: el canal separa las dos mitades, así que cada patita está en un nodo distinto.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Da lo mismo, el protoboard conecta todo entre sí.</span></button>
+    </div>
+    <div class="fb" data-f="p1"><span class="lb"></span><b>C.</b> Es la forma correcta de montar un componente de dos patitas: cruzando el canal. Si pusieras las dos patitas en la misma columna del mismo lado, quedarían unidas por la tira metálica y el componente estaría cortocircuitado — el error de montaje más común.</div>
+  </div>
+</section>
+
+<!-- ==================================== 2 componentes -->
+<section id="s2">
+  <h2><span class="n">02</span> Los componentes y su polaridad</h2>
+  <p class="lead">Dos de los tres componentes del circuito de hoy tienen polaridad. Montarlos al revés no da un circuito que anda mal: da un circuito que no anda, o que se destruye.</p>
+
+  <div class="pane">
+    <svg viewBox="0 0 360 120" role="img" aria-label="Componentes">
+      <!-- diodo -->
+      <line x1="18" y1="40" x2="102" y2="40" class="wire"/>
+      <rect x="46" y="28" width="28" height="24" rx="2" fill="#3a2a2a" stroke="#7a4a4a" stroke-width="1.2"/>
+      <rect x="66" y="28" width="6" height="24" fill="#d8d8d8"/>
+      <text x="60" y="20" class="clbl">Diodo</text>
+      <text x="30" y="62" class="clbl2">ánodo</text>
+      <text x="90" y="62" class="clbl2">cátodo</text>
+      <text x="60" y="76" class="clbl2" fill="var(--wr)">la banda marca el cátodo</text>
+      <!-- condensador electrolitico -->
+      <line x1="150" y1="40" x2="150" y2="26" class="wire"/>
+      <line x1="176" y1="40" x2="176" y2="26" class="wire"/>
+      <rect x="140" y="40" width="46" height="30" rx="4" fill="#2a3550" stroke="#4a5a80" stroke-width="1.2"/>
+      <rect x="140" y="40" width="13" height="30" rx="4" fill="#3a4a70"/>
+      <text x="147" y="60" style="font-size:9px;fill:#c8d4e8;font-weight:700">−</text>
+      <text x="176" y="60" style="font-size:9px;fill:#c8d4e8;font-weight:700" text-anchor="middle">+</text>
+      <text x="163" y="20" class="clbl">Condensador</text>
+      <text x="163" y="84" class="clbl2" fill="var(--wr)">la franja marca el negativo</text>
+      <!-- resistencia -->
+      <line x1="230" y1="40" x2="340" y2="40" class="wire"/>
+      <rect x="256" y="31" width="52" height="18" rx="7" fill="#c8b48a" stroke="#8a7a5a" stroke-width="1"/>
+      <rect x="264" y="31" width="4" height="18" fill="#8b4513"/>
+      <rect x="272" y="31" width="4" height="18" fill="#000"/>
+      <rect x="280" y="31" width="4" height="18" fill="#d22"/>
+      <rect x="296" y="31" width="4" height="18" fill="#d4af37"/>
+      <text x="282" y="20" class="clbl">Resistencia</text>
+      <text x="282" y="62" class="clbl2">no tiene polaridad</text>
+      <text x="282" y="76" class="clbl2" fill="var(--tx3)">café-negro-rojo = 1 kΩ</text>
+    </svg>
+  </div>
+
+  <div class="nota d">
+    <b>El condensador electrolítico es el que se destruye.</b> Tiene polaridad marcada con una franja en el negativo. Conectado al revés, el electrolito se descompone: se calienta, se hincha y puede reventar. En el montaje de hoy, el <b>positivo va al lado del cátodo del diodo</b> — el lado donde queda la tensión continua.
+  </div>
+
+  <div class="ej">
+    <div class="cab"><span class="t">Ejercicio 2</span><span class="p2">1 punto</span></div>
+    <div class="q">En el circuito rectificador, ¿hacia dónde debe apuntar la <b>banda del diodo</b>?</div>
+    <div class="pane"><svg viewBox="0 0 345 122" role="img" aria-label="Rectificador de media onda con el diodo dibujado como componente: ¿hacia dónde va la banda?"><circle cx="40" cy="62" r="20" fill="none" stroke="var(--ln2)" stroke-width="2"/><path d="M30 62 q5 -9 10 0 q5 9 10 0" fill="none" stroke="var(--tx2)" stroke-width="1.6"/><text x="40" y="96" class="clbl">Fuente CA</text><path class="wire" d="M40 42 L40 30 L122 30"/><rect x="122" y="19" width="46" height="22" rx="3" fill="#3a2a2a" stroke="#7a4a4a" stroke-width="1.2"/><rect x="124" y="20" width="7" height="20" fill="none" stroke="var(--wr)" stroke-width="1.4" stroke-dasharray="2 1.6"/><rect x="159" y="20" width="7" height="20" fill="none" stroke="var(--wr)" stroke-width="1.4" stroke-dasharray="2 1.6"/><text x="145" y="12" class="clbl" fill="var(--wr)">¿de qué lado va la banda?</text><text x="118" y="54" class="clbl2" style="text-anchor:end">lado fuente</text><text x="172" y="54" class="clbl2" style="text-anchor:start">lado carga</text><path class="wire" d="M168 30 L290 30"/><path class="wire" d="M40 82 L40 112 L290 112"/><line x1="222" y1="30" x2="222" y2="58" class="wire"/><line x1="222" y1="76" x2="222" y2="112" class="wire"/><line x1="210" y1="60" x2="234" y2="60" class="wire"/><line x1="210" y1="70" x2="234" y2="70" class="wire" stroke-width="3"/><text x="238" y="58" class="clbl2" style="text-anchor:start">+</text><text x="206" y="70" class="clbl2" style="text-anchor:end">C</text><line x1="290" y1="30" x2="290" y2="52" class="wire"/><line x1="290" y1="88" x2="290" y2="112" class="wire"/><rect x="282" y="52" width="16" height="36" rx="3" fill="#c8b48a" stroke="#8a7a5a"/><text x="304" y="74" class="clbl2" style="text-anchor:start">R carga</text></svg></div>
+    <div class="ops" data-g="p2" data-ok="1">
+      <button class="op" data-i="0"><span class="k">A</span><span>Hacia la fuente de alterna: el diodo deja pasar la corriente hacia la fuente.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Hacia la carga: la corriente entra por el ánodo y sale por el cátodo, que es el lado de la banda.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Da lo mismo, el diodo conduce en ambos sentidos.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Hacia el condensador solamente, no hacia la resistencia.</span></button>
+    </div>
+    <div class="fb" data-f="p2"><span class="lb"></span><b>B.</b> El diodo conduce del ánodo al cátodo. La banda marca el cátodo, y ese es el lado de salida hacia la carga. Montado al revés, el diodo conduce en el semiciclo negativo y la salida queda con la polaridad invertida. Si el condensador electrolítico está instalado, queda polarizado al revés y puede reventar. Por eso el sentido del diodo se revisa antes de energizar.</div>
+  </div>
+</section>
+
+<!-- ==================================== 3 media onda -->
+<section id="s3">
+  <h2><span class="n">03</span> Rectificador de media onda</h2>
+  <p class="lead">Un solo diodo. Deja pasar el semiciclo positivo y bloquea el negativo. Mueve los controles y mira la pantalla: la traza verde es la salida, la azul punteada es la entrada de alterna.</p>
+<div class="r14" style="margin:12px 0;padding:10px 14px;border-left:3px solid #4a90d9;background:rgba(74,144,217,.10);border-radius:6px;font-size:.95rem"><b>Hoja de datos (datasheet).</b> Cada componente tiene un documento del fabricante con sus valores máximos, la distribución de sus patas y sus curvas. Se busca escribiendo el código del componente seguido de «datasheet». La del diodo 1N4007 indica que soporta hasta 1000 V en inversa y 1,0 A en directa, con una caída de tensión de hasta 1,1 V al conducir: <a href="https://www.vishay.com/docs/88503/1n4001.pdf" target="_blank" rel="noopener">hoja de datos 1N4001 a 1N4007 (Vishay)</a>.</div>
+
+  <div class="pane">
+    <svg viewBox="0 0 340 120" id="cir-half" role="img" aria-label="Rectificador de media onda">
+      <circle cx="40" cy="60" r="20" fill="none" stroke="var(--ln2)" stroke-width="2"/>
+      <path d="M30 60 q5 -9 10 0 q5 9 10 0" fill="none" stroke="var(--tx2)" stroke-width="1.6"/>
+      <text x="40" y="30" class="clbl">Fuente CA</text>
+      <path class="wire" id="wh1" d="M40 40 L40 24 L130 24"/>
+      <g id="dh" class="d-on">
+        <rect x="130" y="14" width="34" height="20" rx="2" class="d-body"/>
+        <path d="M138 18 L150 24 L138 30 Z" class="d-tri"/>
+        <line x1="152" y1="17" x2="152" y2="31" class="d-bar"/>
+      </g>
+      <path class="wire" d="M164 24 L246 24"/>
+      <path class="wire" id="wh2" d="M40 80 L40 100 L246 100"/>
+      <line x1="212" y1="24" x2="212" y2="46" class="wire"/>
+      <line x1="212" y1="78" x2="212" y2="100" class="wire"/>
+      <g id="capg" style="display:none">
+        <line x1="200" y1="50" x2="224" y2="50" class="wire"/>
+        <line x1="200" y1="60" x2="224" y2="60" class="wire" stroke-width="3"/>
+        <text x="234" y="58" class="clbl2" style="text-anchor:start">C</text>
+      </g>
+      <rect x="238" y="46" width="16" height="34" rx="3" fill="#c8b48a" stroke="#8a7a5a"/>
+      <text x="272" y="66" class="clbl2" style="text-anchor:start">R carga</text>
+      <text x="205" y="112" class="clbl2">salida = tensión sobre la carga</text>
+    </svg>
+  </div>
+
+  <div class="chips mini" id="capsel">
+    <button type="button" data-c="0" class="on">Sin C</button>
+    <button type="button" data-c="10">10 µF</button>
+    <button type="button" data-c="100">100 µF</button>
+    <button type="button" data-c="1000">1000 µF</button>
+  </div>
+
+  <div class="scope"><svg viewBox="0 0 320 160" id="sc1"></svg></div>
+  <div class="readout" id="ro1"></div>
+
+  <div class="nota">
+    <b>Lo que la pantalla te está diciendo.</b> Sin condensador, la salida cae a cero en cada semiciclo negativo: la mitad del tiempo la carga no recibe nada. Al agregar el condensador, este se carga en el peak y se descarga lentamente sobre la carga mientras el diodo no conduce — lo que queda es una continua con una ondulación encima, que se llama <b>rizado</b>. Mientras más grande el condensador, más lenta la descarga y menor el rizado.
+  </div>
+</section>
+
+<!-- ==================================== 4 puente -->
+<section id="s4">
+  <h2><span class="n">04</span> El puente rectificador</h2>
+  <p class="lead">Cuatro diodos en puente. En cada semiciclo conduce una pareja distinta, y la corriente atraviesa la carga <b>siempre en el mismo sentido</b>. Selecciona los botones para ver qué pareja conduce.</p>
+
+  <div class="pane">
+    <svg viewBox="0 0 340 235" id="bridge" role="img" aria-label="Puente rectificador de onda completa">
+      <!-- fuente CA -->
+      <circle cx="40" cy="110" r="20" fill="none" stroke="var(--ln2)" stroke-width="2"/>
+      <path d="M30 110 q5 -9 10 0 q5 9 10 0" fill="none" stroke="var(--tx2)" stroke-width="1.6"/>
+      <text x="40" y="82" class="clbl">CA</text>
+      <text id="lblA" x="40" y="146" class="clbl2">~</text>
+      <!-- fuente a los nodos A y B -->
+      <path class="wire" d="M60 110 L120 110"/>
+      <path class="wire" d="M40 130 L40 195 L250 195 L250 110 L220 110"/>
+      <!-- ramas del rombo -->
+      <path class="wire" d="M120 110 L170 62 M220 110 L170 62 M170 158 L120 110 M170 158 L220 110"/>
+      <!-- diodos sobre las ramas -->
+      <g id="d1" class="d-on" transform="translate(145,86) rotate(-44)">
+        <rect x="-16" y="-9" width="32" height="18" rx="2" class="d-body"/>
+        <path d="M-8 -5.5 L3 0 L-8 5.5 Z" class="d-tri"/><line x1="5" y1="-6.5" x2="5" y2="6.5" class="d-bar"/></g>
+      <g id="d2" transform="translate(195,86) rotate(-136)">
+        <rect x="-16" y="-9" width="32" height="18" rx="2" class="d-body"/>
+        <path d="M-8 -5.5 L3 0 L-8 5.5 Z" class="d-tri"/><line x1="5" y1="-6.5" x2="5" y2="6.5" class="d-bar"/></g>
+      <g id="d3" transform="translate(145,134) rotate(-136)">
+        <rect x="-16" y="-9" width="32" height="18" rx="2" class="d-body"/>
+        <path d="M-8 -5.5 L3 0 L-8 5.5 Z" class="d-tri"/><line x1="5" y1="-6.5" x2="5" y2="6.5" class="d-bar"/></g>
+      <g id="d4" class="d-on" transform="translate(195,134) rotate(-44)">
+        <rect x="-16" y="-9" width="32" height="18" rx="2" class="d-body"/>
+        <path d="M-8 -5.5 L3 0 L-8 5.5 Z" class="d-tri"/><line x1="5" y1="-6.5" x2="5" y2="6.5" class="d-bar"/></g>
+      <text x="118" y="80" class="clbl2">D1</text>
+      <text x="224" y="80" class="clbl2">D2</text>
+      <text x="118" y="146" class="clbl2">D3</text>
+      <text x="224" y="146" class="clbl2">D4</text>
+      <!-- nodos -->
+      <circle cx="120" cy="110" r="2.6" fill="var(--tx2)"/>
+      <circle cx="220" cy="110" r="2.6" fill="var(--tx2)"/>
+      <circle cx="170" cy="62" r="2.6" fill="var(--tx2)"/>
+      <circle cx="170" cy="158" r="2.6" fill="var(--tx2)"/>
+      <text x="106" y="106" class="clbl2">A</text>
+      <text x="234" y="106" class="clbl2">B</text>
+      <!-- salida a la carga -->
+      <path class="wire" d="M170 62 L170 40 L300 40 L300 66"/>
+      <path class="wire" d="M170 158 L170 215 L300 215 L300 112"/>
+      <rect x="292" y="66" width="16" height="46" rx="3" fill="#c8b48a" stroke="#8a7a5a"/>
+      <text x="300" y="132" class="clbl2">R carga</text>
+      <text x="252" y="34" class="clbl" fill="var(--no)">+</text>
+      <text x="252" y="228" class="clbl" fill="var(--ac)">−</text>
+    </svg>
+  </div>
+
+  <div class="chips mini" id="semi">
+    <button type="button" data-s="p" class="on">Semiciclo positivo</button>
+    <button type="button" data-s="n">Semiciclo negativo</button>
+  </div>
+  <div class="card" id="semitxt" style="font-size:.93rem"></div>
+
+  <div class="nota">
+    <b>La clave está en la salida.</b> Cambia de semiciclo y fíjate en los signos del lado derecho: la polaridad sobre la carga <b>no cambia nunca</b>, aunque la fuente sí se invierta. Por eso el puente aprovecha los dos semiciclos y la media onda solo uno.
+  </div>
+
+  <h3>La salida del puente</h3>
+  <div class="chips mini" id="capsel2">
+    <button type="button" data-c="0" class="on">Sin C</button>
+    <button type="button" data-c="10">10 µF</button>
+    <button type="button" data-c="100">100 µF</button>
+    <button type="button" data-c="1000">1000 µF</button>
+  </div>
+  <div class="scope"><svg viewBox="0 0 320 160" id="sc2"></svg></div>
+  <div class="readout" id="ro2"></div>
+
+  <div class="ej">
+    <div class="cab"><span class="t">Ejercicio 3</span><span class="p2">1 punto</span></div>
+    <div class="q">Con la red a 50 Hz, ¿cuál es la <b>frecuencia del rizado</b> a la salida de cada rectificador?</div>
+    <div class="pane"><svg viewBox="0 0 346 158" role="img" aria-label="Pantallas de osciloscopio: salida de media onda y salida de puente, sin condensador"><rect x="14" y="22" width="150" height="96" rx="4" fill="var(--scr)" stroke="#1e3a28" stroke-width="1.5"/><line x1="14.0" y1="22" x2="14.0" y2="118" class="grid"/><line x1="32.8" y1="22" x2="32.8" y2="118" class="grid"/><line x1="51.5" y1="22" x2="51.5" y2="118" class="grid"/><line x1="70.2" y1="22" x2="70.2" y2="118" class="grid"/><line x1="89.0" y1="22" x2="89.0" y2="118" class="grid"/><line x1="107.8" y1="22" x2="107.8" y2="118" class="grid"/><line x1="126.5" y1="22" x2="126.5" y2="118" class="grid"/><line x1="145.2" y1="22" x2="145.2" y2="118" class="grid"/><line x1="164.0" y1="22" x2="164.0" y2="118" class="grid"/><line x1="14" y1="22.0" x2="164" y2="22.0" class="grid"/><line x1="14" y1="46.0" x2="164" y2="46.0" class="grid"/><line x1="14" y1="70.0" x2="164" y2="70.0" class="grid"/><line x1="14" y1="94.0" x2="164" y2="94.0" class="grid"/><line x1="14" y1="118.0" x2="164" y2="118.0" class="grid"/><path class="wv" d="M14.0 117.0 L14.5 117.0 L15.0 114.5 L15.5 111.1 L16.0 107.8 L16.5 104.4 L17.0 101.1 L17.5 97.8 L18.0 94.5 L18.5 91.3 L19.0 88.2 L19.5 85.1 L20.0 82.0 L20.5 79.1 L21.0 76.2 L21.5 73.4 L22.0 70.7 L22.5 68.0 L23.0 65.5 L23.5 63.1 L24.0 60.7 L24.5 58.5 L25.0 56.4 L25.5 54.4 L26.0 52.5 L26.5 50.7 L27.0 49.0 L27.5 47.5 L28.0 46.1 L28.5 44.9 L29.0 43.8 L29.5 42.8 L30.0 41.9 L30.5 41.2 L31.0 40.6 L31.5 40.2 L32.0 39.9 L32.5 39.8 L33.0 39.8 L33.5 39.9 L34.0 40.2 L34.5 40.6 L35.0 41.2 L35.5 41.9 L36.0 42.8 L36.5 43.8 L37.0 44.9 L37.5 46.1 L38.0 47.5 L38.5 49.0 L39.0 50.7 L39.5 52.5 L40.0 54.4 L40.5 56.4 L41.0 58.5 L41.5 60.7 L42.0 63.1 L42.5 65.5 L43.0 68.0 L43.5 70.7 L44.0 73.4 L44.5 76.2 L45.0 79.1 L45.5 82.0 L46.0 85.1 L46.5 88.2 L47.0 91.3 L47.5 94.5 L48.0 97.8 L48.5 101.1 L49.0 104.4 L49.5 107.8 L50.0 111.1 L50.5 114.5 L51.0 117.0 L51.5 117.0 L52.0 117.0 L52.5 117.0 L53.0 117.0 L53.5 117.0 L54.0 117.0 L54.5 117.0 L55.0 117.0 L55.5 117.0 L56.0 117.0 L56.5 117.0 L57.0 117.0 L57.5 117.0 L58.0 117.0 L58.5 117.0 L59.0 117.0 L59.5 117.0 L60.0 117.0 L60.5 117.0 L61.0 117.0 L61.5 117.0 L62.0 117.0 L62.5 117.0 L63.0 117.0 L63.5 117.0 L64.0 117.0 L64.5 117.0 L65.0 117.0 L65.5 117.0 L66.0 117.0 L66.5 117.0 L67.0 117.0 L67.5 117.0 L68.0 117.0 L68.5 117.0 L69.0 117.0 L69.5 117.0 L70.0 117.0 L70.5 117.0 L71.0 117.0 L71.5 117.0 L72.0 117.0 L72.5 117.0 L73.0 117.0 L73.5 117.0 L74.0 117.0 L74.5 117.0 L75.0 117.0 L75.5 117.0 L76.0 117.0 L76.5 117.0 L77.0 117.0 L77.5 117.0 L78.0 117.0 L78.5 117.0 L79.0 117.0 L79.5 117.0 L80.0 117.0 L80.5 117.0 L81.0 117.0 L81.5 117.0 L82.0 117.0 L82.5 117.0 L83.0 117.0 L83.5 117.0 L84.0 117.0 L84.5 117.0 L85.0 117.0 L85.5 117.0 L86.0 117.0 L86.5 117.0 L87.0 117.0 L87.5 117.0 L88.0 117.0 L88.5 117.0 L89.0 117.0 L89.5 117.0 L90.0 114.5 L90.5 111.1 L91.0 107.8 L91.5 104.4 L92.0 101.1 L92.5 97.8 L93.0 94.5 L93.5 91.3 L94.0 88.2 L94.5 85.1 L95.0 82.0 L95.5 79.1 L96.0 76.2 L96.5 73.4 L97.0 70.7 L97.5 68.0 L98.0 65.5 L98.5 63.1 L99.0 60.7 L99.5 58.5 L100.0 56.4 L100.5 54.4 L101.0 52.5 L101.5 50.7 L102.0 49.0 L102.5 47.5 L103.0 46.1 L103.5 44.9 L104.0 43.8 L104.5 42.8 L105.0 41.9 L105.5 41.2 L106.0 40.6 L106.5 40.2 L107.0 39.9 L107.5 39.8 L108.0 39.8 L108.5 39.9 L109.0 40.2 L109.5 40.6 L110.0 41.2 L110.5 41.9 L111.0 42.8 L111.5 43.8 L112.0 44.9 L112.5 46.1 L113.0 47.5 L113.5 49.0 L114.0 50.7 L114.5 52.5 L115.0 54.4 L115.5 56.4 L116.0 58.5 L116.5 60.7 L117.0 63.1 L117.5 65.5 L118.0 68.0 L118.5 70.7 L119.0 73.4 L119.5 76.2 L120.0 79.1 L120.5 82.0 L121.0 85.1 L121.5 88.2 L122.0 91.3 L122.5 94.5 L123.0 97.8 L123.5 101.1 L124.0 104.4 L124.5 107.8 L125.0 111.1 L125.5 114.5 L126.0 117.0 L126.5 117.0 L127.0 117.0 L127.5 117.0 L128.0 117.0 L128.5 117.0 L129.0 117.0 L129.5 117.0 L130.0 117.0 L130.5 117.0 L131.0 117.0 L131.5 117.0 L132.0 117.0 L132.5 117.0 L133.0 117.0 L133.5 117.0 L134.0 117.0 L134.5 117.0 L135.0 117.0 L135.5 117.0 L136.0 117.0 L136.5 117.0 L137.0 117.0 L137.5 117.0 L138.0 117.0 L138.5 117.0 L139.0 117.0 L139.5 117.0 L140.0 117.0 L140.5 117.0 L141.0 117.0 L141.5 117.0 L142.0 117.0 L142.5 117.0 L143.0 117.0 L143.5 117.0 L144.0 117.0 L144.5 117.0 L145.0 117.0 L145.5 117.0 L146.0 117.0 L146.5 117.0 L147.0 117.0 L147.5 117.0 L148.0 117.0 L148.5 117.0 L149.0 117.0 L149.5 117.0 L150.0 117.0 L150.5 117.0 L151.0 117.0 L151.5 117.0 L152.0 117.0 L152.5 117.0 L153.0 117.0 L153.5 117.0 L154.0 117.0 L154.5 117.0 L155.0 117.0 L155.5 117.0 L156.0 117.0 L156.5 117.0 L157.0 117.0 L157.5 117.0 L158.0 117.0 L158.5 117.0 L159.0 117.0 L159.5 117.0 L160.0 117.0 L160.5 117.0 L161.0 117.0 L161.5 117.0 L162.0 117.0 L162.5 117.0 L163.0 117.0 L163.5 117.0 L164.0 117.0"/><text x="89.0" y="17" class="clbl" style="font-size:8px">Media onda · sin C</text><rect x="182" y="22" width="150" height="96" rx="4" fill="var(--scr)" stroke="#1e3a28" stroke-width="1.5"/><line x1="182.0" y1="22" x2="182.0" y2="118" class="grid"/><line x1="200.8" y1="22" x2="200.8" y2="118" class="grid"/><line x1="219.5" y1="22" x2="219.5" y2="118" class="grid"/><line x1="238.2" y1="22" x2="238.2" y2="118" class="grid"/><line x1="257.0" y1="22" x2="257.0" y2="118" class="grid"/><line x1="275.8" y1="22" x2="275.8" y2="118" class="grid"/><line x1="294.5" y1="22" x2="294.5" y2="118" class="grid"/><line x1="313.2" y1="22" x2="313.2" y2="118" class="grid"/><line x1="332.0" y1="22" x2="332.0" y2="118" class="grid"/><line x1="182" y1="22.0" x2="332" y2="22.0" class="grid"/><line x1="182" y1="46.0" x2="332" y2="46.0" class="grid"/><line x1="182" y1="70.0" x2="332" y2="70.0" class="grid"/><line x1="182" y1="94.0" x2="332" y2="94.0" class="grid"/><line x1="182" y1="118.0" x2="332" y2="118.0" class="grid"/><path class="wv" d="M182.0 117.0 L182.5 117.0 L183.0 117.0 L183.5 114.5 L184.0 111.1 L184.5 107.8 L185.0 104.4 L185.5 101.1 L186.0 97.9 L186.5 94.7 L187.0 91.5 L187.5 88.4 L188.0 85.4 L188.5 82.4 L189.0 79.6 L189.5 76.8 L190.0 74.0 L190.5 71.4 L191.0 68.9 L191.5 66.4 L192.0 64.1 L192.5 61.8 L193.0 59.7 L193.5 57.7 L194.0 55.8 L194.5 54.1 L195.0 52.4 L195.5 50.9 L196.0 49.5 L196.5 48.2 L197.0 47.1 L197.5 46.1 L198.0 45.3 L198.5 44.6 L199.0 44.0 L199.5 43.6 L200.0 43.3 L200.5 43.1 L201.0 43.1 L201.5 43.3 L202.0 43.6 L202.5 44.0 L203.0 44.6 L203.5 45.3 L204.0 46.1 L204.5 47.1 L205.0 48.2 L205.5 49.5 L206.0 50.9 L206.5 52.4 L207.0 54.1 L207.5 55.8 L208.0 57.7 L208.5 59.7 L209.0 61.8 L209.5 64.1 L210.0 66.4 L210.5 68.9 L211.0 71.4 L211.5 74.0 L212.0 76.8 L212.5 79.6 L213.0 82.4 L213.5 85.4 L214.0 88.4 L214.5 91.5 L215.0 94.7 L215.5 97.9 L216.0 101.1 L216.5 104.4 L217.0 107.8 L217.5 111.1 L218.0 114.5 L218.5 117.0 L219.0 117.0 L219.5 117.0 L220.0 117.0 L220.5 117.0 L221.0 114.5 L221.5 111.1 L222.0 107.8 L222.5 104.4 L223.0 101.1 L223.5 97.9 L224.0 94.7 L224.5 91.5 L225.0 88.4 L225.5 85.4 L226.0 82.4 L226.5 79.6 L227.0 76.8 L227.5 74.0 L228.0 71.4 L228.5 68.9 L229.0 66.4 L229.5 64.1 L230.0 61.8 L230.5 59.7 L231.0 57.7 L231.5 55.8 L232.0 54.1 L232.5 52.4 L233.0 50.9 L233.5 49.5 L234.0 48.2 L234.5 47.1 L235.0 46.1 L235.5 45.3 L236.0 44.6 L236.5 44.0 L237.0 43.6 L237.5 43.3 L238.0 43.1 L238.5 43.1 L239.0 43.3 L239.5 43.6 L240.0 44.0 L240.5 44.6 L241.0 45.3 L241.5 46.1 L242.0 47.1 L242.5 48.2 L243.0 49.5 L243.5 50.9 L244.0 52.4 L244.5 54.1 L245.0 55.8 L245.5 57.7 L246.0 59.7 L246.5 61.8 L247.0 64.1 L247.5 66.4 L248.0 68.9 L248.5 71.4 L249.0 74.0 L249.5 76.8 L250.0 79.6 L250.5 82.4 L251.0 85.4 L251.5 88.4 L252.0 91.5 L252.5 94.7 L253.0 97.9 L253.5 101.1 L254.0 104.4 L254.5 107.8 L255.0 111.1 L255.5 114.5 L256.0 117.0 L256.5 117.0 L257.0 117.0 L257.5 117.0 L258.0 117.0 L258.5 114.5 L259.0 111.1 L259.5 107.8 L260.0 104.4 L260.5 101.1 L261.0 97.9 L261.5 94.7 L262.0 91.5 L262.5 88.4 L263.0 85.4 L263.5 82.4 L264.0 79.6 L264.5 76.8 L265.0 74.0 L265.5 71.4 L266.0 68.9 L266.5 66.4 L267.0 64.1 L267.5 61.8 L268.0 59.7 L268.5 57.7 L269.0 55.8 L269.5 54.1 L270.0 52.4 L270.5 50.9 L271.0 49.5 L271.5 48.2 L272.0 47.1 L272.5 46.1 L273.0 45.3 L273.5 44.6 L274.0 44.0 L274.5 43.6 L275.0 43.3 L275.5 43.1 L276.0 43.1 L276.5 43.3 L277.0 43.6 L277.5 44.0 L278.0 44.6 L278.5 45.3 L279.0 46.1 L279.5 47.1 L280.0 48.2 L280.5 49.5 L281.0 50.9 L281.5 52.4 L282.0 54.1 L282.5 55.8 L283.0 57.7 L283.5 59.7 L284.0 61.8 L284.5 64.1 L285.0 66.4 L285.5 68.9 L286.0 71.4 L286.5 74.0 L287.0 76.8 L287.5 79.6 L288.0 82.4 L288.5 85.4 L289.0 88.4 L289.5 91.5 L290.0 94.7 L290.5 97.9 L291.0 101.1 L291.5 104.4 L292.0 107.8 L292.5 111.1 L293.0 114.5 L293.5 117.0 L294.0 117.0 L294.5 117.0 L295.0 117.0 L295.5 117.0 L296.0 114.5 L296.5 111.1 L297.0 107.8 L297.5 104.4 L298.0 101.1 L298.5 97.9 L299.0 94.7 L299.5 91.5 L300.0 88.4 L300.5 85.4 L301.0 82.4 L301.5 79.6 L302.0 76.8 L302.5 74.0 L303.0 71.4 L303.5 68.9 L304.0 66.4 L304.5 64.1 L305.0 61.8 L305.5 59.7 L306.0 57.7 L306.5 55.8 L307.0 54.1 L307.5 52.4 L308.0 50.9 L308.5 49.5 L309.0 48.2 L309.5 47.1 L310.0 46.1 L310.5 45.3 L311.0 44.6 L311.5 44.0 L312.0 43.6 L312.5 43.3 L313.0 43.1 L313.5 43.1 L314.0 43.3 L314.5 43.6 L315.0 44.0 L315.5 44.6 L316.0 45.3 L316.5 46.1 L317.0 47.1 L317.5 48.2 L318.0 49.5 L318.5 50.9 L319.0 52.4 L319.5 54.1 L320.0 55.8 L320.5 57.7 L321.0 59.7 L321.5 61.8 L322.0 64.1 L322.5 66.4 L323.0 68.9 L323.5 71.4 L324.0 74.0 L324.5 76.8 L325.0 79.6 L325.5 82.4 L326.0 85.4 L326.5 88.4 L327.0 91.5 L327.5 94.7 L328.0 97.9 L328.5 101.1 L329.0 104.4 L329.5 107.8 L330.0 111.1 L330.5 114.5 L331.0 117.0 L331.5 117.0 L332.0 117.0"/><text x="257.0" y="17" class="clbl" style="font-size:8px">Puente · sin C</text><text x="173" y="152" class="clbl2">5 V/div · 5 ms/div · red de 50 Hz</text><path d="M14 122 v4 h75 v-4" fill="none" stroke="var(--wr)" stroke-width="1"/><text x="51.5" y="137" class="clbl2" fill="var(--wr)">1 ciclo de red = 20 ms</text><path d="M182 122 v4 h75 v-4" fill="none" stroke="var(--wr)" stroke-width="1"/><text x="219.5" y="137" class="clbl2" fill="var(--wr)">1 ciclo de red = 20 ms</text></svg></div>
+    <div class="ops" data-g="p3" data-ok="0">
+      <button class="op" data-i="0"><span class="k">A</span><span>Media onda 50 Hz, puente 100 Hz.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Los dos 50 Hz, porque la red es de 50 Hz.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Media onda 100 Hz, puente 50 Hz.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Depende solo del condensador que se instale.</span></button>
+    </div>
+    <div class="fb" data-f="p3"><span class="lb"></span><b>A.</b> La media onda entrega un pulso por ciclo de red: 50 pulsos por segundo. El puente entrega dos, uno por cada semiciclo: 100 Hz. Esa es la segunda ventaja del puente — el condensador tiene la mitad de tiempo para descargarse, así que con el mismo condensador el rizado sale bastante menor.</div>
+  </div>
+
+  <div class="ej">
+    <div class="cab"><span class="t">Ejercicio 4</span><span class="p2">1 punto</span></div>
+    <div class="q">Con el mismo transformador, la tensión de peak a la salida del <b>puente</b> es algo menor que la de un rectificador de media onda. ¿Por qué?</div>
+    <div class="pane"><svg viewBox="0 0 350 170" role="img" aria-label="Osciloscopio ampliado: tensión de peak del secundario, de la salida de media onda y de la salida del puente"><rect x="16" y="24" width="220" height="128" rx="4" fill="var(--scr)" stroke="#1e3a28" stroke-width="1.5"/><line x1="16.0" y1="24" x2="16.0" y2="152" class="grid"/><line x1="38.0" y1="24" x2="38.0" y2="152" class="grid"/><line x1="60.0" y1="24" x2="60.0" y2="152" class="grid"/><line x1="82.0" y1="24" x2="82.0" y2="152" class="grid"/><line x1="104.0" y1="24" x2="104.0" y2="152" class="grid"/><line x1="126.0" y1="24" x2="126.0" y2="152" class="grid"/><line x1="148.0" y1="24" x2="148.0" y2="152" class="grid"/><line x1="170.0" y1="24" x2="170.0" y2="152" class="grid"/><line x1="192.0" y1="24" x2="192.0" y2="152" class="grid"/><line x1="214.0" y1="24" x2="214.0" y2="152" class="grid"/><line x1="236.0" y1="24" x2="236.0" y2="152" class="grid"/><line x1="16" y1="24.0" x2="236" y2="24.0" class="grid"/><line x1="16" y1="40.0" x2="236" y2="40.0" class="grid"/><line x1="16" y1="56.0" x2="236" y2="56.0" class="grid"/><line x1="16" y1="72.0" x2="236" y2="72.0" class="grid"/><line x1="16" y1="88.0" x2="236" y2="88.0" class="grid"/><line x1="16" y1="104.0" x2="236" y2="104.0" class="grid"/><line x1="16" y1="120.0" x2="236" y2="120.0" class="grid"/><line x1="16" y1="136.0" x2="236" y2="136.0" class="grid"/><line x1="16" y1="152.0" x2="236" y2="152.0" class="grid"/><path class="wv2" d="M42.4 150.1 L43.1 148.5 L43.9 146.9 L44.6 145.3 L45.3 143.8 L46.1 142.2 L46.8 140.7 L47.5 139.2 L48.3 137.7 L49.0 136.2 L49.7 134.7 L50.5 133.2 L51.2 131.8 L51.9 130.3 L52.7 128.9 L53.4 127.5 L54.1 126.1 L54.9 124.7 L55.6 123.3 L56.3 121.9 L57.1 120.6 L57.8 119.2 L58.5 117.9 L59.3 116.6 L60.0 115.3 L60.7 114.0 L61.5 112.7 L62.2 111.5 L62.9 110.2 L63.7 109.0 L64.4 107.8 L65.1 106.6 L65.9 105.4 L66.6 104.2 L67.3 103.0 L68.1 101.9 L68.8 100.7 L69.5 99.6 L70.3 98.5 L71.0 97.4 L71.7 96.3 L72.5 95.3 L73.2 94.2 L73.9 93.2 L74.7 92.1 L75.4 91.1 L76.1 90.1 L76.9 89.1 L77.6 88.2 L78.3 87.2 L79.1 86.3 L79.8 85.3 L80.5 84.4 L81.3 83.5 L82.0 82.6 L82.7 81.8 L83.5 80.9 L84.2 80.0 L84.9 79.2 L85.7 78.4 L86.4 77.6 L87.1 76.8 L87.9 76.0 L88.6 75.3 L89.3 74.5 L90.1 73.8 L90.8 73.1 L91.5 72.4 L92.3 71.7 L93.0 71.0 L93.7 70.4 L94.5 69.7 L95.2 69.1 L95.9 68.5 L96.7 67.9 L97.4 67.3 L98.1 66.7 L98.9 66.2 L99.6 65.6 L100.3 65.1 L101.1 64.6 L101.8 64.1 L102.5 63.6 L103.3 63.2 L104.0 62.7 L104.7 62.3 L105.5 61.8 L106.2 61.4 L106.9 61.0 L107.7 60.7 L108.4 60.3 L109.1 59.9 L109.9 59.6 L110.6 59.3 L111.3 59.0 L112.1 58.7 L112.8 58.4 L113.5 58.2 L114.3 57.9 L115.0 57.7 L115.7 57.5 L116.5 57.3 L117.2 57.1 L117.9 56.9 L118.7 56.7 L119.4 56.6 L120.1 56.5 L120.9 56.4 L121.6 56.3 L122.3 56.2 L123.1 56.1 L123.8 56.1 L124.5 56.0 L125.3 56.0 L126.0 56.0 L126.7 56.0 L127.5 56.0 L128.2 56.1 L128.9 56.1 L129.7 56.2 L130.4 56.3 L131.1 56.4 L131.9 56.5 L132.6 56.6 L133.3 56.7 L134.1 56.9 L134.8 57.1 L135.5 57.3 L136.3 57.5 L137.0 57.7 L137.7 57.9 L138.5 58.2 L139.2 58.4 L139.9 58.7 L140.7 59.0 L141.4 59.3 L142.1 59.6 L142.9 59.9 L143.6 60.3 L144.3 60.7 L145.1 61.0 L145.8 61.4 L146.5 61.8 L147.3 62.3 L148.0 62.7 L148.7 63.2 L149.5 63.6 L150.2 64.1 L150.9 64.6 L151.7 65.1 L152.4 65.6 L153.1 66.2 L153.9 66.7 L154.6 67.3 L155.3 67.9 L156.1 68.5 L156.8 69.1 L157.5 69.7 L158.3 70.4 L159.0 71.0 L159.7 71.7 L160.5 72.4 L161.2 73.1 L161.9 73.8 L162.7 74.5 L163.4 75.3 L164.1 76.0 L164.9 76.8 L165.6 77.6 L166.3 78.4 L167.1 79.2 L167.8 80.0 L168.5 80.9 L169.3 81.8 L170.0 82.6 L170.7 83.5 L171.5 84.4 L172.2 85.3 L172.9 86.3 L173.7 87.2 L174.4 88.2 L175.1 89.1 L175.9 90.1 L176.6 91.1 L177.3 92.1 L178.1 93.2 L178.8 94.2 L179.5 95.3 L180.3 96.3 L181.0 97.4 L181.7 98.5 L182.5 99.6 L183.2 100.7 L183.9 101.9 L184.7 103.0 L185.4 104.2 L186.1 105.4 L186.9 106.6 L187.6 107.8 L188.3 109.0 L189.1 110.2 L189.8 111.5 L190.5 112.7 L191.3 114.0 L192.0 115.3 L192.7 116.6 L193.5 117.9 L194.2 119.2 L194.9 120.6 L195.7 121.9 L196.4 123.3 L197.1 124.7 L197.9 126.1 L198.6 127.5 L199.3 128.9 L200.1 130.3 L200.8 131.8 L201.5 133.2 L202.3 134.7 L203.0 136.2 L203.7 137.7 L204.5 139.2 L205.2 140.7 L205.9 142.2 L206.7 143.8 L207.4 145.3 L208.1 146.9 L208.9 148.5 L209.6 150.1"/><path class="wv" d="M53.4 149.9 L54.1 148.5 L54.9 147.1 L55.6 145.7 L56.3 144.3 L57.1 143.0 L57.8 141.6 L58.5 140.3 L59.3 139.0 L60.0 137.7 L60.7 136.4 L61.5 135.1 L62.2 133.9 L62.9 132.6 L63.7 131.4 L64.4 130.2 L65.1 129.0 L65.9 127.8 L66.6 126.6 L67.3 125.4 L68.1 124.3 L68.8 123.1 L69.5 122.0 L70.3 120.9 L71.0 119.8 L71.7 118.7 L72.5 117.7 L73.2 116.6 L73.9 115.6 L74.7 114.5 L75.4 113.5 L76.1 112.5 L76.9 111.5 L77.6 110.6 L78.3 109.6 L79.1 108.7 L79.8 107.7 L80.5 106.8 L81.3 105.9 L82.0 105.0 L82.7 104.2 L83.5 103.3 L84.2 102.4 L84.9 101.6 L85.7 100.8 L86.4 100.0 L87.1 99.2 L87.9 98.4 L88.6 97.7 L89.3 96.9 L90.1 96.2 L90.8 95.5 L91.5 94.8 L92.3 94.1 L93.0 93.4 L93.7 92.8 L94.5 92.1 L95.2 91.5 L95.9 90.9 L96.7 90.3 L97.4 89.7 L98.1 89.1 L98.9 88.6 L99.6 88.0 L100.3 87.5 L101.1 87.0 L101.8 86.5 L102.5 86.0 L103.3 85.6 L104.0 85.1 L104.7 84.7 L105.5 84.2 L106.2 83.8 L106.9 83.4 L107.7 83.1 L108.4 82.7 L109.1 82.3 L109.9 82.0 L110.6 81.7 L111.3 81.4 L112.1 81.1 L112.8 80.8 L113.5 80.6 L114.3 80.3 L115.0 80.1 L115.7 79.9 L116.5 79.7 L117.2 79.5 L117.9 79.3 L118.7 79.1 L119.4 79.0 L120.1 78.9 L120.9 78.8 L121.6 78.7 L122.3 78.6 L123.1 78.5 L123.8 78.5 L124.5 78.4 L125.3 78.4 L126.0 78.4 L126.7 78.4 L127.5 78.4 L128.2 78.5 L128.9 78.5 L129.7 78.6 L130.4 78.7 L131.1 78.8 L131.9 78.9 L132.6 79.0 L133.3 79.1 L134.1 79.3 L134.8 79.5 L135.5 79.7 L136.3 79.9 L137.0 80.1 L137.7 80.3 L138.5 80.6 L139.2 80.8 L139.9 81.1 L140.7 81.4 L141.4 81.7 L142.1 82.0 L142.9 82.3 L143.6 82.7 L144.3 83.1 L145.1 83.4 L145.8 83.8 L146.5 84.2 L147.3 84.7 L148.0 85.1 L148.7 85.6 L149.5 86.0 L150.2 86.5 L150.9 87.0 L151.7 87.5 L152.4 88.0 L153.1 88.6 L153.9 89.1 L154.6 89.7 L155.3 90.3 L156.1 90.9 L156.8 91.5 L157.5 92.1 L158.3 92.8 L159.0 93.4 L159.7 94.1 L160.5 94.8 L161.2 95.5 L161.9 96.2 L162.7 96.9 L163.4 97.7 L164.1 98.4 L164.9 99.2 L165.6 100.0 L166.3 100.8 L167.1 101.6 L167.8 102.4 L168.5 103.3 L169.3 104.2 L170.0 105.0 L170.7 105.9 L171.5 106.8 L172.2 107.7 L172.9 108.7 L173.7 109.6 L174.4 110.6 L175.1 111.5 L175.9 112.5 L176.6 113.5 L177.3 114.5 L178.1 115.6 L178.8 116.6 L179.5 117.7 L180.3 118.7 L181.0 119.8 L181.7 120.9 L182.5 122.0 L183.2 123.1 L183.9 124.3 L184.7 125.4 L185.4 126.6 L186.1 127.8 L186.9 129.0 L187.6 130.2 L188.3 131.4 L189.1 132.6 L189.8 133.9 L190.5 135.1 L191.3 136.4 L192.0 137.7 L192.7 139.0 L193.5 140.3 L194.2 141.6 L194.9 143.0 L195.7 144.3 L196.4 145.7 L197.1 147.1 L197.9 148.5 L198.6 149.9"/><path class="wv" d="M65.9 150.2 L66.6 149.0 L67.3 147.8 L68.1 146.7 L68.8 145.5 L69.5 144.4 L70.3 143.3 L71.0 142.2 L71.7 141.1 L72.5 140.1 L73.2 139.0 L73.9 138.0 L74.7 136.9 L75.4 135.9 L76.1 134.9 L76.9 133.9 L77.6 133.0 L78.3 132.0 L79.1 131.1 L79.8 130.1 L80.5 129.2 L81.3 128.3 L82.0 127.4 L82.7 126.6 L83.5 125.7 L84.2 124.8 L84.9 124.0 L85.7 123.2 L86.4 122.4 L87.1 121.6 L87.9 120.8 L88.6 120.1 L89.3 119.3 L90.1 118.6 L90.8 117.9 L91.5 117.2 L92.3 116.5 L93.0 115.8 L93.7 115.2 L94.5 114.5 L95.2 113.9 L95.9 113.3 L96.7 112.7 L97.4 112.1 L98.1 111.5 L98.9 111.0 L99.6 110.4 L100.3 109.9 L101.1 109.4 L101.8 108.9 L102.5 108.4 L103.3 108.0 L104.0 107.5 L104.7 107.1 L105.5 106.6 L106.2 106.2 L106.9 105.8 L107.7 105.5 L108.4 105.1 L109.1 104.7 L109.9 104.4 L110.6 104.1 L111.3 103.8 L112.1 103.5 L112.8 103.2 L113.5 103.0 L114.3 102.7 L115.0 102.5 L115.7 102.3 L116.5 102.1 L117.2 101.9 L117.9 101.7 L118.7 101.5 L119.4 101.4 L120.1 101.3 L120.9 101.2 L121.6 101.1 L122.3 101.0 L123.1 100.9 L123.8 100.9 L124.5 100.8 L125.3 100.8 L126.0 100.8 L126.7 100.8 L127.5 100.8 L128.2 100.9 L128.9 100.9 L129.7 101.0 L130.4 101.1 L131.1 101.2 L131.9 101.3 L132.6 101.4 L133.3 101.5 L134.1 101.7 L134.8 101.9 L135.5 102.1 L136.3 102.3 L137.0 102.5 L137.7 102.7 L138.5 103.0 L139.2 103.2 L139.9 103.5 L140.7 103.8 L141.4 104.1 L142.1 104.4 L142.9 104.7 L143.6 105.1 L144.3 105.5 L145.1 105.8 L145.8 106.2 L146.5 106.6 L147.3 107.1 L148.0 107.5 L148.7 108.0 L149.5 108.4 L150.2 108.9 L150.9 109.4 L151.7 109.9 L152.4 110.4 L153.1 111.0 L153.9 111.5 L154.6 112.1 L155.3 112.7 L156.1 113.3 L156.8 113.9 L157.5 114.5 L158.3 115.2 L159.0 115.8 L159.7 116.5 L160.5 117.2 L161.2 117.9 L161.9 118.6 L162.7 119.3 L163.4 120.1 L164.1 120.8 L164.9 121.6 L165.6 122.4 L166.3 123.2 L167.1 124.0 L167.8 124.8 L168.5 125.7 L169.3 126.6 L170.0 127.4 L170.7 128.3 L171.5 129.2 L172.2 130.1 L172.9 131.1 L173.7 132.0 L174.4 133.0 L175.1 133.9 L175.9 134.9 L176.6 135.9 L177.3 136.9 L178.1 138.0 L178.8 139.0 L179.5 140.1 L180.3 141.1 L181.0 142.2 L181.7 143.3 L182.5 144.4 L183.2 145.5 L183.9 146.7 L184.7 147.8 L185.4 149.0 L186.1 150.2"/><text x="126.0" y="19" class="clbl" style="font-size:8px">Ventana ampliada alrededor del peak</text><line x1="236" y1="56.0" x2="244" y2="56.0" stroke="var(--tr2)" stroke-width="1"/><text x="247" y="58.5" class="clbl2" style="text-anchor:start;font-size:7.5px" fill="var(--tr2)">secundario: 17,0 V</text><line x1="236" y1="78.4" x2="244" y2="78.4" stroke="var(--tr)" stroke-width="1"/><text x="247" y="80.9" class="clbl2" style="text-anchor:start;font-size:7.5px" fill="var(--tr)">salida media onda: 16,3 V</text><line x1="236" y1="100.8" x2="244" y2="100.8" stroke="var(--tr)" stroke-width="1"/><text x="247" y="103.3" class="clbl2" style="text-anchor:start;font-size:7.5px" fill="var(--tr)">salida puente: 15,6 V</text><text x="13" y="154.5" class="clbl2" style="text-anchor:end;font-size:6.5px">14</text><text x="13" y="122.5" class="clbl2" style="text-anchor:end;font-size:6.5px">15</text><text x="13" y="90.5" class="clbl2" style="text-anchor:end;font-size:6.5px">16</text><text x="13" y="58.5" class="clbl2" style="text-anchor:end;font-size:6.5px">17</text><text x="13" y="26.5" class="clbl2" style="text-anchor:end;font-size:6.5px">18</text><text x="126.0" y="164" class="clbl2">0,5 V/div desde 14 V · 0,5 ms/div · trazas sin condensador</text></svg></div>
+    <div class="ops" data-g="p4" data-ok="2">
+      <button class="op" data-i="0"><span class="k">A</span><span>Porque el puente consume más corriente.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Porque los cuatro diodos se reparten la tensión de entrada.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Porque la corriente atraviesa dos diodos en serie en cada semiciclo: se pierden unos 1,4 V en vez de 0,7 V.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Porque la frecuencia de rizado es el doble.</span></button>
+    </div>
+    <div class="fb" data-f="p4"><span class="lb"></span><b>C.</b> En cada semiciclo conducen dos diodos en serie, y cada unión de silicio cae del orden de 0,7 V. Son 1,4 V que no llegan a la carga. En la media onda conduce uno solo, así que se pierden 0,7 V. Con un secundario de tensión baja esa diferencia se nota; con uno de tensión alta es despreciable.</div>
+  </div>
+</section>
+
+<!-- ==================================== 5 lectura -->
+<section id="s5">
+  <h2><span class="n">05</span> Leer la pantalla</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> El diodo es como el torniquete del metro: deja pasar solo en un sentido. Con uno solo, la mitad de la gente se queda afuera: eso es la media onda. El puente es como una rotonda bien señalizada: entres por la calle que entres, sales siempre por la misma. Y el condensador es como un estanque de agua: recibe chorros a tirones y entrega un flujo parejo.</div></div>
+
+  <p class="lead">En el informe te van a pedir amplitud y periodo medidos sobre la retícula. Se cuentan divisiones y se multiplica por la escala: las divisiones verticales por los V/div y las horizontales por los ms/div. La frecuencia es el inverso del periodo: f = 1 ÷ T, con T en segundos. Practica con estas.</p>
+  <div id="lecturas"></div>
+</section>
+
+<!-- ==================================== 6 transistor -->
+<section id="s6">
+  <h2><span class="n">06</span> El transistor con el multímetro</h2>
+  <p class="lead">La tercera parte del trabajo práctico. En escala de diodo, con el componente fuera del circuito.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Unión · NPN</th><th>Directa</th><th>Inversa</th></tr></thead>
+    <tbody>
+      <tr><td>Base-Emisor</td><td class="c">0,6 – 0,7 V</td><td class="c">OL</td></tr>
+      <tr><td>Base-Colector</td><td class="c">0,6 – 0,7 V</td><td class="c">OL</td></tr>
+      <tr><td>Colector-Emisor</td><td class="c">OL</td><td class="c">OL</td></tr>
+    </tbody>
+  </table></div>
+  <p class="chico">En un PNP las polaridades se invierten: la punta negra va a la base para obtener la lectura en directa.</p>
+
+  <div id="qtr"></div>
+</section>
+
+<!-- ==================================== 7 cierre -->
+<section id="s7">
+  <h2><span class="n">07</span> Antes de montar</h2>
+  <div class="card">
+    <ol class="pasos">
+      <li>En el protoboard, las <b>columnas centrales</b> unen cinco agujeros y el <b>canal separa</b> las dos mitades. Los <b>rieles laterales</b> corren a lo largo.</li>
+      <li>El componente de dos patitas se monta <b>cruzando el canal</b>, nunca con las dos patitas en la misma columna.</li>
+      <li>La <b>banda del diodo</b> es el cátodo y va hacia la carga. La <b>franja del condensador</b> es el negativo.</li>
+      <li>Media onda: un pulso por ciclo, <b>50 Hz</b> de rizado, se pierden <b>0,7 V</b>. Puente: dos pulsos, <b>100 Hz</b>, se pierden <b>1,4 V</b>.</li>
+      <li>El condensador no cambia la tensión de peak: reduce el <b>rizado</b>. Más capacidad, menos rizado.</li>
+      <li>La <b>intensidad de corriente</b> se mide con el multímetro en escala de mA y conectado <b>en serie</b>: se abre el circuito y se intercala el instrumento. Conectado en paralelo, en modo corriente, se funde el fusible del instrumento o se daña el circuito.</li>
+    </ol>
+  </div>
+  <div class="done" id="done" style="display:none">
+    <div class="big" id="fin">0/0</div>
+    <p class="chico" id="finmsg" style="margin:8px 0 0"></p>
+  </div>
+</section>
+
+<!-- ==================================== 8 control de acceso -->
+<section id="s8">
+  <h2><span class="n">08</span> Control de acceso al taller</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> El protoboard es como una zapatilla eléctrica con muchos enchufes: todos los agujeros de una misma columna están unidos por dentro, igual que los enchufes de una misma zapatilla. El canal central separa dos zapatillas distintas. Por eso un componente se monta cruzando el canal: si sus dos patas quedan en la misma columna, es como enchufar un aparato con las dos patas en el mismo hoyo.</div></div>
+
+  <p class="lead">Antes de ingresar al taller a rendir la evaluación se aplica un control oral: a cada estudiante se le hacen <b>tres preguntas escogidas al azar</b> de esta lista. Están todas respondidas en los bloques anteriores.</p>
+
+  <div class="card">
+    <ol class="pasos">
+      <li>En la zona central del protoboard, ¿cuántos agujeros une una columna y qué separa el canal central?</li>
+      <li>¿Cómo se monta un componente de dos patitas en el protoboard, y qué ocurre si se monta mal?</li>
+      <li>¿Qué indica la banda del diodo y hacia dónde debe apuntar en el circuito rectificador?</li>
+      <li>¿Qué indica la franja del condensador electrolítico y qué ocurre si se conecta al revés?</li>
+      <li>En un puente rectificador, ¿cuántos diodos conducen en cada semiciclo y cuánta tensión se pierde en ellos?</li>
+      <li>Con la red en 50 Hz, ¿cuál es la frecuencia del rizado a la salida de un puente rectificador, y por qué?</li>
+      <li>¿Qué función cumple el condensador a la salida del rectificador y qué ocurre al aumentar su capacidad?</li>
+      <li>¿Cómo se mide la caída directa de un diodo y qué valor debe entregar uno de silicio en buen estado?</li>
+      <li>En un transistor NPN en buen estado, ¿qué debe marcar el instrumento entre colector y emisor en ambos sentidos?</li>
+      <li>¿Qué precaución exige medir intensidad de corriente eléctrica con el multímetro, y qué ocurre si se conecta mal?</li>
+    </ol>
+  </div>
+
+  <div class="nota w">
+    <b>Requisito de ingreso al taller.</b> El uso de elementos de protección personal es obligatorio: <b>overol y zapatos de seguridad</b>. Sin EPP no es posible ingresar al laboratorio ni rendir la evaluación.
+  </div>
+</section>
+
+<footer>
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  GMEA23 · Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Mecánica Automotriz en Maquinaria Pesada<br>
+  Material de apoyo al Trabajo Práctico N°1. Los valores de referencia son de trabajo; contrastar con el manual del fabricante del equipo.
+</footer>
+</div>
+
+<script>
+/* ============ protoboard ============ */
+const PB=document.getElementById('holes');
+const COLS=30, X0=18, DX=11.2;
+function mkHole(x,y,tipo,col,lado){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',2.5);
+  c.setAttribute('class','hole'); c.dataset.t=tipo; c.dataset.col=col; c.dataset.l=lado;
+  PB.appendChild(c); return c;
+}
+for(let i=0;i<COLS;i++){
+  const x=X0+i*DX;
+  mkHole(x,16,'riel',i,'sup+'); mkHole(x,34,'riel',i,'sup-');
+  for(let f=0;f<5;f++) mkHole(x,46+f*7.6,'col',i,'sup');
+  for(let f=0;f<5;f++) mkHole(x,101+f*7.6,'col',i,'inf');
+  mkHole(x,142,'riel',i,'inf+'); mkHole(x,160,'riel',i,'inf-');
+}
+const info=document.getElementById('pbinfo');
+PB.addEventListener('click',e=>{
+  if(!e.target.classList.contains('hole')) return;
+  const t=e.target.dataset.t, col=e.target.dataset.col, l=e.target.dataset.l;
+  PB.querySelectorAll('.hole').forEach(h=>h.classList.remove('hi','hi2'));
+  if(t==='riel'){
+    PB.querySelectorAll(`.hole[data-t="riel"][data-l="${l}"]`).forEach(h=>h.classList.add('hi2'));
+    info.innerHTML = `Riel <b>${l.includes('+')?'positivo':'negativo'}</b> ${l.startsWith('sup')?'superior':'inferior'} — conecta los <b>30 agujeros de la fila</b>, a lo largo de todo el protoboard.`;
+  }else{
+    PB.querySelectorAll(`.hole[data-t="col"][data-col="${col}"][data-l="${l}"]`).forEach(h=>h.classList.add('hi'));
+    info.innerHTML = `Columna <b>${+col+1}</b>, mitad ${l==='sup'?'superior':'inferior'} — conecta esos <b>5 agujeros</b> entre sí. La mitad ${l==='sup'?'inferior':'superior'} de la misma columna es un nodo <b>distinto</b>: el canal las separa.`;
+  }
+});
+
+/* ============ simulacion rectificador ============ */
+const F=50, VP=17.0, R=1000;   // secundario ~12 Vef -> 17 V pico, carga 1 kohm
+function simula(tipo, C_uF){
+  const C=C_uF*1e-6, N=1200, T=3/F, dt=T/N;
+  const pts=[], inp=[]; let vc=0;
+  for(let i=0;i<=N;i++){
+    const t=i*dt, vin=VP*Math.sin(2*Math.PI*F*t);
+    const vrect = tipo==='half' ? Math.max(0, vin-0.7) : Math.max(0, Math.abs(vin)-1.4);
+    if(C<=0){ vc=vrect; }
+    else { if(vrect>vc) vc=vrect; else vc=vc*Math.exp(-dt/(R*C)); }
+    pts.push([t,vc]); inp.push([t,vin]);
+  }
+  const est=pts.slice(Math.floor(N/3));
+  const vs=est.map(p=>p[1]);
+  const vmax=Math.max(...vs), vmin=Math.min(...vs);
+  const vmed=vs.reduce((a,b)=>a+b,0)/vs.length;
+  return {pts,inp,T,vmax,vmin,vmed,vrip:vmax-vmin, frip: tipo==='half'?F:2*F};
+}
+function dibuja(svgId, roId, tipo, C){
+  const s=simula(tipo,C), sv=document.getElementById(svgId);
+  const W=320,H=160, PADL=22, PADR=6, PADT=8, PADB=16;
+  const gw=W-PADL-PADR, gh=H-PADT-PADB;
+  const VDIV=5, TDIV=s.T/8;   // 5 V/div, 8 divisiones de tiempo
+  const y0=PADT+gh*0.72;      // linea de 0 V
+  const sy=v=>y0 - v*(gh*0.72/ (VDIV*4));
+  const sx=t=>PADL + (t/s.T)*gw;
+  let g='';
+  for(let i=0;i<=8;i++){const x=PADL+i*gw/8; g+=`<line x1="${x}" y1="${PADT}" x2="${x}" y2="${PADT+gh}" class="grid${i===0?' mid':''}"/>`;}
+  for(let i=0;i<=6;i++){const y=PADT+i*gh/6; g+=`<line x1="${PADL}" y1="${y}" x2="${PADL+gw}" y2="${y}" class="grid"/>`;}
+  g+=`<line x1="${PADL}" y1="${y0}" x2="${PADL+gw}" y2="${y0}" class="grid mid"/>`;
+  const path=a=>'M'+a.map(p=>`${sx(p[0]).toFixed(1)} ${Math.max(PADT,Math.min(PADT+gh,sy(p[1]))).toFixed(1)}`).join(' L');
+  sv.innerHTML = g
+    + `<path class="wv2" d="${path(s.inp)}"/>`
+    + `<path class="wv" d="${path(s.pts)}"/>`
+    + `<text x="2" y="${y0+2}" class="slbl">0 V</text>`
+    + `<text x="${PADL+2}" y="${H-4}" class="slbl">5 V/div · ${(TDIV*1000).toFixed(1).replace('.',',').replace(',0','')} ms/div</text>`;
+  const ro=document.getElementById(roId);
+  ro.innerHTML=`
+    <div class="ro a"><div class="k">V peak salida</div><div class="v">${s.vmax.toFixed(1)} V</div></div>
+    <div class="ro g"><div class="k">V medio</div><div class="v">${s.vmed.toFixed(1)} V</div></div>
+    <div class="ro w"><div class="k">Rizado p-p</div><div class="v">${s.vrip.toFixed(2)} V</div></div>
+    <div class="ro"><div class="k">f rizado</div><div class="v">${s.frip} Hz</div></div>`;
+}
+let C1=0, C2=0;
+document.querySelectorAll('#capsel button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#capsel button').forEach(x=>x.classList.toggle('on',x===b));
+  C1=+b.dataset.c; document.getElementById('capg').style.display=C1>0?'':'none';
+  dibuja('sc1','ro1','half',C1);
+});
+document.querySelectorAll('#capsel2 button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#capsel2 button').forEach(x=>x.classList.toggle('on',x===b));
+  C2=+b.dataset.c; dibuja('sc2','ro2','full',C2);
+});
+dibuja('sc1','ro1','half',0);
+dibuja('sc2','ro2','full',0);
+
+/* ============ puente: semiciclos ============ */
+const SEMI={
+  p:{on:['d1','d4'], lbl:'A positivo',
+     txt:`<b>Semiciclo positivo.</b> El nodo <b>A</b> está positivo. La corriente sale de la fuente, sube por <b>D1</b> hasta el borne +, atraviesa la carga de arriba hacia abajo, vuelve al borne − y regresa a la fuente por <b>D4</b>. D2 y D3 quedan en polarización inversa y bloquean.`},
+  n:{on:['d2','d3'], lbl:'B positivo',
+     txt:`<b>Semiciclo negativo.</b> Ahora el positivo está en <b>B</b>. La corriente sube por <b>D2</b> hasta el borne +, atraviesa la carga <b>en el mismo sentido que antes</b>, y vuelve por <b>D3</b>. D1 y D4 bloquean. Ese es el truco del puente: la fuente se invierte, la carga no.`}
+};
+function pintaSemi(k){
+  ['d1','d2','d3','d4'].forEach(d=>document.getElementById(d).classList.toggle('d-on', SEMI[k].on.includes(d)));
+  document.getElementById('semitxt').innerHTML=SEMI[k].txt;
+  document.getElementById('lblA').textContent = SEMI[k].lbl;
+}
+document.querySelectorAll('#semi button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#semi button').forEach(x=>x.classList.toggle('on',x===b));
+  pintaSemi(b.dataset.s);
+});
+pintaSemi('p');
+
+/* ============ lecturas ============ */
+const LEC=[
+ {q:"La traza ocupa <b>3,4 divisiones</b> de peak a peak y la escala vertical está en <b>5 V/div</b>. ¿Cuál es la amplitud peak a peak?",
+  ops:["1,47 V","8,4 V","17 V","0,68 V"], ok:2,
+  fb:"3,4 div × 5 V/div = 17 V peak a peak. Contar divisiones y multiplicar por la escala: eso es todo. El error típico es dividir en vez de multiplicar."},
+ {q:"Un ciclo completo ocupa <b>4 divisiones</b> horizontales y la base de tiempo está en <b>5 ms/div</b>. ¿Cuál es el periodo y la frecuencia?",
+  ops:["T = 20 ms, f = 50 Hz","T = 1,25 ms, f = 800 Hz","T = 20 ms, f = 20 Hz","T = 4 ms, f = 250 Hz"], ok:0,
+  fb:"T = 4 div × 5 ms/div = 20 ms. f = 1/T = 1/0,020 = 50 Hz. Es la frecuencia de la red, así que la medición es coherente con lo que debía salir."},
+ {q:"En la salida del <b>puente con condensador</b> mides una continua de 15,8 V con una ondulación de 0,9 V peak a peak. ¿Qué es ese 0,9 V?",
+  ops:["Un error de medición del osciloscopio","El rizado: la descarga del condensador entre pulsos","La caída de los diodos","La tensión de la red"], ok:1,
+  fb:"Es el rizado. Entre un pulso y el siguiente el condensador se descarga sobre la carga y la tensión baja 0,9 V, hasta que el pulso siguiente vuelve a cargarlo. Se mide en corriente alterna o con los cursores del osciloscopio, y baja si aumentas la capacidad."}
+];
+const cl=document.getElementById('lecturas');
+LEC.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='ej';
+  d.innerHTML=`<div class="cab"><span class="t">Lectura ${i+1}</span><span class="p2">1 punto</span></div>
+    <div class="q">${c.q}</div>
+    <div class="ops" data-g="l${i}" data-ok="${c.ok}">
+      ${c.ops.map((o,j)=>`<button class="op" data-i="${j}"><span class="k">${"ABCD"[j]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="fb" data-f="l${i}"><span class="lb"></span><b>${"ABCD"[c.ok]}.</b> ${c.fb}</div>`;
+  cl.appendChild(d);
+});
+
+/* ============ transistor ============ */
+const QTR=[
+ {q:"Mides un NPN en polarización inversa entre base y emisor y el instrumento marca <b>0,45 V</b> en vez de OL. ¿Cómo se interpreta?",
+  ops:["Normal, la unión siempre conduce algo","La unión base-emisor está dañada: hay fuga o cortocircuito","El multímetro está en la escala equivocada","Es un PNP, no un NPN"], ok:1,
+  fb:"Una unión sana en inversa no conduce: debe marcar OL. Cualquier lectura distinta indica fuga o cortocircuito en esa unión, y el transistor se descarta. Es exactamente la pregunta 3.2 del informe."},
+ {q:"En un NPN sano, ¿qué debe marcar entre <b>colector y emisor</b>, en ambos sentidos?",
+  ops:["0,6 a 0,7 V en un sentido","OL en los dos sentidos","0 V en los dos sentidos","0,3 V en un sentido y OL en el otro"], ok:1,
+  fb:"Sin corriente de base, el transistor está en corte: no conduce en ningún sentido, así que marca OL en ambos. Cualquier conducción entre colector y emisor indica transistor en cortocircuito, que es la falla más frecuente."}
+];
+const cq=document.getElementById('qtr');
+QTR.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='ej';
+  d.innerHTML=`<div class="cab"><span class="t">Transistor ${i+1}</span><span class="p2">1 punto</span></div>
+    <div class="q">${c.q}</div>
+    <div class="ops" data-g="t${i}" data-ok="${c.ok}">
+      ${c.ops.map((o,j)=>`<button class="op" data-i="${j}"><span class="k">${"ABCD"[j]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="fb" data-f="t${i}"><span class="lb"></span><b>${"ABCD"[c.ok]}.</b> ${c.fb}</div>`;
+  cq.appendChild(d);
+});
+
+/* ============ por qué no corresponde cada alternativa ============ */
+const EXP={
+ p1:{0:['Las dos patitas están en la columna 12, pero en mitades distintas, y el canal central separa la mitad superior de la inferior. Solo quedaría en corto con las dos patitas en la misma mitad.','bloque 01: selecciona un agujero de la columna 12 arriba y otro abajo, y lee la nota «Las dos reglas que hacen fallar el montaje».'],1:['El canal no corta la corriente del componente: solo separa dos nodos. La corriente pasa a través del diodo, de una mitad a la otra.','bloque 01: selecciona un agujero de la columna 12 arriba y otro abajo, y lee la nota «Las dos reglas que hacen fallar el montaje».'],3:['El protoboard no conecta todo: une cinco agujeros por columna en cada mitad, y los rieles laterales a lo largo de la fila.','bloque 01: selecciona varios agujeros y mira cuáles se marcan.']},
+ p2:{0:['El diodo conduce del ánodo al cátodo. Con la banda hacia la fuente queda invertido: conduce en el semiciclo negativo y la salida sale con la polaridad al revés.','bloque 02, dibujo del diodo (la banda marca el cátodo), y bloque 03, esquema del rectificador de media onda.'],2:['El diodo conduce en un solo sentido, del ánodo al cátodo; en inversa bloquea. Por eso tiene polaridad y se monta en un sentido definido.','bloque 02, primer párrafo y dibujo del diodo.'],3:['Lo que importa es el sentido del diodo respecto de la carga. El condensador y la resistencia de carga están en paralelo, en el mismo nodo de salida: la banda apunta hacia los dos.','bloque 03, esquema: con un condensador seleccionado, C y R carga quedan unidos al mismo lado del diodo.']},
+ p3:{1:['La red es de 50 Hz, pero el puente entrega un pulso en cada semiciclo: dos pulsos por ciclo de red. Solo la media onda queda en 50 Hz.','bloques 03 y 04: compara la lectura «f rizado» bajo las dos pantallas.'],2:['Está al revés. La media onda aprovecha un solo semiciclo: un pulso por ciclo de red. El puente aprovecha los dos.','bloques 03 y 04: compara la lectura «f rizado» bajo las dos pantallas.'],3:['El condensador cambia cuánto baja la tensión entre pulsos, no cada cuánto llegan. La frecuencia la fijan la red y el tipo de rectificador.','bloques 03 y 04: cambia entre 10, 100 y 1000 µF y mira que «f rizado» no cambia.']},
+ p4:{0:['Con la misma carga, la corriente la fija la carga, no el tipo de rectificador. La diferencia de peak viene de la caída de tensión en los diodos que conducen.','bloque 04: selecciona «Semiciclo positivo», cuenta los diodos por los que pasa la corriente y compara «V peak salida» sin C con la del bloque 03.'],1:['Los diodos no se reparten la tensión de entrada: en cada semiciclo conducen dos, cada uno con unos 0,7 V de caída, y los otros dos bloquean. El resto llega a la carga.','bloque 04: selecciona «Semiciclo positivo», cuenta los diodos por los que pasa la corriente y compara «V peak salida» sin C con la del bloque 03.'],3:['La frecuencia del rizado no cambia la tensión de peak. El peak baja por la caída de tensión de los diodos que quedan en serie con la carga.','bloque 04: selecciona «Semiciclo positivo», cuenta los diodos por los que pasa la corriente y compara «V peak salida» sin C con la del bloque 03.']},
+ l0:{0:['1,47 V sale de dividir 5 ÷ 3,4. Las divisiones se multiplican por la escala.','bloque 05, primer párrafo: contar divisiones y multiplicar por la escala.'],1:['8,4 V sale de sumar 3,4 + 5. La escala dice cuántos volt vale cada división: se multiplica.','bloque 05, primer párrafo: contar divisiones y multiplicar por la escala.'],3:['0,68 V sale de dividir 3,4 ÷ 5. Se multiplica: 3,4 div × 5 V/div.','bloque 05, primer párrafo: contar divisiones y multiplicar por la escala.']},
+ l1:{1:['1,25 ms sale de dividir 5 ÷ 4. Las divisiones horizontales se multiplican por la base de tiempo: 4 div × 5 ms/div.','bloque 05, primer párrafo: contar divisiones y multiplicar por la escala.'],2:['El periodo está bien, pero la frecuencia es 1 ÷ T con T en segundos: 1 ÷ 0,020 s. No es el mismo número del periodo.','bloque 05, primer párrafo: f = 1 ÷ T.'],3:['4 ms son las divisiones leídas como milisegundos. Falta multiplicar por la base de tiempo de 5 ms/div.','bloque 05, primer párrafo: contar divisiones y multiplicar por la escala.']},
+ l2:{0:['No es un error: la ondulación se repite con cada pulso y baja al aumentar la capacidad. Es el comportamiento normal del filtro con carga.','bloque 03, nota «Lo que la pantalla te está diciendo».'],2:['La caída de los diodos (unos 1,4 V en el puente) baja el peak, pero es fija: no ondula. Lo que sube y baja entre pulsos es la descarga del condensador.','bloque 03, nota «Lo que la pantalla te está diciendo», y bloque 04, pantalla con 100 µF.'],3:['La red es alterna y cambia de signo. Estos 0,9 V son una ondulación encima de una continua de 15,8 V, que nunca cambia de signo.','bloque 03, nota «Lo que la pantalla te está diciendo».']},
+ t0:{0:['Una unión sana en inversa no conduce: marca OL. Que conduzca algo en inversa es justamente la falla.','bloque 06, tabla NPN, columna «Inversa».'],2:['La escala de diodo es la correcta para esta prueba, y en ella una unión sana en inversa marca OL. Los 0,45 V son una conducción que no debería existir.','bloque 06, primer párrafo y tabla NPN.'],3:['La pregunta ya dice que es un NPN y que la medición es en inversa. En un PNP lo que cambia es con qué punta en la base aparece la lectura directa, no que la inversa deje de marcar OL.','bloque 06, tabla NPN y la nota sobre el PNP.']},
+ t1:{0:['0,6 a 0,7 V es lo que marca una unión en directa, base-emisor o base-colector. Entre colector y emisor no hay una unión directa: no conduce en ningún sentido.','bloque 06, tabla NPN, fila Colector-Emisor.'],2:['0 V en los dos sentidos es un cortocircuito colector-emisor, la falla más frecuente. No es un transistor sano.','bloque 06, tabla NPN, fila Colector-Emisor.'],3:['Cualquier lectura entre colector y emisor, aunque sea en un solo sentido, es una conducción que un NPN sano no tiene.','bloque 06, tabla NPN, fila Colector-Emisor.']}
+};
+/* ============ motor ============ */
+let PT=0,HECHAS=0;
+const TOT=document.querySelectorAll('.ops[data-g]').length;
+document.getElementById('tot').textContent=TOT;
+document.querySelectorAll('.ops[data-g]').forEach(g=>{
+  g.querySelectorAll('.op').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(g.dataset.h) return; g.dataset.h='1';
+      const ok=+g.dataset.ok, el=+b.dataset.i, bien=ok===el;
+      g.querySelectorAll('.op').forEach(x=>{ x.disabled=true;
+        if(+x.dataset.i===ok) x.classList.add('ok'); else if(x===b) x.classList.add('no'); });
+      const f=document.querySelector(`[data-f="${g.dataset.g}"]`);
+      f.classList.add('on', bien?'b':'m');
+      f.querySelector('.lb').textContent = bien?'Correcto':'Revisemos';
+      const x=!bien && EXP[g.dataset.g] && EXP[g.dataset.g][el];
+      if(x){
+        const w=document.createElement('div'); w.className='why';
+        w.innerHTML=`<b>Tu respuesta (${"ABCD"[el]}):</b> ${x[0]}`;
+        f.querySelector('.lb').after(w);
+        const r=document.createElement('div'); r.className='rep';
+        r.innerHTML='<b>Repasa:</b> '+x[1]; f.appendChild(r);
+      }
+      PT+=bien?1:0; HECHAS++;
+      document.getElementById('pt').textContent=PT;
+      if(HECHAS===TOT){
+        const d=document.getElementById('done'); d.style.display='block';
+        document.getElementById('fin').textContent=PT+'/'+TOT;
+        const p=PT/TOT;
+        document.getElementById('finmsg').textContent =
+          p>=.85?'Listo para montar.':p>=.6?'Bien. Revisa las que fallaste antes de montar.':'Antes de montar, repasa los bloques que indica cada pregunta que fallaste (aparecen en su retroalimentación, después de «Repasa»).';
+      }
+    });
+  });
+});
+document.getElementById('tm').onclick=e=>{
+  const c=document.documentElement.getAttribute('data-t')==='claro';
+  document.documentElement.setAttribute('data-t', c?'oscuro':'claro');
+  e.target.textContent=c?'☀':'☾';
+};
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('bar').style.width=Math.min(100,h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+});
+</script>
+<style>body{padding-bottom:30px}</style>
+<div class="autVis" style="position:fixed;left:0;right:0;bottom:0;z-index:40;font:11px/1.35 system-ui,sans-serif;text-align:center;padding:4px 10px;background:rgba(15,17,21,.88);color:#d8d6cf">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

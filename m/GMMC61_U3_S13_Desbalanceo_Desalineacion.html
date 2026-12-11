@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Desbalanceo y desalineación en equipos rotativos · GMMC61 Monitoreo de Condición en Maquinaria II">
+<title>Desbalanceo y desalineación · GMMC61 U3 S13</title>
+<style>
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+#dib{max-height:250px}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">GMMC61 <span>· U3 · Semana 13</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 9</span>
+</div>
+
+<div class="wrap">
+
+<!-- ============ PORTADA ============ -->
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 3 · Fundamentos del análisis de vibraciones</div>
+  <h1>Desbalanceo o desalineación: el espectro los separa</h1>
+  <p>Son las dos fallas más comunes en equipos rotativos y las dos hacen vibrar la máquina. Acá vas a provocar cada una, ver qué componentes aparecen en el espectro y en qué dirección, y aprender a decir cuál es cuál.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 min</b></div>
+    <div>🎛 <b>9 pasos, un control por paso</b></div>
+    <div>📋 <b>6 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué control mover (queda marcado en amarillo) y qué mirar. Cuando lo haces, aparece la explicación y se habilita «Siguiente». Las palabras con <span class="g" data-g="espectro">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<!-- ============ MISIÓN + EQUIPO ============ -->
+<div id="tour" class="oculto">
+
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 9</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Motor + bomba · espectro de velocidad en el rodamiento lado acoplamiento</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledAl"></span><span class="led-rot" id="rotAl">axial normal</span>
+    </div>
+    <div class="pantalla-caja"><svg id="dib" class="diag" viewBox="0 0 360 120" role="img" aria-label="Vista superior del motor, el acoplamiento y la bomba"></svg></div>
+    <div class="pantalla-caja" style="margin-top:8px"><canvas id="cv" width="1000" height="330" aria-label="Espectro de vibración: radial y axial por múltiplo de la velocidad de giro"></canvas></div>
+
+    <div class="lecturas">
+      <div class="lect" id="kU"><div class="r">Desbalance U = m·r</div><div class="v" id="lU">—</div></div>
+      <div class="lect" id="kF"><div class="r">Fuerza centrífuga</div><div class="v" id="lF">—</div></div>
+      <div class="lect" id="k1X"><div class="r">Frecuencia 1X</div><div class="v" id="l1X">—</div></div>
+      <div class="lect" id="kRad"><div class="r">Radial global RMS</div><div class="v" id="lRad">—</div></div>
+      <div class="lect" id="kAx"><div class="r">Axial global RMS</div><div class="v" id="lAx">—</div></div>
+      <div class="lect" id="kRel"><div class="r">Axial / radial</div><div class="v" id="lRel">—</div></div>
+    </div>
+
+    <div class="controles">
+      <div class="ctl" id="wM">
+        <div class="r"><span>Masa de desbalance m</span><span class="val mono" id="vM">2 g</span></div>
+        <input type="range" id="cM" min="0" max="50" step="1" value="2">
+      </div>
+      <div class="ctl" id="wR">
+        <div class="r"><span>Radio de la masa r</span><span class="val mono" id="vR">150 mm</span></div>
+        <input type="range" id="cR" min="50" max="250" step="10" value="150">
+      </div>
+      <div class="ctl" id="wN">
+        <div class="r"><span>Velocidad de giro</span><span class="val mono" id="vN">1.500 rpm</span></div>
+        <input type="range" id="cN" min="600" max="3600" step="60" value="1500">
+      </div>
+      <div class="ctl" id="wPar">
+        <div class="r"><span>Desalineación <span class="g" data-g="paralela">paralela</span></span><span class="val mono" id="vPar">0,00 mm</span></div>
+        <input type="range" id="cPar" min="0" max="0.8" step="0.02" value="0">
+      </div>
+      <div class="ctl" id="wAng">
+        <div class="r"><span>Desalineación <span class="g" data-g="angular">angular</span></span><span class="val mono" id="vAng">0,00 mm/100 mm</span></div>
+        <input type="range" id="cAng" min="0" max="0.8" step="0.02" value="0">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CASOS ============ -->
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Seis casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Una lavadora con toda la ropa cargada a un lado se sacude una vez por cada vuelta, y mientras más rápido centrifuga, más violento es el golpe: eso es el desbalanceo. La desalineación es como dos personas cargando una mesa sin caminar en la misma línea: se tironean varias veces por paso y también a lo largo de la mesa, que en la máquina es el sentido axial.</div></div>
+
+    <p class="intro">Los dos primeros se calculan. Los otros cuatro se diagnostican leyendo el espectro y las direcciones.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<!-- ============ CONSULTA ============ -->
+<div id="zonaRef" class="oculto">
+
+<section>
+  <h2 class="sec"><span class="n">01</span> Desbalanceo</h2>
+  <div class="card">
+    <p>El rotor está desbalanceado cuando su centro de masa no coincide con su eje de giro. Al girar, esa masa excéntrica genera una fuerza centrífuga que da una vuelta por cada vuelta del eje y que cargan los rodamientos.</p>
+    <div class="calc mono" style="color:var(--trazo);margin:8px 0">U = m · r &nbsp;[g·mm] &nbsp;·&nbsp; F = m · r · ω² &nbsp;[N, con m en kg y r en m] &nbsp;·&nbsp; ω = 2π · n / 60 &nbsp;[rad/s]</div>
+    <p style="margin-bottom:0"><b>La fuerza crece con el cuadrado de la velocidad:</b> el doble de rpm, cuatro veces la fuerza. Por eso un desbalance que pasa inadvertido a baja velocidad se vuelve importante cuando la máquina sube de rpm.</p>
+  </div>
+  <div class="card bien"><p style="margin:0"><b>Todo rotor tiene un desbalance residual.</b> El balanceo no lo lleva a cero: lo deja dentro de una tolerancia, definida por la norma ISO 1940-1 (hoy ISO 21940-11) según el tipo de máquina. Ese residual es la componente 1X pequeña que muestra cualquier máquina sana.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">02</span> Desalineación</h2>
+  <p class="intro">Ocurre cuando los ejes de la máquina conductora y de la conducida no forman una sola línea durante la operación.</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Tipo</th><th>Cómo quedan los ejes</th><th>Dirección de la vibración alta</th></tr></thead>
+    <tbody>
+      <tr><td><b>Paralela</b></td><td>Paralelos, pero desplazados uno respecto del otro</td><td>Radial</td></tr>
+      <tr><td><b>Angular</b></td><td>Forman un ángulo en el acoplamiento</td><td>Axial</td></tr>
+      <tr><td><b>Combinada</b></td><td>Las dos a la vez. Es la más común en terreno</td><td>Radial y axial</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card">
+    <p><b>Causas de montaje:</b> los ejes quedaron desalineados al instalar las máquinas.</p>
+    <p><b>Causas de operación</b>, en máquinas que quedaron bien alineadas: asentamiento de las fundaciones, esfuerzos transmitidos por las cañerías, dilatación desigual de las máquinas al tomar temperatura, deformaciones desiguales bajo carga.</p>
+    <p style="margin-bottom:0"><b>Efecto principal:</b> aumentan las fuerzas radiales sobre los rodamientos de ambas máquinas, y con ellas cae su vida (Semana 12: el doble de carga deja 1/8 de la vida en bolas).</p>
+  </div>
+  <div class="card aviso"><p style="margin:0"><b>El acoplamiento flexible tolera la desalineación, no la elimina.</b> Permite trabajar dentro de la tolerancia que indica su fabricante, pero las cargas y la vibración siguen ahí y crecen con la desalineación. Hay que alinear igual.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">03</span> Cómo distinguirlas</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Indicador</th><th>Desbalanceo</th><th>Desalineación</th></tr></thead>
+    <tbody>
+      <tr><td><b>Componente dominante</b></td><td>1X</td><td>1X y 2X; a veces 2X mayor que 1X</td></tr>
+      <tr><td><b>Armónicos</b></td><td>Prácticamente no hay</td><td>Moderada: 2X y 3X. Severa: de 4X hasta 10X o más</td></tr>
+      <tr><td><b>Dirección</b></td><td>Radial (horizontal y vertical)</td><td>Paralela: radial. Angular: axial</td></tr>
+      <tr><td><b>Con la velocidad</b></td><td>Crece con el cuadrado de las rpm</td><td>Depende más de la carga que de las rpm</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card bien"><p style="margin:0"><b>Criterio práctico:</b> si la vibración axial supera la mitad de la mayor vibración radial (horizontal o vertical), la componente axial se considera significativa y apunta a desalineación con componente angular.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">04</span> Lo que dicen los recursos de la semana y hay que precisar</h2>
+  <div class="card aviso">
+    <p><b>«El cambio en el centro de gravedad, multiplicado por la cantidad de RPM, nos proporciona una magnitud».</b> La fuerza no es proporcional a las rpm: es proporcional al cuadrado de la velocidad angular, F = m·r·ω².</p>
+    <p><b>«El desequilibrio también se ve afectado por el desalineamiento».</b> Son dos fallas distintas. Pueden presentarse juntas en la misma máquina, pero una no es parte de la otra, y se corrigen de forma distinta: el desbalanceo, balanceando; la desalineación, alineando.</p>
+    <p><b>«El desbalanceamiento genera una fuerza centrípeta»</b> (recurso de la Semana 12). La fuerza que el rotor desbalanceado ejerce sobre los rodamientos es la centrífuga, hacia afuera.</p>
+    <p style="margin-bottom:0"><b>«1X... multiplicado por (X), que representa las RPM».</b> 1X es una frecuencia: la de giro del eje, una vez por vuelta. 2X es el doble de esa frecuencia, 3X el triple.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">05</span> Lo que se lleva de esta sesión</h2>
+  <div class="card bien">
+    <p><b>Desbalanceo: 1X radial.</b> U = m·r; F = m·r·ω². El doble de rpm, cuatro veces la fuerza.</p>
+    <p><b>Desalineación: 1X, 2X y 3X</b>, y más armónicos cuando es severa.</p>
+    <p><b>Paralela, radial. Angular, axial.</b> Axial mayor que la mitad de la radial: es significativa.</p>
+    <p><b>La más común en terreno es la desalineación combinada.</b></p>
+    <p style="margin-bottom:0"><b>Las dos sobrecargan los rodamientos</b> y les acortan la vida. El acoplamiento flexible no lo evita.</p>
+  </div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 9 pasos.</b><br>La ficha queda para repasar antes de la evaluación.</div>
+
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  GMMC61 · Monitoreo de Condición en Maquinaria II · Unidad 3, Semana 13 · Criterios de evaluación 3.1.2 y 3.1.4<br>
+  Simulación docente: modelo simplificado. La amplitud de 1X se toma proporcional a la fuerza centrífuga y las componentes de desalineación se fijan por regla; no representa la respuesta dinámica de una máquina real (rigidez, resonancias, fase).
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+const GLOS={
+ "espectro":["Espectro","Gráfico que separa la vibración en sus componentes de frecuencia. En el eje horizontal va la frecuencia; en el vertical, la amplitud de cada componente. Se obtiene de la forma de onda mediante la transformada de Fourier (FFT)."],
+ "1x":["1X","Componente de vibración a la frecuencia de giro del eje: una vez por vuelta. Si el eje gira a 1.500 rpm, 1X = 1.500 cpm = 25 Hz. 2X es el doble, 3X el triple."],
+ "armonico":["Armónico","Componente cuya frecuencia es un múltiplo entero de la fundamental: 2X, 3X, 4X… de la velocidad de giro."],
+ "paralela":["Desalineación paralela","Los ejes de las dos máquinas quedan paralelos pero desplazados uno respecto del otro. Se mide en mm. Genera vibración alta en dirección radial."],
+ "angular":["Desalineación angular","Los ejes forman un ángulo en el acoplamiento. Se expresa como la abertura entre caras en mm por cada 100 mm de diámetro. Genera vibración alta en dirección axial."],
+ "radial":["Dirección radial","Perpendicular al eje: horizontal o vertical. Se mide con el sensor sobre el costado o encima de la caja del rodamiento."],
+ "axial":["Dirección axial","En la dirección del eje. Se mide con el sensor en la cara frontal de la caja del rodamiento, mirando a lo largo del eje."],
+ "residual":["Desbalance residual","El desbalance que queda después de balancear. Nunca es cero: la norma ISO 1940-1 (hoy ISO 21940-11) fija cuánto se acepta según el tipo de rotor."],
+ "rms":["RMS","Valor eficaz. Representa la energía de la vibración y es lo que se compara contra norma. Viste su definición en la Semana 10."]
+};
+
+/* =============== estado y modelo =============== */
+const S={m:2, r:150, n:1500, par:0, ang:0};
+const NH=10;
+function modelo(){
+  const w=2*Math.PI*S.n/60, F=(S.m/1000)*(S.r/1000)*w*w, U=S.m*S.r;
+  const rad=new Array(NH).fill(0), ax=new Array(NH).fill(0);
+  rad[0]=0.08*F; ax[0]=0.10*rad[0];
+  /* desalineación paralela: radial, 2X marcado */
+  rad[0]+=8*S.par; rad[1]+=18*S.par; rad[2]+=7*S.par; ax[0]+=1.5*S.par; ax[1]+=2*S.par;
+  /* angular: axial */
+  ax[0]+=14*S.ang; ax[1]+=10*S.ang; ax[2]+=5*S.ang; rad[0]+=4*S.ang; rad[1]+=4*S.ang;
+  /* severa: armónicos 4X en adelante */
+  const sev=Math.max(0,S.par+S.ang-0.6);
+  for(let h=3;h<NH;h++){ const k=sev*9/(h-1); rad[h]+=k; ax[h]+=k*0.5*(S.ang/(S.par+S.ang||1)+0.3); }
+  const glob=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0));
+  return {w,F,U,rad,ax,gr:glob(rad),ga:glob(ax)};
+}
+
+/* =============== dibujo (vista superior) =============== */
+function dibuja(M){
+  const off=S.par*20, ang=S.ang*10; /* exagerados para que se vean */
+  const C={t:'#3dfa8c',r:'#8b949e',a:'#ffb020',f:'#1d2126'};
+  let s=`<rect x="14" y="30" width="120" height="60" rx="8" fill="${C.f}" stroke="${C.r}" stroke-width="2"/><text x="74" y="64" fill="${C.r}" font-size="11" text-anchor="middle">motor</text>
+    <line x1="134" y1="60" x2="172" y2="60" stroke="${C.r}" stroke-width="6"/>
+    <g transform="rotate(${ang} 180 ${60+off})">
+      <line x1="180" y1="${60+off}" x2="330" y2="${60+off}" stroke="${C.r}" stroke-width="6"/>
+      <rect x="196" y="${48+off}" width="14" height="24" fill="${C.a}"/><rect x="300" y="${48+off}" width="14" height="24" fill="${C.a}"/>
+      <rect x="240" y="${22+off}" width="16" height="76" rx="3" fill="#454c54" stroke="${C.t}"/>
+      ${S.m>0?`<circle cx="248" cy="${(60+off)-Math.min(34,8+S.r/8)}" r="${3+S.m/8}" fill="#ff4d4d"/>`:''}
+    </g>
+    <rect x="166" y="${46}" width="8" height="28" fill="#5d666f"/><rect x="176" y="${46+off}" width="8" height="28" fill="#5d666f" transform="rotate(${ang} 180 ${60+off})"/>
+    <text x="175" y="16" fill="${C.r}" font-size="10" text-anchor="middle">acoplamiento</text><text x="290" y="16" fill="${C.r}" font-size="10" text-anchor="middle">bomba: rotor y rodamientos</text>
+    ${S.m>2?`<text x="14" y="114" fill="#ff4d4d" font-size="10">● masa de desbalance</text>`:''}
+    ${(S.par>0||S.ang>0)?`<text x="134" y="114" fill="#ffb020" font-size="10">desalineación dibujada exagerada</text>`:''}`;
+  $('dib').innerHTML=s;
+}
+
+/* =============== espectro (canvas) =============== */
+const cv=$('cv'), cx=cv.getContext('2d');
+function ajusta(c,rel){ const r=c.getBoundingClientRect(), k=dpr(); c.width=Math.round(r.width*k); c.height=Math.round(rel*r.width*k); return k; }
+function pinta(){
+  const M=modelo(); dibuja(M);
+  const k=ajusta(cv,0.36), W=cv.width, H=cv.height;
+  if(W&&H){
+    const mL=50*k, mR=12*k, mT=26*k, mB=34*k, pw=W-mL-mR, ph=H-mT-mB;
+    cx.clearRect(0,0,W,H); cx.fillStyle='#0a1410'; cx.fillRect(0,0,W,H);
+    const FS=12; /* mm/s fondo de escala fijo */
+    cx.strokeStyle='#12291d'; cx.lineWidth=1*k;
+    for(let i=0;i<=4;i++){ const y=mT+ph*i/4; cx.beginPath(); cx.moveTo(mL,y); cx.lineTo(mL+pw,y); cx.stroke(); }
+    cx.font=`${10*k}px ui-monospace,monospace`; cx.fillStyle='#5f8a74'; cx.textAlign='right';
+    for(let i=0;i<=4;i++) cx.fillText(coma(FS*(4-i)/4,0),mL-6*k,mT+ph*i/4+4*k);
+    cx.save(); cx.translate(13*k,mT+ph/2); cx.rotate(-Math.PI/2); cx.textAlign='center'; cx.fillText('mm/s RMS',0,0); cx.restore();
+    const f1=S.n/60, slot=pw/NH, bw=slot*0.26;
+    for(let h=0;h<NH;h++){
+      const xc=mL+slot*(h+0.5);
+      [[M.rad[h],'#3dfa8c',-1],[M.ax[h],'#4ea1ff',1]].forEach(([v,col,sg])=>{
+        const hh=Math.min(v,FS)/FS*ph; cx.fillStyle=col;
+        cx.fillRect(xc+sg*bw*0.55-bw/2, mT+ph-hh, bw, hh);
+        if(v>FS){ cx.fillStyle='#ff4d4d'; cx.fillRect(xc+sg*bw*0.55-bw/2, mT, bw, 3*k); }
+      });
+      cx.fillStyle='#e6eaef'; cx.textAlign='center'; cx.font=`700 ${10.5*k}px ui-monospace,monospace`;
+      cx.fillText((h+1)+'X',xc,mT+ph+14*k);
+      cx.fillStyle='#5f8a74'; cx.font=`${9*k}px ui-monospace,monospace`;
+      cx.fillText(coma(f1*(h+1),f1*(h+1)<100?1:0)+' Hz',xc,mT+ph+27*k);
+    }
+    cx.textAlign='left'; cx.font=`700 ${10.5*k}px ui-monospace,monospace`;
+    cx.fillStyle='#3dfa8c'; cx.fillText('■ radial',mL+4*k,mT-10*k);
+    cx.fillStyle='#4ea1ff'; cx.fillText('■ axial',mL+80*k,mT-10*k);
+    cx.fillStyle='#5f8a74'; cx.textAlign='right'; cx.font=`${10*k}px ui-monospace,monospace`;
+    cx.fillText('frecuencia: múltiplos de la velocidad de giro',mL+pw,mT-10*k);
+  }
+  const relAx=M.gr>0? M.ga/M.gr : 0, sig=relAx>0.5 && M.ga>0.8;
+  $('lU').innerHTML=miles(M.U)+'<small> g·mm</small>';
+  $('lF').innerHTML=(M.F<10?coma(M.F,1):miles(M.F))+'<small> N</small>';
+  $('l1X').innerHTML=coma(S.n/60,1)+'<small> Hz</small>';
+  $('lRad').innerHTML=coma(M.gr,1)+'<small> mm/s</small>';
+  $('lAx').innerHTML=coma(M.ga,1)+'<small> mm/s</small>';
+  $('lRel').innerHTML=coma(relAx*100,0)+'<small> %</small>';
+  $('kRel').classList.toggle('alarma',sig); $('kAx').classList.toggle('alarma',sig);
+  $('ledAl').classList.toggle('on',sig); $('rotAl').textContent= sig?'axial significativa':'axial normal';
+  $('vM').textContent=S.m+' g'; $('vR').textContent=S.r+' mm'; $('vN').textContent=miles(S.n)+' rpm';
+  $('vPar').textContent=coma(S.par,2)+' mm'; $('vAng').textContent=coma(S.ang,2)+' mm/100 mm';
+  chequea();
+}
+
+/* =============== controles =============== */
+[['cM','m'],['cR','r'],['cN','n'],['cPar','par'],['cAng','ang']].forEach(([id,key])=>$(id).addEventListener('input',e=>{ S[key]=+e.target.value; pinta(); }));
+
+/* =============== recorrido guiado =============== */
+const TOUR=[
+ { tit:"Primero mira, no toques nada",
+   txt:"Debajo de este recuadro está el equipo. Primero, un motor que mueve una bomba a través de un acoplamiento, visto desde arriba. Más abajo, el <span class=\"g\" data-g=\"espectro\">espectro</span> de vibración medido en el rodamiento lado acoplamiento: barras verdes en dirección radial y azules en dirección axial.",
+   auto:true, listo:()=>true,
+   hall:"<b>El espectro ordena la vibración por frecuencia.</b> Cada par de barras está en un múltiplo de la velocidad de giro: <span class=\"g\" data-g=\"1x\">1X</span> es una vez por vuelta (a 1.500 rpm, 25 Hz), 2X el doble, y así.<br><br>Ahora hay una sola barra verde chica en 1X. Es el <span class=\"g\" data-g=\"residual\">desbalance residual</span>: 2 g que quedaron después del balanceo de fábrica. Todo rotor lo tiene; el balanceo lo deja dentro de tolerancia, no en cero." },
+
+ { tit:"Sube «Masa de desbalance» a 20 g o más", est:"Mueve el deslizador «Masa de desbalance m»…",
+   txt:"Arrastra el deslizador «Masa de desbalance m» hacia la derecha. Mira la barra verde de 1X y el recuadro «Desbalance U = m·r».",
+   foco:'wM', mirar:['kU','kRad'], clave:'m', listo:()=>S.m>=20,
+   hall:"<b>Creció solo la barra radial de 1X.</b> Esa es la firma del desbalanceo: una fuerza que da una vuelta por cada vuelta del eje, empujando hacia afuera, en dirección <span class=\"g\" data-g=\"radial\">radial</span>.<br><br>La cantidad de desbalance se expresa como <b>U = m · r</b>: masa por distancia al centro de giro. Con 20 g a 150 mm, U = 3.000 g·mm.",
+   simple:"Masa de más en un lado del rotor = golpe una vez por vuelta, hacia el costado. En el espectro: 1X radial." },
+
+ { tit:"Ahora sube «Radio de la masa» a 220 mm o más", est:"Mueve el deslizador «Radio de la masa r»…",
+   txt:"Sin tocar la masa, arrastra «Radio de la masa r» hacia la derecha. Mira «Desbalance U = m·r» y la barra de 1X.",
+   foco:'wR', mirar:['kU','kRad'], clave:'r', listo:()=>S.r>=220,
+   hall:"<b>La misma masa, más lejos del centro, desbalancea más.</b> U subió en la misma proporción que el radio. Por eso un poco de material pegado en la punta de un álabe de ventilador produce más desbalance que el mismo material cerca del eje." },
+
+ { tit:"Lleva «Velocidad de giro» a 3.000 rpm", est:"Mueve el deslizador «Velocidad de giro»…",
+   txt:"Arrastra «Velocidad de giro» hasta 3.000 rpm o más. Mira «Fuerza centrífuga» y fíjate en los Hz bajo cada barra.",
+   foco:'wN', mirar:['kF','k1X'], clave:'n', listo:()=>S.n>=3000,
+   hall:"<b>El doble de velocidad dio cuatro veces la fuerza.</b> La fuerza centrífuga crece con el cuadrado de la velocidad angular:<div class=\"calc mono\" style=\"margin:6px 0;color:var(--trazo)\">F = m · r · ω² &nbsp;·&nbsp; ω = 2π · n / 60</div>Además, todo el espectro se corrió: 1X ahora está en 50 Hz. Las componentes se mueven con la velocidad de la máquina; por eso se rotulan como 1X, 2X, y no solo en Hz.",
+   simple:"Gira el doble de rápido, empuja cuatro veces más fuerte." },
+
+ { tit:"Balancea: baja la masa a 2 g y vuelve a 1.500 rpm", est:"Mueve los deslizadores «Masa de desbalance m» y «Velocidad de giro»…",
+   txt:"Lleva «Masa de desbalance m» a 2 g o menos y «Velocidad de giro» de vuelta a 1.500 rpm o menos. Bajar la masa es lo que hace un balanceo en terreno: compensar la masa que sobra.",
+   foco:['wM','wN'], mirar:'kRad', clave:'m', listo:()=>S.m<=2 && S.n<=1500,
+   hall:"<b>La barra de 1X volvió a su nivel residual.</b> El desbalanceo se corrige balanceando: se agrega o se quita masa en el rotor para que su centro de masa vuelva al eje de giro.<br><br>Guarda esta imagen: máquina sana, una barra chica en 1X y casi nada más." },
+
+ { tit:"Sube «Desalineación paralela» a 0,30 mm o más", est:"Mueve el deslizador «Desalineación paralela»…",
+   txt:"Arrastra «Desalineación paralela» hacia la derecha. Mira las barras verdes de 2X y 3X, y el dibujo del acoplamiento.",
+   foco:'wPar', mirar:'kRad', clave:'par', listo:()=>S.par>=0.3,
+   hall:"<b>Apareció una barra fuerte en 2X, y otra en 3X.</b> Eso no lo hace el desbalanceo. Los ejes quedaron paralelos pero desplazados, y el acoplamiento los obliga a seguirse: en cada vuelta se cargan y descargan dos veces.<br><br>En la desalineación <span class=\"g\" data-g=\"paralela\">paralela</span> la vibración alta va en dirección <b>radial</b>: casi todo es verde.",
+   simple:"Desalineación = aparecen 2X y 3X. La paralela empuja hacia el costado." },
+
+ { tit:"Ahora sube «Desalineación angular» a 0,30 o más", est:"Mueve el deslizador «Desalineación angular»…",
+   txt:"Arrastra «Desalineación angular» hacia la derecha. Mira las barras azules, el recuadro «Axial / radial» y la luz de estado del equipo, que dice «axial normal» o «axial significativa».",
+   foco:'wAng', mirar:['kAx','kRel'], clave:'ang', listo:()=>S.ang>=0.3,
+   hall:"<b>Crecieron las barras azules: la desalineación <span class=\"g\" data-g=\"angular\">angular</span> genera vibración <span class=\"g\" data-g=\"axial\">axial</span>.</b> Los ejes forman un ángulo en el acoplamiento y el acoplamiento los empuja y tira a lo largo del eje en cada vuelta.<br><br>Ahora tienes las dos a la vez: <b>desalineación combinada</b>, la más común en terreno. Criterio práctico: si la vibración axial supera la mitad de la radial más alta, es significativa." },
+
+ { tit:"Llévala a severa: suma de ambas sobre 1,0", est:"Mueve los deslizadores «Desalineación paralela» y «Desalineación angular»…",
+   txt:"Sube «Desalineación paralela» y «Desalineación angular» hasta que la suma de las dos pase de 1,0. Mira las barras de 4X en adelante.",
+   foco:['wPar','wAng'], mirar:'kRad', listo:()=>S.par+S.ang>=1.0,
+   hall:"<b>Aparecieron <span class=\"g\" data-g=\"armonico\">armónicos</span> de 4X hacia arriba.</b> Una desalineación moderada se reconoce por 1X, 2X y 3X; una severa agrega componentes de 4X hasta 10X o más.<br><br>Lo que no se ve en el espectro, pero importa más: cada una de esas barras es carga extra sobre los rodamientos de ambas máquinas. Recuerda la Semana 12: el doble de carga deja 1/8 de la vida." },
+
+ { tit:"Alinea: lleva las dos desalineaciones a cero", est:"Mueve los deslizadores «Desalineación paralela» y «Desalineación angular» al extremo izquierdo…",
+   txt:"Devuelve «Desalineación paralela» y «Desalineación angular» al extremo izquierdo.",
+   foco:['wPar','wAng'], mirar:['kRad','kAx'], listo:()=>S.par===0 && S.ang===0,
+   hall:"<b>Volvió el espectro de una máquina sana.</b> La desalineación se corrige alineando, con comparador o con alineador láser, no balanceando.<br><br>Un acoplamiento flexible <b>tolera</b> cierta desalineación, la que indica su fabricante, pero no la elimina: las cargas y la vibración siguen ahí. Hay que alinear igual, y volver a revisar cuando la máquina toma temperatura o después de intervenir cañerías y fundaciones.<br><br><b>Por qué se vuelve a revisar: la desalineación tiene dos orígenes.</b> Las <b>causas de montaje</b> vienen de la instalación: los ejes quedaron desalineados desde el principio. Las <b>causas de operación</b> aparecen en una máquina que quedó bien alineada: asentamiento de las fundaciones, esfuerzos que transmiten las cañerías, dilatación desigual de las máquinas al tomar temperatura y deformaciones desiguales bajo carga." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Equipo liberado</h2>
+  <p>Todos los controles quedaron libres: combina desbalanceo y desalineación y mira cómo se suman en el espectro.</p>
+  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se diagnostican. Más abajo queda abierta la ficha de consulta para repasar antes de la EVA3.</p>`;
+
+/* =============== casos =============== */
+function figEsp(rad,ax,tit){
+  const n=rad.length, sl=280/n, esc=v=>v/12*86;
+  return `<svg viewBox="0 0 320 140"><rect x="1" y="1" width="318" height="138" rx="8" fill="#0a1410" stroke="#33393f"/>
+  <line x1="24" y1="112" x2="304" y2="112" stroke="#45525c"/>
+  ${rad.map((v,i)=>`<rect x="${24+sl*i+sl/2-11}" y="${112-esc(v)}" width="9" height="${esc(v)}" fill="#3dfa8c"/><rect x="${24+sl*i+sl/2+2}" y="${112-esc(ax[i])}" width="9" height="${esc(ax[i])}" fill="#4ea1ff"/><text x="${24+sl*i+sl/2}" y="126" fill="#e6eaef" font-size="10" text-anchor="middle">${i+1}X</text>`).join('')}
+  <text x="24" y="16" fill="#3dfa8c" font-size="10">■ radial</text><text x="80" y="16" fill="#4ea1ff" font-size="10">■ axial</text><text x="304" y="16" fill="#8b949e" font-size="10" text-anchor="end">${tit}</text></svg>`;
+}
+const CASOS=[
+ { t:"Rodete de ventilador con material adherido",
+   fig:`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/><circle cx="160" cy="66" r="52" fill="#1d2126" stroke="#8b949e" stroke-width="2"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${160+12*Math.cos(a)}" y1="${66+12*Math.sin(a)}" x2="${160+50*Math.cos(a)}" y2="${66+50*Math.sin(a)}" stroke="#3dfa8c" stroke-width="3"/>`}).join('')}<circle cx="160" cy="66" r="8" fill="#454c54"/><circle cx="196" cy="31" r="6" fill="#ff4d4d"/><line x1="160" y1="66" x2="196" y2="31" stroke="#ffb020" stroke-dasharray="3 3"/><text x="214" y="30" fill="#ffb020" font-size="11">r = 150 mm</text><text x="214" y="44" fill="#ff4d4d" font-size="11">m = 20 g</text></svg>`,
+   pie:"Material pegado en un álabe, a 150 mm del centro de giro.",
+   inf:[["Masa adherida","20 g"],["Distancia al centro de giro","150 mm"],["Se pide","Desbalance U, en g·mm"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:3000, pista:"U = m · r, con m en gramos y r en milímetros: el resultado queda en g·mm.", tol:5, uni:"g·mm",
+   fb:"<b>3.000 g·mm.</b><div class=\"calc mono\">U = m · r = 20 g × 150 mm = 3.000 g·mm</div> Repasa: paso 2 (U = m · r).",
+   fbMal:[{v:3, tol:0.01, msg:"<b>Pasaste a kg y m, pero U se expresa en g·mm.</b> En esas unidades da 3.000 g·mm (= 0,003 kg·m).<div class=\"calc mono\">U = 20 × 150 = 3.000 g·mm</div>"}] },
+
+ { t:"Mismo rodete a 1.500 rpm",
+   fig:`<svg viewBox="0 0 320 110"><rect x="1" y="1" width="318" height="108" rx="8" fill="#0a1410" stroke="#33393f"/><text x="160" y="40" fill="#3dfa8c" font-size="15" text-anchor="middle" font-family="monospace">F = m · r · ω²</text><text x="160" y="66" fill="#8b949e" font-size="12" text-anchor="middle" font-family="monospace">ω = 2π · n / 60</text><text x="160" y="92" fill="#ffb020" font-size="11" text-anchor="middle">m en kg · r en m · ω en rad/s</text></svg>`,
+   pie:"Ecuaciones de la fuerza centrífuga del desbalance.",
+   inf:[["Masa","20 g = 0,020 kg"],["Radio","150 mm = 0,150 m"],["Velocidad","1.500 rpm"],["Se pide","Fuerza centrífuga, en N"]],
+   preg:"¿Cuánto da?", tipo:"num", ok:74.0, pista:"Primero ω = 2π · n / 60 (rad/s). Después F = m · r · ω², con m en kg y r en m: el resultado queda en N.", tol:1, uni:"N",
+   fb:"<b>74 N.</b> Primero la velocidad angular, después la fuerza.<div class=\"calc mono\">ω = 2π × 1.500 / 60 = 157,1 rad/s<br>F = 0,020 × 0,150 × 157,1² = 74,0 N</div> Repasa: paso 4 (fuerza centrífuga, F = m · r · ω²).",
+   fbMal:[{v:6750, tol:20, msg:"<b>Usaste las rpm en vez de la velocidad angular.</b> ω va en rad/s: ω = 2π·n/60 = 157,1 rad/s.<div class=\"calc mono\">F = 0,020 × 0,150 × 157,1² = 74,0 N</div>"},
+          {v:1.875, tol:0.05, msg:"<b>Usaste vueltas por segundo (25) en vez de rad/s.</b> Falta multiplicar por 2π: ω = 2π × 25 = 157,1 rad/s.<div class=\"calc mono\">F = 0,020 × 0,150 × 157,1² = 74,0 N</div>"},
+          {v:0.471, tol:0.02, msg:"<b>No elevaste ω al cuadrado.</b> La fuerza va con ω².<div class=\"calc mono\">F = 0,020 × 0,150 × 157,1² = 74,0 N</div>"}] },
+
+ { t:"Ventilador de tiro inducido",
+   fig:figEsp([7.5,0.5,0.3,0.1,0.1,0,0,0],[0.8,0.2,0.1,0,0,0,0,0],'ventilador · lado acoplamiento'), pie:"Espectro de velocidad RMS en el rodamiento lado acoplamiento.",
+   inf:[["1X radial","7,5 mm/s"],["1X axial","0,8 mm/s"],["2X y superiores","Despreciables"]],
+   preg:"¿Cuál es el diagnóstico más probable?",
+   alts:["Desalineación angular, porque hay vibración axial",
+         "Desbalanceo: componente 1X dominante en dirección radial, sin armónicos",
+         "Desalineación paralela, porque la vibración es radial",
+         "Rodamiento dañado, porque el nivel global es alto"],
+   ok:1,
+   fb:"<b>Desbalanceo.</b> Una sola componente fuerte en 1X, radial, sin 2X ni 3X: es la firma del desbalanceo. La axial es apenas un 11 % de la radial. La desalineación paralela también es radial, pero trae 2X y 3X. Repasa: pasos 2 (desbalanceo) y 6 (desalineación paralela)." },
+
+ { t:"Bomba de agua de proceso",
+   fig:figEsp([3.2,4.6,1.8,0.3,0.2,0,0,0],[2.6,3.4,1.2,0.2,0,0,0,0],'bomba · lado acoplamiento'), pie:"Espectro de velocidad RMS en el rodamiento lado acoplamiento.",
+   inf:[["Radial","1X 3,2 · 2X 4,6 · 3X 1,8 mm/s"],["Axial","1X 2,6 · 2X 3,4 · 3X 1,2 mm/s"],["Axial / radial (global RMS)","≈ 75 %"]],
+   preg:"¿Cuál es el diagnóstico más probable?",
+   alts:["Desbalanceo, porque hay componente en 1X",
+         "Desalineación combinada, con componente angular importante: 2X mayor que 1X y axial sobre la mitad de la radial",
+         "Desalineación paralela pura, porque 2X es la mayor",
+         "Máquina sana: todos los valores son menores que 5 mm/s"],
+   ok:1,
+   fb:"<b>Desalineación combinada.</b> 1X, 2X y 3X con 2X dominante apuntan a desalineación. Que la axial supere la mitad de la radial (≈ 75 %) indica componente angular. Al haber vibración radial y axial alta a la vez, es combinada. Repasa: pasos 6 y 7, y ficha, recuadro 03 «Cómo distinguirlas»." },
+
+ { t:"Bomba que se desalineó sola",
+   fig:`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/><rect x="30" y="40" width="100" height="40" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="80" y="64" fill="#8b949e" font-size="11" text-anchor="middle">motor</text><rect x="170" y="44" width="100" height="40" rx="6" fill="#1d2126" stroke="#8b949e"/><text x="220" y="68" fill="#8b949e" font-size="11" text-anchor="middle">bomba</text><path d="M220 44 V14 H310" stroke="#4ea1ff" stroke-width="6" fill="none"/><text x="300" y="32" fill="#4ea1ff" font-size="10" text-anchor="end">cañería de descarga</text><rect x="10" y="88" width="300" height="10" fill="#33393f"/><text x="160" y="112" fill="#8b949e" font-size="10" text-anchor="middle">fundación</text></svg>`,
+   pie:"Conjunto alineado con láser en la instalación.",
+   inf:[["Instalación","Alineada con láser, dentro de tolerancia"],["Seis meses después","Desalineación medida fuera de tolerancia"],["Pregunta","¿Qué pudo desalinearla en operación?"]],
+   preg:"Elige la causa que corresponde a operación, no a montaje:",
+   alts:["Que el técnico no apretó bien los pernos al instalar",
+         "Asentamiento de la fundación o esfuerzos transmitidos por la cañería de descarga",
+         "El desbalance residual del rotor",
+         "Que el acoplamiento flexible se desgastó y corrigió la alineación"],
+   ok:1,
+   fb:"<b>Causa de operación.</b> Una máquina alineada puede perder la alineación en operación por asentamiento de fundaciones, esfuerzos de cañerías, dilataciones desiguales al tomar temperatura o deformaciones bajo carga. Los pernos mal apretados son un problema de montaje. Repasa: paso 9 (causas de montaje y de operación) y ficha de consulta, recuadro 02 «Desalineación»." },
+
+ { t:"Propuesta del jefe de turno",
+   fig:`<svg viewBox="0 0 320 110"><rect x="1" y="1" width="318" height="108" rx="8" fill="#0a1410" stroke="#33393f"/><line x1="20" y1="55" x2="140" y2="55" stroke="#8b949e" stroke-width="8"/><line x1="180" y1="66" x2="300" y2="58" stroke="#8b949e" stroke-width="8"/><rect x="140" y="35" width="40" height="40" rx="6" fill="#ffb020"/><text x="160" y="96" fill="#ffb020" font-size="11" text-anchor="middle">acoplamiento flexible</text><text x="160" y="22" fill="#ff4d4d" font-size="11" text-anchor="middle">ejes desalineados</text></svg>`,
+   pie:"Acoplamiento flexible elastomérico entre motor y reductor.",
+   inf:[["Propuesta","«Con acoplamiento flexible no hace falta alinear: el acoplamiento absorbe todo»"]],
+   preg:"¿Qué le respondes?",
+   alts:["Tiene razón: para eso existe el acoplamiento flexible",
+         "Tiene razón, mientras el acoplamiento sea nuevo",
+         "No: el acoplamiento tolera desalineación hasta lo que indica su fabricante, pero no la elimina; las cargas sobre los rodamientos y la vibración siguen y crecen con la desalineación",
+         "No: el acoplamiento flexible aumenta la desalineación"],
+   ok:2,
+   fb:"<b>No tiene razón.</b> El acoplamiento flexible permite trabajar con cierta desalineación sin romperse, dentro de la tolerancia del fabricante. Las fuerzas sobre los rodamientos y la vibración no desaparecen: crecen con la desalineación y acortan la vida de los rodamientos. Hay que alinear igual. Repasa: paso 9 (alinea)." }
+];
+
+/* ===== motor común de los interactivos GMMC61 U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Elige una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

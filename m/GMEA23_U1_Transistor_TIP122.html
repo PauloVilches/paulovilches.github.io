@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Transistor Darlington TIP122: medirlo con el multímetro y hacerlo trabajar · GMEA23">
+<title>El transistor: amplificador e interruptor · GMEA23</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--borde:#2a2f3a;--tx:#e8e6df;--tx2:#a6a49c;--ok:#48c774;--mal:#ff5c5c;--warn:#f4b942;--acc:#5aa9ff;--rotulo:#f4b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}
+.sub{color:var(--tx2);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:14px;margin:12px 0}
+.card h2{font-size:1.1rem;margin:0 0 8px;color:var(--acc)}
+.card h2 .n{color:var(--rotulo);margin-right:6px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+svg{display:block;width:100%;height:auto}
+.nota{color:var(--tx2);font-size:.88rem;margin:8px 0 0}
+.bt{background:#232835;color:var(--tx);border:1px solid var(--borde);border-radius:9px;padding:10px 14px;font-weight:700;font-size:.98rem;cursor:pointer}
+.bt.on{background:var(--acc);color:#08131f;border-color:var(--acc)}
+.bt.roja.on{background:#e04848;border-color:#e04848;color:#fff}
+.bt.negra.on{background:#e8e6df;border-color:#e8e6df;color:#111}
+.bt[disabled]{opacity:.35;cursor:default}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fila .bt{flex:1 1 30%}
+.paso{background:#0c1a2a;border:1px solid #23466e;border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:600}
+.paso .k{color:var(--acc)}
+.hist{background:#1c2130;border-left:3px solid var(--rotulo);padding:10px 12px;border-radius:8px;margin:6px 0 10px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.top .caso{font-weight:700;color:var(--rotulo)}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.grid6>div,.lect>div{background:#0c0e12;border:1px solid var(--borde);border-radius:9px;padding:8px}
+.grid6 .r,.lect .r{font-size:.74rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em}
+.grid6 .v,.lect .v{font:700 1.15rem ui-monospace,monospace;color:#7CFC9A}
+.lect{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+@media(max-width:560px){.lect{grid-template-columns:repeat(2,1fr)}}
+.dx{display:grid;gap:6px;margin-top:8px}
+.dx .bt{text-align:left}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:#10251a;border-left:3px solid var(--ok)}
+.fb.mal{display:block;background:#241516;border-left:3px solid var(--mal)}
+.estado{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800}
+.e-corte{background:#2a2f3a;color:#c9c6bd}.e-activa{background:#10305a;color:#9fd0ff}.e-sat{background:#3a2a08;color:#ffd27a}
+.ctl{margin:10px 0}
+.ctl label{display:flex;justify-content:space-between;font-weight:700}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.preg{background:#1c2130;border-left:3px solid var(--acc);padding:10px 12px;border-radius:8px;margin:10px 0}
+.preg b.q{color:var(--acc)}
+.resp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+input[type=text]{width:120px;font-size:1.1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--borde);background:#0c0e12;color:var(--tx)}
+.ok{color:var(--ok)}.mal{color:var(--mal)}
+.alts{display:grid;gap:6px;margin-top:8px}
+.alts .bt{text-align:left}
+footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid var(--borde);padding-top:10px}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body>
+<div class="wrap">
+<h1>El transistor: amplificador e interruptor</h1>
+<p class="sub">GMEA23 · Unidad 1 · Circuitos transistorizados · Darlington NPN TIP122</p>
+
+<!-- ============ PUENTE ============ -->
+<div class="card">
+  <h2>Del TP1 a este simulador</h2>
+  <p style="margin:0">En el TP1 mediste el transistor con el multímetro en modo diodo y comprobaste sus uniones. Acá lo vuelves a medir, ahora un TIP122, y después lo haces trabajar: con una corriente de base de décimas de miliampere vas a controlar una ampolleta que consume cientos de miliamperes.</p>
+</div>
+
+<!-- ============ 01 POR DENTRO ============ -->
+<div class="card">
+  <h2><span class="n">01</span>Qué hay dentro de un TIP122</h2>
+  <p style="margin:0 0 8px">Son dos transistores NPN en un mismo encapsulado, conectados en <b>Darlington</b>: el emisor del primero alimenta la base del segundo. Las ganancias se multiplican, y por eso una corriente de base muy pequeña controla una corriente de colector grande. La hoja de datos garantiza una ganancia mínima de 1000 con 0,5 A de colector.</p>
+  <svg id="svgDentro" viewBox="0 0 640 320" aria-label="Encapsulado TO-220 del TIP122 y su circuito interno"></svg>
+  <p class="nota">Mirado de frente, con el rótulo hacia ti y las patas hacia abajo: <b>1 = base · 2 = colector · 3 = emisor</b>. La aleta metálica también es colector.</p>
+</div>
+
+<!-- ============ 02 MEDIR ============ -->
+<div class="card" id="med">
+  <h2><span class="n">02</span>Medirlo: ¿sirve o no sirve?</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Medir las uniones con el multímetro en escala de diodo es como probar una válvula de retención de agua: soplas por un lado y pasa, por el otro y no. Una unión buena conduce en un sentido y bloquea en el otro. Si deja pasar en los dos sentidos, está en corto; si no deja pasar en ninguno, está abierta.</div></div>
+
+  <div class="top"><span class="caso" id="mCaso">Transistor 1 de 4</span><span style="flex:1"></span><span id="mPuntos" style="color:var(--tx2)"></span></div>
+  <div class="paso" id="mPaso"></div>
+  <svg id="svgMed" viewBox="0 0 640 380" aria-label="TIP122 y multímetro"></svg>
+  <div class="fb mal" id="mNota" style="display:none;margin-top:6px"></div>
+  <div class="fila">
+    <button class="bt roja" id="mRoja">Punta roja</button>
+    <button class="bt negra" id="mNegra">Punta negra</button>
+    <button class="bt" id="mSacar">Sacar puntas</button>
+  </div>
+  <div class="grid6" id="mTabla"></div>
+  <div id="mDxZona" style="display:none"><b>Diagnóstico</b><div class="dx" id="mDx"></div></div>
+  <div class="fb" id="mFb"></div>
+  <div class="fila"><button class="bt" id="mSig" style="display:none;flex:1 1 100%">Siguiente transistor →</button></div>
+</div>
+
+<!-- ============ 03 TRABAJAR ============ -->
+<div class="card" id="cir">
+  <h2><span class="n">03</span>Hacerlo trabajar: la base manda sobre el colector</h2>
+  <p style="margin:0 0 6px">El potenciómetro entrega una tensión entre 0 y 12 V. A través de la resistencia de 33 kΩ eso se convierte en corriente de base. El transistor deja pasar por la ampolleta una corriente de colector que depende de esa corriente de base.</p>
+  <svg id="svgCir" viewBox="0 0 640 410" aria-label="Circuito con potenciómetro, TIP122 y ampolleta"></svg>
+  <div class="ctl">
+    <label for="pot"><span>Potenciómetro</span><span class="mono" id="potV">0 %</span></label>
+    <input type="range" id="pot" min="0" max="100" step="1" value="0">
+  </div>
+  <div style="margin:4px 0 8px">Estado del transistor: <span class="estado e-corte" id="cEst">Corte</span></div>
+  <div class="lect">
+    <div><div class="r">Corriente de base I<sub>B</sub></div><div class="v" id="cIB">—</div></div>
+    <div><div class="r">Corriente de colector I<sub>C</sub></div><div class="v" id="cIC">—</div></div>
+    <div><div class="r">Ganancia I<sub>C</sub> ÷ I<sub>B</sub></div><div class="v" id="cG">—</div></div>
+    <div><div class="r">Calor en el transistor</div><div class="v" id="cP">—</div></div>
+    <div><div class="r">V<sub>BE</sub></div><div class="v" id="cVBE">—</div></div>
+    <div><div class="r">V<sub>CE</sub></div><div class="v" id="cVCE">—</div></div>
+    <div><div class="r">Ampolleta</div><div class="v" id="cPL">—</div></div>
+  </div>
+  <div class="paso" id="cTxt" style="font-weight:500"></div>
+  <svg id="svgCurva" viewBox="0 0 640 260" aria-label="Corriente de colector según corriente de base"></svg>
+  <p class="nota">El punto amarillo es donde trabaja ahora el transistor: en la rampa, zona activa; en el tramo plano, saturación.</p>
+</div>
+
+<!-- ============ 04 PREGUNTAS ============ -->
+<div class="card" id="preg">
+  <h2><span class="n">04</span>Cuatro preguntas, con lo que ves en el simulador</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> El transistor es como la llave de paso de una manguera de alta presión: girar un poco la manilla, con muy poca fuerza, controla mucha agua. La corriente de base es tu mano en la manilla; la corriente de colector es el agua. En el Darlington hay dos llaves encadenadas: la primera mueve la segunda, y por eso con décimas de miliampere controlas una ampolleta entera.</div></div>
+
+  <div class="preg"><b class="q">1.</b> Sube el potenciómetro desde 0 % hasta que la ampolleta recién empiece a encender. ¿Cuánta corriente de base hay en ese momento? <span class="mono">(en mA)</span>
+    <svg id="qf1" viewBox="0 0 640 250" aria-label="Curva de corriente de colector según corriente de base, tramo de encendido" style="margin:8px 0"></svg>
+    <div class="resp"><input type="text" inputmode="decimal" id="r1"><span>mA</span><button class="bt" id="b1">Comprobar</button></div><div id="f1"></div></div>
+  <div class="preg"><b class="q">2.</b> Deja el potenciómetro en <b>50 %</b>. Con I<sub>C</sub> e I<sub>B</sub> de la pantalla, calcula la ganancia.
+    <svg id="qf2" viewBox="0 0 640 250" aria-label="Punto de trabajo con el potenciómetro en 50 %" style="margin:8px 0"></svg>
+    <div class="resp"><input type="text" inputmode="decimal" id="r2"><button class="bt" id="b2">Comprobar</button></div><div id="f2"></div></div>
+  <div class="preg"><b class="q">3.</b> La ampolleta ya está a su máximo y sigues subiendo el potenciómetro hasta 100 %. ¿Qué pasa con la corriente de colector?
+    <svg id="qf3" viewBox="0 0 640 260" aria-label="Curva desde el máximo de la ampolleta hasta el potenciómetro en 100 %" style="margin:8px 0"></svg>
+    <div class="alts" id="a3"></div><div id="f3"></div></div>
+  <div class="preg"><b class="q">4.</b> Con el transistor saturado, ¿por qué la ampolleta no recibe los 12 V completos?
+    <svg id="qf4" viewBox="0 0 640 260" aria-label="Reparto de los 12 V entre la ampolleta y el transistor saturado" style="margin:8px 0"></svg>
+    <div class="alts" id="a4"></div><div id="f4"></div></div>
+</div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  GMEA23 · Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Circuitos transistorizados<br>
+  Datos del TIP122 (pinout, ganancia mínima 1000 a 0,5 A, resistencias internas ≈ 8 kΩ y 120 Ω, 2 W sin disipador a 25 °C): hoja de datos onsemi TIP120/TIP121/TIP122. Tensión base-emisor (≈ 1,3 V) y de saturación de un Darlington: referencia general de electrónica. Las lecturas del multímetro no son mediciones: están calculadas desde el circuito interno de la hoja de datos, y cada multímetro marca algo distinto. Los cuatro transistores del punto 02 son casos de práctica. La ampolleta simulada es de 12 V 5 W. La simulación es un modelo simplificado: sirve para entender el comportamiento, no reemplaza la medición.
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,at={},par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e;};
+const tx=(par,x,y,s,at={})=>{const t=el('text',Object.assign({x,y,fill:'#e8e6df','font-size':16},at),par);t.textContent=s;return t;};
+const f=(v,d)=>v.toFixed(d).replace('.',',');
+
+/* ================= 01 Por dentro ================= */
+(function(){
+  const s=$('svgDentro');
+  el('rect',{x:20,y:20,width:130,height:36,rx:4,fill:'#9aa0a6'},s);
+  el('circle',{cx:85,cy:38,r:10,fill:'#171a21'},s);
+  el('rect',{x:20,y:54,width:130,height:110,rx:4,fill:'#2b2f36',stroke:'#555'},s);
+  tx(s,85,116,'TIP122',{'text-anchor':'middle','font-size':22,'font-weight':700});
+  [['1','B',45],['2','C',85],['3','E',125]].forEach(([n,l,x])=>{
+    el('rect',{x:x-5,y:164,width:10,height:90,fill:'#c9c6bd'},s);
+    tx(s,x,282,l,{'text-anchor':'middle','font-size':24,'font-weight':800});
+    tx(s,x,306,n,{'text-anchor':'middle','font-size':18,fill:'#a6a49c'});
+  });
+  const g=el('g',{transform:'translate(200,0)'},s);
+  const L=(d,w)=>el('path',{d,fill:'none',stroke:'#e8e6df','stroke-width':w||3},g);
+  const q=(cx,cy,lab)=>{ el('circle',{cx,cy,r:32,fill:'none',stroke:'#5aa9ff','stroke-width':2.5},g); L(`M${cx-12},${cy-20} V${cy+20}`,5); L(`M${cx-12},${cy-8} L${cx+16},${cy-28}`); L(`M${cx-12},${cy+8} L${cx+16},${cy+28}`); el('path',{d:`M${cx+16},${cy+28} l-12,-2 l5,-9 z`,fill:'#e8e6df'},g); tx(g,cx+36,cy+8,lab,{'font-size':20,fill:'#9fd0ff','font-weight':700}); };
+  q(110,110,'Q1'); q(270,200,'Q2');
+  L('M24,110 H98'); tx(g,0,118,'B',{'font-size':24,'font-weight':800});
+  L('M126,82 V40 H286 V172'); L('M286,40 H410'); tx(g,416,48,'C',{'font-size':24,'font-weight':800});
+  L('M126,138 V200 H258');
+  L('M286,228 V280 H410'); tx(g,416,288,'E',{'font-size':24,'font-weight':800});
+  L('M50,110 V140'); el('rect',{x:38,y:140,width:24,height:44,fill:'#171a21',stroke:'#f4b942','stroke-width':2.5},g); tx(g,8,215,'R1 ≈ 8 kΩ',{'font-size':18,fill:'#f4b942'}); L('M50,184 V200 H190');
+  L('M190,200 V218'); el('rect',{x:178,y:218,width:24,height:40,fill:'#171a21',stroke:'#f4b942','stroke-width':2.5},g); tx(g,100,300,'R2 ≈ 120 Ω',{'font-size':18,fill:'#f4b942'}); L('M190,258 V280 H286');
+  [[50,110],[190,200],[286,280],[286,40]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:5,fill:'#e8e6df'},g));
+})();
+
+/* ================= 02 Medir ================= */
+(function(){
+const COMB=[['B','E'],['E','B'],['B','C'],['C','B'],['C','E'],['E','C']];
+// lecturas en modo diodo (V), null = OL
+const CASOS=[
+ {L:{BE:.72,EB:null,BC:.62,CB:null,CE:null,EC:.72}, ok:0,
+  fb:'B-E y B-C conducen con la roja en la base y marcan OL al revés: las dos uniones de base están bien. <b>Ojo con E-C:</b> con la roja en E y la negra en C también hay lectura. En un transistor simple eso sería falla; en el TIP122 no, porque la resistencia interna de 120 Ω une el emisor con la base del segundo transistor, y el multímetro ve esa unión base-colector. Un Darlington se juzga con su propio circuito interno, no con lo que vale para un transistor simple.'},
+ {L:{BE:.62,EB:null,BC:.62,CB:null,CE:0,EC:0}, ok:1,
+  fb:'Entre colector y emisor marca 0,00 V en los dos sentidos: hay un camino directo, sin unión de por medio. Un transistor así ya no corta: la carga queda conectada aunque la base no tenga corriente.'},
+ {L:{BE:null,EB:null,BC:.62,CB:null,CE:null,EC:.72}, ok:2,
+  fb:'B-C conduce con la roja en la base, pero B-E marca OL en los dos sentidos: la unión base-emisor está abierta. Sin esa unión no circula corriente de base y el transistor nunca conduce.'},
+ {L:{BE:.72,EB:null,BC:null,CB:null,CE:null,EC:.72}, ok:3,
+  fb:'B-E conduce con la roja en la base y marca OL al revés, pero B-C marca OL en los dos sentidos: la unión base-colector está abierta. Con esa unión cortada, el colector queda desconectado y el transistor no puede conducir corriente de carga.'},
+];
+const DX=['En buen estado','Colector-emisor en corto','Unión base-emisor abierta','Unión base-colector abierta'];
+const POS=['V⎓','→|','Ω'], ANG={'V⎓':-35,'→|':0,'Ω':35};
+let ic=0, aciertos=0, dial='V⎓', roja=null, negra=null, activa=null, reg={}, resp=false;
+const svg=$('svgMed');
+const PATA={B:70,C:130,E:190};
+
+function lectura(){
+  if(!(roja&&negra)) return {t:'0,00',n:''};
+  if(roja===negra) return {t:'0,00',n:'Las dos puntas están en la misma pata.'};
+  if(dial==='V⎓') return {t:'0,00',n:'En V⎓ el multímetro mide tensión, y el transistor fuera del circuito no tiene. Gira el selector a «→|».'};
+  if(dial==='Ω') return {t:'----',n:'En Ω la lectura de una unión cambia de un multímetro a otro. Gira el selector a «→|».'};
+  const v=CASOS[ic].L[roja+negra];
+  return {t: v===null?'OL':f(v,2), n:''};
+}
+function registra(){ if(dial==='→|' && roja && negra && roja!==negra){ reg[roja+negra]=CASOS[ic].L[roja+negra]; } }
+function tabla(){
+  $('mTabla').innerHTML=COMB.map(([a,b])=>{ const k=a+b, v=reg[k]; return `<div><div class="r">Roja ${a} · negra ${b}</div><div class="v">${v===undefined?'—':(v===null?'OL':f(v,2)+' V')}</div></div>`; }).join('');
+}
+function paso(){
+  const n=Object.keys(reg).length; let t;
+  if(dial!=='→|') t='1. Selecciona la perilla del multímetro hasta dejarla en <span class="k">«→|»</span> (prueba de diodo).';
+  else if(!roja||!negra) t='2. Selecciona <span class="k">«Punta roja»</span> y después una pata; luego <span class="k">«Punta negra»</span> y otra pata.';
+  else if(n<6) t=`3. Mueve las puntas hasta medir las seis combinaciones. Van ${n} de 6; cada lectura queda en la tabla.`;
+  else t='4. Con las seis lecturas, elige el diagnóstico.';
+  $('mPaso').innerHTML=t;
+  $('mDxZona').style.display = n===6 ? 'block':'none';
+}
+function partir(s,n){ const w=s.split(' '),L=[];let c=''; w.forEach(x=>{ if((c+' '+x).trim().length>n){L.push(c.trim());c=x;} else c+=' '+x; }); if(c.trim())L.push(c.trim()); return L; }
+function dibuja(){
+  svg.innerHTML='';
+  if(roja) el('path',{d:`M555,330 C 500,380 ${PATA[roja]+80},380 ${PATA[roja]},318`,fill:'none',stroke:'#e04848','stroke-width':6,'stroke-linecap':'round'},svg);
+  if(negra) el('path',{d:`M455,330 C 420,375 ${PATA[negra]+60},372 ${PATA[negra]+4},322`,fill:'none',stroke:'#d9d9d9','stroke-width':6,'stroke-linecap':'round'},svg);
+  // transistor
+  el('rect',{x:50,y:60,width:160,height:40,rx:4,fill:'#9aa0a6'},svg); el('circle',{cx:130,cy:80,r:11,fill:'#171a21'},svg);
+  el('rect',{x:50,y:98,width:160,height:120,rx:4,fill:'#2b2f36',stroke:'#555'},svg);
+  tx(svg,130,165,'TIP122',{'text-anchor':'middle','font-size':22,'font-weight':700});
+  for(const [k,x] of Object.entries(PATA)){
+    const g=el('g',{style:'cursor:pointer'},svg);
+    el('rect',{x:x-22,y:218,width:44,height:110,fill:'transparent'},g);
+    el('rect',{x:x-6,y:218,width:12,height:100,fill:(roja===k||negra===k)?'#ffffff':'#c9c6bd'},g);
+    el('rect',{x:x-17,y:330,width:34,height:32,rx:6,fill:'#171a21'},g); tx(g,x,355,k,{'text-anchor':'middle','font-size':26,'font-weight':800});
+    g.addEventListener('click',()=>pone(k));
+  }
+  if(activa) tx(svg,130,40,'Selecciona una pata para la punta '+activa,{'text-anchor':'middle','font-size':17,'font-weight':700,fill:activa==='roja'?'#ff8080':'#e8e6df'});
+  // multímetro
+  el('rect',{x:380,y:20,width:245,height:335,rx:20,fill:'#e0b423',stroke:'#8a6d10','stroke-width':3},svg);
+  el('rect',{x:398,y:38,width:209,height:86,rx:6,fill:'#b9c7a8',stroke:'#4b5a3c','stroke-width':2},svg);
+  const L=lectura();
+  tx(svg,598,104,L.t,{'text-anchor':'end',fill:'#1b2414','font-size':50,'font-family':'monospace','font-weight':700});
+  tx(svg,406,56,dial==='→|'?'DIODO':dial==='Ω'?'Ω':'V DC',{fill:'#1b2414','font-size':14,'font-family':'monospace','font-weight':700});
+  const cx=502, cy=230, dg=el('g',{style:'cursor:pointer'},svg);
+  el('circle',{cx,cy,r:92,fill:'transparent'},dg);
+  el('circle',{cx,cy,r:56,fill:'#2b2b2b',stroke:'#111','stroke-width':3},dg);
+  POS.forEach(k=>{ const a=(ANG[k]-90)*Math.PI/180; tx(dg,cx+80*Math.cos(a),cy+80*Math.sin(a)+7,k,{'text-anchor':'middle',fill:k===dial?'#111':'#5a4a10','font-size':k===dial?24:19,'font-weight':k===dial?800:500}); });
+  const a=(ANG[dial]-90)*Math.PI/180;
+  el('line',{x1:cx,y1:cy,x2:cx+48*Math.cos(a),y2:cy+48*Math.sin(a),stroke:'#f2f2f2','stroke-width':9,'stroke-linecap':'round'},dg);
+  dg.addEventListener('click',()=>{ dial=POS[(POS.indexOf(dial)+1)%POS.length]; act(); });
+  tx(svg,cx,306,'selecciona la perilla para girarla',{'text-anchor':'middle',fill:'#3a2f08','font-size':14});
+  el('circle',{cx:455,cy:330,r:10,fill:'#111'},svg); el('circle',{cx:555,cy:330,r:10,fill:'#c21d1d'},svg);
+  tx(svg,472,335,'COM',{fill:'#3a2f08','font-size':13}); tx(svg,572,335,'V Ω',{fill:'#3a2f08','font-size':13});
+  const N=$('mNota'); N.style.display=L.n?'block':'none'; N.textContent=L.n;
+}
+function act(){ registra(); dibuja(); tabla(); paso(); }
+function pone(p){
+  if(!activa){ $('mPaso').innerHTML='Primero elige una punta: selecciona <span class="k">«Punta roja»</span> o <span class="k">«Punta negra»</span>.'; return; }
+  if(activa==='roja') roja=p; else negra=p;
+  activa=null; $('mRoja').classList.remove('on'); $('mNegra').classList.remove('on'); act();
+}
+$('mRoja').onclick=()=>{ activa='roja'; $('mRoja').classList.add('on'); $('mNegra').classList.remove('on'); dibuja(); };
+$('mNegra').onclick=()=>{ activa='negra'; $('mNegra').classList.add('on'); $('mRoja').classList.remove('on'); dibuja(); };
+$('mSacar').onclick=()=>{ roja=negra=activa=null; $('mRoja').classList.remove('on'); $('mNegra').classList.remove('on'); act(); };
+function carga(){
+  const c=CASOS[ic]; reg={}; roja=negra=activa=null; resp=false; if(ic===0) dial='V⎓';
+  $('mCaso').textContent=`Transistor ${ic+1} de ${CASOS.length}`;
+  $('mPuntos').textContent= ic?`Aciertos: ${aciertos} de ${ic}`:'';
+  $('mFb').className='fb'; $('mFb').innerHTML=''; $('mSig').style.display='none';
+  $('mDx').innerHTML=''; DX.forEach((d,i)=>{ const b=document.createElement('button'); b.className='bt'; b.textContent=d; b.onclick=()=>responde(i); $('mDx').appendChild(b); });
+  act();
+}
+function responde(i){
+  if(resp) return; resp=true; const c=CASOS[ic], ok=i===c.ok; if(ok) aciertos++;
+  [...$('mDx').children].forEach((x,k)=>{ x.disabled=true; if(k===c.ok){x.style.background='var(--ok)';x.style.color='#08131f';x.style.opacity=1;} if(k===i&&!ok){x.style.background='var(--mal)';x.style.opacity=1;} });
+  $('mFb').className='fb '+(ok?'ok':'mal'); $('mFb').innerHTML=(ok?'<b>Correcto.</b> ':`<b>No. Era «${DX[c.ok]}».</b> `)+c.fb;
+  $('mPuntos').textContent=`Aciertos: ${aciertos} de ${ic+1}`;
+  $('mSig').style.display='block'; $('mSig').textContent= ic<CASOS.length-1?'Siguiente transistor →':'Volver a empezar';
+}
+$('mSig').onclick=()=>{ if(ic<CASOS.length-1) ic++; else {ic=0;aciertos=0;} carga(); $('med').scrollIntoView({behavior:'smooth',block:'start'}); };
+carga();
+})();
+
+/* ================= 03 Circuito ================= */
+const M=(function(){
+  const VCC=12, RB=33000, RP=10000, BETA=2500, I0=0.08e-3, PN=5, INOM=PN/12;
+  const lampI=V=> V<=0?0: INOM*Math.pow(V/12,0.55);
+  const lampV=I=> I<=0?0: 12*Math.pow(I/INOM,1/0.55);
+  const vbe=IC=> 1.1+0.08*Math.log10(1+IC/1e-3);
+  const vsat=I=> 0.75+0.15*I;
+  let lo=0,hi=INOM; for(let k=0;k<60;k++){ const m=(lo+hi)/2; if(lampV(m)+vsat(m)<VCC) lo=m; else hi=m; } const ISAT=lo;
+  function calc(x){
+    const Vth=VCC*x, Rth=RP*x*(1-x);
+    let IC=0, IB=0, ICa=0, VBE=0;
+    for(let k=0;k<40;k++){ VBE=vbe(IC); IB=Math.max(0,(Vth-VBE)/(RB+Rth)); ICa=Math.max(0,BETA*(IB-I0)); IC=Math.min(ICa,ISAT); }
+    if(IB<=0){ VBE=Math.min(Vth,1.1); }
+    const sat = ICa>=ISAT;
+    const VCE = sat ? vsat(IC) : VCC-lampV(IC);
+    const estado = IC<0.5e-3 ? 'corte' : sat ? 'sat' : 'activa';
+    return {x,IB,IC,VBE,VCE,Vw:Vth-IB*Rth,VBC:VBE-VCE,estado,G: (IC>0.5e-3 && !sat)? IC/IB : null, Ptr:VCE*IC+VBE*IB, PL:lampV(IC)*IC, VL:lampV(IC)};
+  }
+  return {calc,ISAT,I0,INOM};
+})();
+
+(function(){
+  const s=$('svgCir'), sc=$('svgCurva');
+  const W='#e8e6df';
+  function dibuja(r){
+    s.innerHTML='';
+    const L=(d,w)=>el('path',{d,fill:'none',stroke:W,'stroke-width':w||3},s);
+    L('M30,40 H610'); tx(s,30,28,'+12 V',{'font-size':22,'font-weight':800,fill:'#ff8080'});
+    L('M30,380 H610'); tx(s,30,400,'masa',{'font-size':18,fill:'#a6a49c'});
+    // potenciómetro
+    L('M70,40 V100'); el('rect',{x:54,y:100,width:32,height:180,fill:'#171a21',stroke:'#f4b942','stroke-width':3},s); L('M70,280 V380');
+    tx(s,96,338,'10 kΩ',{'font-size':20,fill:'#f4b942','font-weight':700});
+    const yw=280-180*r.x;
+    el('path',{d:`M114,${yw} l-24,-11 v22 z`,fill:'#f4b942'},s);
+    L(`M114,${yw} H140 V230 H165`);
+    tx(s,98,yw-16,`${f(r.Vw,1)} V`,{'font-size':18,fill:'#f4b942','font-family':'monospace','font-weight':700});
+    // RB
+    el('rect',{x:165,y:218,width:80,height:24,fill:'#171a21',stroke:'#f4b942','stroke-width':3},s); tx(s,205,208,'33 kΩ',{'text-anchor':'middle','font-size':20,fill:'#f4b942','font-weight':700});
+    // amperímetro IB
+    L('M245,230 H268'); el('circle',{cx:292,cy:230,r:24,fill:'#0c0e12',stroke:'#7fd4ff','stroke-width':3},s); tx(s,292,238,'A',{'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#7fd4ff'});
+    tx(s,292,280,'IB',{'text-anchor':'middle','font-size':20,fill:'#7fd4ff','font-weight':700});
+    L('M316,230 H392');
+    // transistor
+    const cx=430,cy=230;
+    el('circle',{cx,cy,r:40,fill:'#171a21',stroke:'#5aa9ff','stroke-width':3},s);
+    L(`M${cx-14},${cy-24} V${cy+24}`,6); L(`M392,${cy} H${cx-14}`);
+    L(`M${cx-14},${cy-10} L${cx+18},${cy-34} V170`);
+    L(`M${cx-14},${cy+10} L${cx+18},${cy+34} V380`);
+    el('path',{d:`M${cx+18},${cy+34} l-13,-3 l6,-10 z`,fill:W},s);
+    tx(s,cx+52,cy+8,'TIP122',{'font-size':20,fill:'#9fd0ff','font-weight':700});
+    // amperímetro IC
+    el('circle',{cx:cx+18,cy:146,r:24,fill:'#0c0e12',stroke:'#7fd4ff','stroke-width':3},s); tx(s,cx+18,154,'A',{'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#7fd4ff'});
+    tx(s,cx+52,154,'IC',{'font-size':20,fill:'#7fd4ff','font-weight':700});
+    L(`M${cx+18},122 V110`);
+    // ampolleta
+    const lx=cx+18, ly=78;
+    L(`M${lx},40 V52`);
+    const k=Math.min(1,r.PL/5), glow=Math.pow(k,1.2);
+    if(glow>0.005) el('circle',{cx:lx,cy:ly,r:30+50*glow,fill:`rgba(255,214,102,${0.12+0.5*glow})`},s);
+    el('circle',{cx:lx,cy:ly,r:26,fill: glow>0.005?`rgb(${150+105*glow},${120+100*glow},${40+50*glow})`:'#2a2f3a',stroke:'#c9c6bd','stroke-width':2.5},s);
+    el('path',{d:`M${lx-12},${ly+3} q12,-16 24,0`,fill:'none',stroke:glow>0.005?'#fff3c4':'#777','stroke-width':3},s);
+    L(`M${lx},${ly+26} V110`);
+  }
+  // curva IC vs IB
+  const PTS=[]; for(let i=0;i<=200;i++){ PTS.push(M.calc(i/200)); }
+  const IBMAX=Math.max(...PTS.map(p=>p.IB))*1.05, ICMAX=M.INOM*1.1;
+  function curva(r){
+    sc.innerHTML='';
+    const x0=80,y0=200,w=530,h=165, X=v=>x0+w*v/IBMAX, Y=v=>y0-h*v/ICMAX;
+    el('line',{x1:x0,y1:y0,x2:x0+w,y2:y0,stroke:'#555'},sc); el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h,stroke:'#555'},sc);
+    for(let v=0;v<=IBMAX*1000+1e-9;v+=0.1){ const xx=X(v/1000); el('line',{x1:xx,y1:y0,x2:xx,y2:y0+6,stroke:'#777'},sc); tx(sc,xx,y0+28,f(v,1),{'text-anchor':'middle','font-size':20,fill:'#a6a49c'}); }
+    for(let v=0;v<=ICMAX;v+=0.2){ const yy=Y(v); el('line',{x1:x0-6,y1:yy,x2:x0,y2:yy,stroke:'#777'},sc); tx(sc,x0-10,yy+7,f(v,1),{'text-anchor':'end','font-size':20,fill:'#a6a49c'}); }
+    tx(sc,x0+w/2,y0+54,'IB (mA)',{'text-anchor':'middle','font-size':20,fill:'#a6a49c','font-weight':700}); tx(sc,x0+8,y0-h+4,'IC (A)',{'font-size':20,fill:'#a6a49c','font-weight':700});
+    el('path',{d:PTS.map((p,i)=>(i?'L':'M')+X(p.IB).toFixed(1)+','+Y(p.IC).toFixed(1)).join(' '),fill:'none',stroke:'#5aa9ff','stroke-width':3},sc);
+    el('circle',{cx:X(r.IB),cy:Y(r.IC),r:8,fill:'#ffd966',stroke:'#111','stroke-width':2},sc);
+  }
+  function upd(){
+    const x=+$('pot').value/100, r=M.calc(x);
+    $('potV').textContent=$('pot').value+' %';
+    $('cIB').textContent= r.IB<1e-6?'0 mA': f(r.IB*1000,2)+' mA';
+    $('cIC').textContent= r.IC<0.5e-3?'0 A': f(r.IC,3)+' A';
+    $('cG').textContent= r.G? Math.round(r.G) : (r.estado==='sat'?'no aplica':'—');
+    $('cP').textContent= f(r.Ptr,2)+' W';
+    $('cVBE').textContent=f(r.VBE,2)+' V'; $('cVCE').textContent=f(r.VCE,2)+' V';
+    $('cPL').textContent= f(r.VL,1)+' V · '+f(r.PL,1)+' W';
+    const est=$('cEst'); est.className='estado '+(r.estado==='corte'?'e-corte':r.estado==='sat'?'e-sat':'e-activa'); est.textContent=r.estado==='corte'?'Corte':r.estado==='sat'?'Saturación':'Zona activa';
+    let t;
+    if(r.estado==='corte') t = r.IB<1e-6 ? '<b>Corte.</b> La tensión del potenciómetro no alcanza para hacer conducir las dos uniones base-emisor en serie del Darlington, que piden cerca de 1,3 V: no hay corriente de base y la ampolleta está apagada.' : '<b>Corte.</b> Ya hay corriente de base, pero se va por las resistencias internas del TIP122. Todavía no alcanza para encender el transistor de salida.';
+    else if(r.estado==='activa') t = `<b>Zona activa.</b> La unión base-emisor está en directa y la base-colector en inversa (V<sub>CE</sub> mayor que V<sub>BE</sub>). Aquí la corriente de colector la decide la base: I<sub>C</sub> ÷ I<sub>B</sub> ≈ ${Math.round(r.G)}.` + (r.Ptr>1.2?` El transistor disipa ${f(r.Ptr,1)} W: sin disipador, el TIP122 aguanta 2 W a 25 °C.`:'');
+    else t = '<b>Saturación.</b> V<sub>CE</sub> cayó bajo V<sub>BE</sub>, así que la unión base-colector también quedó en directa. La corriente de colector ya no la decide la base sino la ampolleta: aunque subas I<sub>B</sub>, I<sub>C</sub> no sube más. El transistor queda como un interruptor cerrado.';
+    $('cTxt').innerHTML=t;
+    dibuja(r); curva(r);
+  }
+  $('pot').addEventListener('input',upd); upd();
+})();
+
+/* ================= 04 Preguntas ================= */
+(function(){
+  const num=s=>{ s=String(s??'').trim().replace(',','.'); return s===''?NaN:Number(s); };
+  // P1: IB de encendido
+  let on=null; for(let i=0;i<=1000;i++){ const r=M.calc(i/1000); if(r.IC>=0.5e-3){ on=r.IB*1000; break; } }
+  $('b1').onclick=()=>{ const v=num($('r1').value), F=$('f1');
+    if(isNaN(v)){ F.innerHTML='<span class="mal">Escribe un número, por ejemplo 0,1.</span>'; return; }
+    if(Math.abs(v-on)<=0.04) F.innerHTML=`<span class="ok"><b>Correcto.</b> Cerca de ${f(on,2)} mA. Esa corriente de base se va por las resistencias internas antes de que el transistor de salida empiece a conducir.</span>`;
+    else F.innerHTML=`<span class="mal">No coincide. Mueve el potenciómetro de a 1 % y mira I<sub>B</sub> justo cuando I<sub>C</sub> deja de ser cero.</span>`; };
+  // P2: ganancia al 50 %
+  const r50=M.calc(0.5), g50=r50.IC/r50.IB; // zona activa
+  $('b2').onclick=()=>{ const v=num($('r2').value), F=$('f2');
+    if(isNaN(v)){ F.innerHTML='<span class="mal">Escribe un número.</span>'; return; }
+    if(Math.abs(v-g50)/g50<=0.05) F.innerHTML=`<span class="ok"><b>Correcto.</b> ${f(r50.IC,3)} A ÷ ${f(r50.IB,6)} A ≈ ${Math.round(g50)}. Una corriente de base mil veces más chica controla la de la ampolleta.</span>`;
+    else if(Math.abs(v-g50/1000)/(g50/1000)<=0.05) F.innerHTML='<span class="mal">Te faltó pasar los miliamperes a amperes: I<sub>B</sub> en mA hay que dividirla por 1000 antes de dividir.</span>';
+    else F.innerHTML='<span class="mal">No coincide. Con el potenciómetro en 50 %, divide I<sub>C</sub> (en A) por I<sub>B</sub> (en A).</span>'; };
+  const mc=(id,fid,ops,ok,fbOk,fbMal)=>{ const box=$(id); ops.forEach((o,i)=>{ const b=document.createElement('button'); b.className='bt'; b.textContent=o; b.onclick=()=>{ [...box.children].forEach((x,k)=>{x.disabled=true; if(k===ok){x.style.background='var(--ok)';x.style.color='#08131f';x.style.opacity=1;} if(k===i&&i!==ok){x.style.background='var(--mal)';x.style.opacity=1;}}); $(fid).innerHTML= i===ok?`<span class="ok"><b>Correcto.</b> ${fbOk}</span>`:`<span class="mal"><b>No.</b> ${Array.isArray(fbMal)?fbMal[i]:fbMal}</span>`; }; box.appendChild(b); }); };
+  const r100=M.calc(1);
+  mc('a3','f3',['Sigue subiendo, porque sube la corriente de base','Se queda igual: la limita la ampolleta','Baja, porque el transistor se calienta'],1,
+    `La corriente de base sube hasta ${f(r100.IB*1000,2)} mA, pero I<sub>C</sub> se queda en ${f(r100.IC,3)} A. El transistor está saturado: ya no amplifica, conecta. Por eso la ganancia I<sub>C</sub> ÷ I<sub>B</sub> solo vale en la zona activa.`,
+    ['Que suba la corriente de base no basta: la proporción I<sub>C</sub> = ganancia × I<sub>B</sub> vale solo en la zona activa. Después del quiebre de la curva la línea queda plana, porque la ampolleta no deja pasar más con 12 V. <b>Repasa:</b> parte 03, lleva el potenciómetro de 50 % a 100 % y mira la lectura I<sub>C</sub> y el punto amarillo en la curva.',null,
+     'La corriente de colector no baja: se queda en el valor que permite la ampolleta. En el simulador, entre la saturación y el 100 % la lectura I<sub>C</sub> no cambia. <b>Repasa:</b> parte 03, lleva el potenciómetro de 50 % a 100 % y mira la lectura I<sub>C</sub> y el tramo plano de la curva.']);
+  mc('a4','f4',['Porque el potenciómetro no llega a 12 V','Porque el Darlington deja casi 1 V entre colector y emisor aun saturado','Porque la resistencia de 33 kΩ se come la tensión'],1,
+    `Saturado, V<sub>CE</sub> queda en ${f(r100.VCE,2)} V y la ampolleta recibe ${f(r100.VL,1)} V. En un Darlington, V<sub>CE</sub> no puede bajar de la tensión base-emisor del segundo transistor, unos 0,65 V, más lo que deja el primero. Un transistor simple saturado deja cerca de 0,2 V.`,
+    ['Con el potenciómetro al 100 % la base recibe todo lo que necesita: el transistor ya está saturado. El potenciómetro está en el circuito de base, no en el de la ampolleta. <b>Repasa:</b> parte 03, con el potenciómetro al 100 % lee V<sub>CE</sub> y «Ampolleta».',null,
+     'La resistencia de 33 kΩ está en el circuito de base, no en el de la ampolleta: por ella pasa solo la corriente de base. La tensión que falta en la ampolleta queda entre colector y emisor. <b>Repasa:</b> parte 03, con el potenciómetro al 100 % lee V<sub>CE</sub> y «Ampolleta»; y la parte 01, dos transistores en Darlington.']);
+  /* figuras de las preguntas */
+  (function(){
+    const G='#a6a49c', A='#5aa9ff', Y='#ffd966', K='#f4b942';
+    const P=[]; for(let i=0;i<=400;i++) P.push(M.calc(i/400));
+    function ejes(s,ibMax,icMax,y0=190){
+      const x0=90,w=500,h=160, X=v=>x0+w*v/ibMax, Yc=v=>y0-h*v/icMax;
+      el('line',{x1:x0,y1:y0,x2:x0+w,y2:y0,stroke:'#777','stroke-width':2},s); el('line',{x1:x0,y1:y0,x2:x0,y2:y0-h,stroke:'#777','stroke-width':2},s);
+      tx(s,x0+w,y0+30,'IB (mA)',{'text-anchor':'end','font-size':18,fill:G,'font-weight':700});
+      tx(s,x0-10,y0-h-8,'IC (A)',{'font-size':18,fill:G,'font-weight':700});
+      const pts=P.filter(p=>p.IB<=ibMax);
+      el('path',{d:pts.map((p,i)=>(i?'L':'M')+X(p.IB).toFixed(1)+','+Yc(p.IC).toFixed(1)).join(' '),fill:'none',stroke:A,'stroke-width':3},s);
+      return {X,Y:Yc,x0,y0,w,h};
+    }
+    const ibTop=Math.max(...P.map(p=>p.IB))*1.04, icTop=M.INOM*1.15;
+    // 1: encendido
+    { const s=$('qf1'); const ibOn=on/1000; const e=ejes(s,ibOn*2.2,icTop*0.35);
+      const xk=e.X(ibOn);
+      el('line',{x1:xk,y1:e.y0,x2:xk,y2:e.y0-e.h+10,stroke:K,'stroke-width':2,'stroke-dasharray':'6 5'},s);
+      el('circle',{cx:xk,cy:e.y0,r:8,fill:Y,stroke:'#111','stroke-width':2},s);
+      tx(s,xk,e.y0+30,'?',{'text-anchor':'middle','font-size':22,'font-weight':800,fill:K});
+      tx(s,xk+14,e.y0-e.h+28,'aquí IC deja de ser 0:',{'font-size':16,fill:K});
+      tx(s,xk+14,e.y0-e.h+48,'la ampolleta recién enciende',{'font-size':16,fill:K});
+      tx(s,e.x0+8,e.y0-10,'IC = 0 (corte)',{'font-size':15,fill:G}); }
+    // 2: punto al 50 %
+    { const s=$('qf2'); const e=ejes(s,ibTop,icTop); const x=e.X(r50.IB), y=e.Y(r50.IC);
+      el('path',{d:`M${e.x0},${y} H${x} V${e.y0}`,fill:'none',stroke:K,'stroke-width':2,'stroke-dasharray':'6 5'},s);
+      el('circle',{cx:x,cy:y,r:8,fill:Y,stroke:'#111','stroke-width':2},s);
+      tx(s,x+14,y+6,'potenciómetro en 50 %',{'font-size':16,fill:K});
+      tx(s,e.x0-8,y+6,'IC',{'text-anchor':'end','font-size':16,fill:K,'font-weight':700});
+      tx(s,x,e.y0+30,'IB',{'text-anchor':'middle','font-size':16,fill:K,'font-weight':700});
+      tx(s,e.x0+e.w,e.y0-e.h+6,'ganancia = IC ÷ IB (las dos en A)',{'text-anchor':'end','font-size':16,fill:G}); }
+    // 3: del máximo al 100 %
+    { const s=$('qf3'); const e=ejes(s,ibTop,icTop,222); const sat=P.find(p=>p.estado==='sat')||r100;
+      const xs=e.X(sat.IB), ys=e.Y(sat.IC), x1=e.X(r100.IB), y1=e.Y(r100.IC);
+      el('circle',{cx:xs,cy:ys,r:7,fill:'none',stroke:K,'stroke-width':2.5},s);
+      tx(s,xs-14,ys+6,'ampolleta al máximo',{'text-anchor':'end','font-size':15,fill:K});
+      el('path',{d:`M${xs},${ys-30} H${x1-6}`,stroke:K,'stroke-width':2.5,fill:'none'},s);
+      el('path',{d:`M${x1-2},${ys-30} l-12,-6 v12 z`,fill:K},s);
+      tx(s,x1,ys-42,'sigues subiendo el potenciómetro',{'text-anchor':'end','font-size':15,fill:K});
+      el('circle',{cx:x1,cy:y1,r:8,fill:Y,stroke:'#111','stroke-width':2},s);
+      tx(s,x1,y1+30,'100 %: IC = ?',{'text-anchor':'end','font-size':16,fill:K,'font-weight':700}); }
+    // 4: reparto de los 12 V
+    { const s=$('qf4'); const L=(d,c,w)=>el('path',{d,fill:'none',stroke:c||'#e8e6df','stroke-width':w||3},s);
+      L('M60,30 H360'); tx(s,60,22,'+12 V',{'font-size':18,'font-weight':800,fill:'#ff8080'});
+      L('M60,240 H360'); tx(s,60,258,'masa',{'font-size':16,fill:G});
+      L('M210,30 V52'); el('circle',{cx:210,cy:76,r:24,fill:'#2a2f3a',stroke:'#c9c6bd','stroke-width':2.5},s); el('path',{d:'M198,79 q12,-15 24,0',fill:'none',stroke:'#c9c6bd','stroke-width':3},s); L('M210,100 V128');
+      tx(s,170,82,'ampolleta',{'text-anchor':'end','font-size':16,fill:G});
+      const cx=196,cy=172; el('circle',{cx,cy,r:32,fill:'#171a21',stroke:A,'stroke-width':2.5},s);
+      L(`M${cx-12},${cy-20} V${cy+20}`,null,5); L(`M120,${cy} H${cx-12}`); L(`M${cx-12},${cy-8} L${cx+14},${cy-28} V128`); L(`M${cx-12},${cy+8} L${cx+14},${cy+28} V240`);
+      el('path',{d:`M${cx+14},${cy+28} l-12,-2 l5,-9 z`,fill:'#e8e6df'},s);
+      tx(s,118,cy-10,'base:',{'text-anchor':'end','font-size':15,fill:G}); tx(s,118,cy+10,'saturado',{'text-anchor':'end','font-size':15,fill:K,'font-weight':700});
+      tx(s,cx-40,cy+50,'TIP122',{'text-anchor':'end','font-size':15,fill:'#9fd0ff','font-weight':700});
+      // voltímetros
+      const vm=(x,y,lab,val)=>{ el('rect',{x,y,width:150,height:40,rx:6,fill:'#b9c7a8',stroke:'#4b5a3c','stroke-width':2},s); tx(s,x+140,y+29,val,{'text-anchor':'end','font-size':22,'font-weight':800,fill:'#1b2414','font-family':'monospace'}); tx(s,x+75,y+60,lab,{'text-anchor':'middle','font-size':15,fill:G}); };
+      L('M210,52 H300 V60','#7fd4ff',1.5); L('M210,128 H300 V100','#7fd4ff',1.5);
+      vm(300,60,'sobre la ampolleta','? V');
+      L('M210,140 H440 V150','#7fd4ff',1.5); L('M210,222 H440 V190','#7fd4ff',1.5);
+      vm(440,150,'VCE, colector-emisor','? V');
+      el('path',{d:'M600,30 H612 V240 H600',fill:'none',stroke:K,'stroke-width':2},s);
+      tx(s,622,140,'12 V',{'font-size':16,fill:K,'font-weight':700,transform:'rotate(90 622 140)','text-anchor':'middle'}); }
+  })();
+})();
+</script>
+<style>body{padding-bottom:30px}</style>
+<div class="autVis" style="position:fixed;left:0;right:0;bottom:0;z-index:40;font:11px/1.35 system-ui,sans-serif;text-align:center;padding:4px 10px;background:rgba(15,17,21,.88);color:#d8d6cf">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>
