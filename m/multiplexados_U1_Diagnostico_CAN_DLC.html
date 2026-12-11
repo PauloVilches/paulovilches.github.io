@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagnóstico de red CAN en el DLC</title>
+<style>
+:root{
+  --bg:#0d1117; --sf:#161b22; --sf2:#1d242e; --sf3:#262f3a;
+  --tx:#e9eef4; --tx2:#a3b1c2; --tx3:#6e7d8e;
+  --ln:#2a3441; --ln2:#3a4655;
+  --ac:#54a8ff; --ac2:#1c6fd4;
+  --ok:#3fc46f; --okb:#0f2d1c; --no:#e5484d; --nob:#331316;
+  --wr:#e8a30c; --wrb:#332608;
+  --scr:#0a1a0f; --th:#5ef08a; --tl:#f0a35e; --td:#4aa8f0;
+}
+[data-t="claro"]{
+  --bg:#f2f5f9; --sf:#fff; --sf2:#eaeff5; --sf3:#dde5ee;
+  --tx:#131c26; --tx2:#42566b; --tx3:#76889b;
+  --ln:#d3dce6; --ln2:#b9c6d5;
+  --okb:#e2f6ea; --nob:#fdeaeb; --wrb:#fdf3de;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--tx); font-size:17px; line-height:1.55;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; padding-bottom:70px}
+.w{max-width:680px; margin:0 auto; padding:0 15px}
+header{position:sticky; top:0; z-index:40; background:var(--sf); border-bottom:1px solid var(--ln);
+  padding:9px 15px; display:flex; align-items:center; gap:10px}
+header .id{font-weight:700; font-size:.83rem}
+header .id i{color:var(--tx3); font-style:normal; font-weight:500}
+header .sp{flex:1}
+.mk{font-size:.8rem; color:var(--tx3); white-space:nowrap}
+.mk b{font-size:1.15rem; color:var(--ac)}
+.tm{background:var(--sf2); border:1px solid var(--ln2); color:var(--tx2); border-radius:7px;
+    padding:5px 9px; font-size:.75rem; cursor:pointer; font-family:inherit}
+#bar{height:3px; background:var(--ac); width:0; transition:width .25s}
+
+.hero{padding:26px 0 20px; border-bottom:1px solid var(--ln); margin-bottom:24px}
+.hero .eb{color:var(--ac); font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase}
+.hero h1{font-size:1.75rem; line-height:1.15; margin:.3em 0; letter-spacing:-.02em}
+.hero p{color:var(--tx2); margin:0}
+.tag{display:inline-block; background:var(--sf2); border:1px solid var(--ln); border-radius:20px;
+     padding:4px 11px; font-size:.75rem; color:var(--tx2); margin:12px 6px 0 0}
+section{margin-bottom:38px; scroll-margin-top:60px}
+h2{font-size:1.26rem; margin:0 0 4px; display:flex; gap:10px; align-items:baseline; line-height:1.25}
+h2 .n{flex:none; background:var(--ac2); color:#fff; font-size:.72rem; font-weight:800; border-radius:6px; padding:3px 8px}
+.lead{color:var(--tx2); margin:0 0 16px; font-size:.96rem}
+h3{font-size:1rem; margin:22px 0 8px}
+p{margin:0 0 12px}
+.chico{font-size:.85rem; color:var(--tx3)}
+.card{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:16px; margin:13px 0}
+.nota{border-left:3px solid var(--ac); background:var(--sf2); padding:12px 14px; border-radius:0 8px 8px 0; margin:14px 0; font-size:.93rem}
+.nota.w{border-left-color:var(--wr); background:var(--wrb)}
+.nota.d{border-left-color:var(--no); background:var(--nob)}
+.pane{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:12px; margin:14px 0}
+.pane svg{width:100%; height:auto; display:block; touch-action:manipulation}
+
+/* conector DLC */
+.pin rect{fill:var(--sf3); stroke:var(--ln2); stroke-width:1; cursor:pointer; transition:.12s}
+.pin text{fill:var(--tx2); font-size:7px; font-weight:700; text-anchor:middle; pointer-events:none}
+.pin.sel rect{fill:var(--ac2); stroke:var(--ac)}
+.pin.sel text{fill:#fff}
+.pin.norm rect{fill:#1d3a2a; stroke:#3fc46f}
+.pin.norm text{fill:#7ee0a0}
+.pin.can rect{fill:#2a2340; stroke:#a07af0}
+.pin.can text{fill:#c8b0ff}
+.shell{fill:none; stroke:var(--ln2); stroke-width:2}
+
+/* chips */
+.chips{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0}
+.chips button{flex:1; min-width:74px; min-height:42px; background:var(--sf2); border:1px solid var(--ln);
+  border-radius:9px; color:var(--tx2); font:inherit; font-size:.83rem; font-weight:600; cursor:pointer; padding:8px 6px}
+.chips button.on{background:var(--ac2); border-color:var(--ac); color:#fff}
+
+/* osciloscopio */
+.scope{background:var(--scr); border:2px solid #1e3a28; border-radius:9px; padding:8px; margin:10px 0}
+.scope svg{display:block; width:100%; height:auto}
+.grid{stroke:#17361f; stroke-width:.5}
+.grid.mid{stroke:#255c36; stroke-width:.9}
+.wH{fill:none; stroke:var(--th); stroke-width:1.7}
+.wL{fill:none; stroke:var(--tl); stroke-width:1.7}
+.wD{fill:none; stroke:var(--td); stroke-width:1.5}
+.slbl{font-size:5.5px; fill:#4a8f5f}
+.leg{display:flex; gap:14px; flex-wrap:wrap; font-size:.76rem; color:var(--tx3); margin-top:6px}
+.leg i{display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:5px; vertical-align:middle}
+.readout{display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; margin:10px 0}
+.ro{background:var(--sf2); border:1px solid var(--ln); border-radius:8px; padding:9px 10px}
+.ro .k{font-size:.64rem; text-transform:uppercase; letter-spacing:.08em; color:var(--tx3); font-weight:700}
+.ro .v{font-size:1.05rem; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace; margin-top:2px}
+.ro.a .v{color:var(--ac)} .ro.g .v{color:var(--ok)} .ro.w .v{color:var(--wr)} .ro.r .v{color:var(--no)}
+
+/* pasos */
+.paso{border:1px solid var(--ln); border-radius:10px; background:var(--sf); margin-bottom:8px; overflow:hidden}
+.paso>button{width:100%; display:flex; align-items:center; gap:12px; background:none; border:0;
+  color:var(--tx); font:inherit; padding:13px 14px; text-align:left; cursor:pointer}
+.paso .nu{flex:none; width:32px; height:32px; border-radius:8px; display:grid; place-items:center;
+  font-weight:800; background:var(--sf3); color:var(--ac)}
+.paso .tt{flex:1; font-weight:700; font-size:.97rem; line-height:1.2}
+.paso .tt span{display:block; font-weight:400; font-size:.8rem; color:var(--tx3); margin-top:2px}
+.paso .fl{color:var(--tx3); transition:transform .2s}
+.paso.op .fl{transform:rotate(90deg)}
+.paso .bd{display:none; padding:0 14px 15px; border-top:1px solid var(--ln); font-size:.93rem}
+.paso.op .bd{display:block}
+.paso .bd p{margin:11px 0 0}
+.est{display:inline-block; font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px; margin-top:10px}
+.e-on{background:var(--okb); color:var(--ok); border:1px solid var(--ok)}
+.e-off{background:var(--nob); color:var(--no); border:1px solid var(--no)}
+
+/* ejercicios */
+.ej{background:var(--sf); border:1px solid var(--ln); border-radius:11px; padding:16px; margin:13px 0}
+.ej .cab{display:flex; gap:8px; align-items:center; margin-bottom:10px}
+.ej .cab .t{font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ac); flex:1}
+.ej .cab .p2{font-size:.72rem; color:var(--tx3)}
+.ej .q{margin-bottom:13px; font-size:.97rem}
+.ops{display:flex; flex-direction:column; gap:8px}
+.op{display:flex; gap:11px; align-items:flex-start; width:100%; text-align:left;
+  background:var(--sf2); border:1px solid var(--ln); border-radius:9px; padding:13px 14px;
+  font:inherit; font-size:.93rem; color:var(--tx); cursor:pointer; min-height:46px}
+.op .k{flex:none; font-weight:800; color:var(--tx3); min-width:1.1em}
+.op.ok{background:var(--okb); border-color:var(--ok)} .op.ok .k{color:var(--ok)}
+.op.no{background:var(--nob); border-color:var(--no)} .op.no .k{color:var(--no)}
+.fb{display:none; margin-top:12px; padding:12px 14px; border-radius:9px; font-size:.91rem; border:1px solid var(--ln)}
+.fb.on{display:block}
+.fb.b{background:var(--okb); border-color:var(--ok)}
+.fb.m{background:var(--nob); border-color:var(--no)}
+.fb .lb{display:block; font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+.fb.b .lb{color:var(--ok)} .fb.m .lb{color:var(--no)}
+.disp{background:#101a12; border:2px solid #24382a; border-radius:10px; padding:14px;
+  font-family:ui-monospace,Menlo,Consolas,monospace; text-align:center; margin:12px 0}
+.disp .v{font-size:2rem; font-weight:700; color:#5ef08a; letter-spacing:.04em; line-height:1.1}
+.disp .u{font-size:.72rem; color:#4a8f5f; letter-spacing:.2em; text-transform:uppercase; margin-top:3px}
+.tw{overflow-x:auto; margin:14px 0; border:1px solid var(--ln); border-radius:10px}
+table{border-collapse:collapse; width:100%; font-size:.87rem}
+th{background:var(--sf2); text-align:left; padding:10px 12px; font-size:.67rem; letter-spacing:.07em;
+   text-transform:uppercase; color:var(--tx3); border-bottom:1px solid var(--ln)}
+td{padding:10px 12px; border-bottom:1px solid var(--ln); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace}
+.pasos-l{list-style:none; padding:0; margin:0; counter-reset:p}
+.pasos-l li{counter-increment:p; position:relative; padding-left:36px; margin-bottom:11px}
+.pasos-l li::before{content:counter(p); position:absolute; left:0; top:1px; width:25px; height:25px;
+  background:var(--ac2); color:#fff; border-radius:7px; display:grid; place-items:center; font-size:.8rem; font-weight:800}
+footer{border-top:1px solid var(--ln); margin-top:34px; padding-top:16px; color:var(--tx3); font-size:.8rem}
+.done{background:var(--sf); border:2px solid var(--ac); border-radius:11px; padding:18px; margin-top:16px; text-align:center}
+.done .big{font-size:2.2rem; font-weight:800; color:var(--ac)}
+.fig{background:var(--sf); border:1px solid var(--ln); border-radius:10px; padding:8px; margin:0 0 12px}
+.fig svg{display:block; width:100%; max-width:520px; height:auto; margin:0 auto}
+@media(max-width:640px){ body{font-size:16px} .hero h1{font-size:1.5rem} }
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body>
+
+<header>
+  <div class="id"><i>· Unidad 1</i></div>
+  <div class="sp"></div>
+  <div class="mk"><b id="pt">0</b>/<span id="tot">0</span></div>
+  <button class="tm" id="tm">☀</button>
+</header>
+<div id="bar"></div>
+
+<div class="w">
+
+<div class="hero">
+  <div class="eb">Fallas en redes de comunicación</div>
+  <h1>Diagnóstico de red CAN en el conector DLC</h1>
+  <p>Qué mide cada terminal, en qué orden se mide, y qué significa cada lectura antes de tocar un solo cable del vehículo.</p>
+  <div>
+    <span class="tag">Sistemas Multiplexados</span>
+    <span class="tag">Criterios 1.1.4 · 1.1.5 · 1.1.7</span>
+    <span class="tag">Preparación · sin nota</span>
+  </div>
+</div>
+
+<!-- ============================ 1 -->
+<section id="s1">
+  <h2><span class="n">01</span> El conector de 16 terminales</h2>
+  <p class="lead">Norma SAE J1962. Siete terminales son iguales en todo vehículo; el resto queda a criterio del fabricante. <b>Selecciona cualquier terminal</b> para ver su función.</p>
+
+  <div class="pane">
+    <svg viewBox="0 0 320 130" id="dlc" role="img" aria-label="Conector DLC de 16 terminales">
+      <path class="shell" d="M14 22 L306 22 L306 74 L266 74 L266 96 L54 96 L54 74 L14 74 Z"/>
+      <g id="pines"></g>
+      <text x="160" y="116" style="font-size:8px;fill:var(--tx3);text-anchor:middle">fila superior 1 a 8 · fila inferior 9 a 16</text>
+    </svg>
+  </div>
+  <div class="readout"><div class="ro a" style="grid-column:1/-1">
+    <div class="k">Terminal seleccionado</div>
+    <div class="v" id="pininfo" style="font-size:.95rem;font-family:inherit;font-weight:600">Selecciona un terminal</div>
+  </div></div>
+
+  <div class="nota w">
+    <b>Los que no debes suponer.</b> Los terminales <b>1, 3, 8, 9, 11, 12 y 13</b> dependen del fabricante y pueden llevar otras redes. En un vehículo con módulo de enlace pueden no ser la red que buscas. Consulta siempre el diagrama eléctrico del vehículo antes de conectar.
+  </div>
+
+  <div class="ej">
+    <div class="cab"><span class="t">Ejercicio 1</span><span class="p2">1 punto</span></div>
+    <div class="fig" data-fig="e1"></div>
+    <div class="q">Vas a medir la señal CAN de alta velocidad con osciloscopio. ¿Dónde conectas las puntas y la masa?</div>
+    <div class="ops" data-g="e1" data-ok="1">
+      <button class="op" data-i="0"><span class="k">A</span><span>Canal A en 2, canal B en 10, masa en 16.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Canal A en 6, canal B en 14, masa en 4.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Canal A en 7, canal B en 15, masa en 5.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Canal A en 16, canal B en 4, masa en 5.</span></button>
+    </div>
+    <div class="fb" data-f="e1"><span class="lb"></span><b>B.</b> El 6 es CAN High y el 14 es CAN Low, según ISO 15765-4. La masa de las sondas va al terminal 4, masa de carrocería. El 2 y el 10 son J1850, de vehículos anteriores a la obligatoriedad de CAN; el 7 y el 15 son línea K y línea L.<br><b>Para repasar:</b> bloque 01: selecciona los terminales 4, 6 y 14 del conector para ver su función.</div>
+  </div>
+</section>
+
+<!-- ============================ 2 -->
+<section id="s2">
+  <h2><span class="n">02</span> El orden importa</h2>
+  <p class="lead">Nueve pasos. El orden no es capricho: cada uno descarta una causa y sin él la medición siguiente no significa nada. Selecciona cada paso para ver qué se mide y qué debe salir.</p>
+  <div id="pasos"></div>
+
+  <div class="nota d">
+    <b>Dos que no se saltan.</b> La resistencia se mide <b>siempre con el contacto cortado</b>: sobre un circuito energizado el valor no tiene sentido y puedes dañar el instrumento. Y si la batería está bajo 11,5 V, no sigas: toda medición posterior queda falseada y el diagnóstico no vale.
+  </div>
+</section>
+
+<!-- ============================ 3 -->
+<section id="s3">
+  <h2><span class="n">03</span> La medición que más dice</h2>
+  <p class="lead">Resistencia entre el terminal 6 y el 14, con el contacto cortado y los módulos en reposo. La red lleva dos resistencias terminadoras de 120 Ω, una en cada extremo, y el instrumento las ve en paralelo.</p>
+
+  <div class="card" style="text-align:center">
+    <div style="font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.05rem; color:var(--tx2)">
+      120 Ω ∥ 120 Ω = <b style="color:var(--ac)">60 Ω</b>
+    </div>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Lectura</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td class="c" style="color:var(--ok)">60 Ω</td><td>Correcto. Las dos terminadoras están presentes y la línea tiene continuidad.</td></tr>
+      <tr><td class="c" style="color:var(--wr)">120 Ω</td><td>Falta una terminadora, o el tramo que la contiene está abierto.</td></tr>
+      <tr><td class="c" style="color:var(--no)">menos de 50 Ω</td><td>Hay una terminadora de más, o cortocircuito entre CAN High y CAN Low.</td></tr>
+      <tr><td class="c" style="color:var(--no)">OL</td><td>Circuito abierto: una de las dos líneas está cortada entre el conector y la red.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div id="lect"></div>
+</section>
+
+<!-- ============================ 4 -->
+<section id="s4">
+  <h2><span class="n">04</span> Reconocer la falla en pantalla</h2>
+  <p class="lead">Canal A en el 6, canal B en el 14, masa en el 4. Cambia la falla y observa qué le pasa a cada traza y al diferencial.</p>
+
+  <div class="chips" id="fallas"></div>
+  <div class="scope"><svg viewBox="0 0 320 170" id="sc"></svg></div>
+  <div class="leg">
+    <span><i style="background:var(--th)"></i>CAN High (6)</span>
+    <span><i style="background:var(--tl)"></i>CAN Low (14)</span>
+    <span><i style="background:var(--td)"></i>Diferencial A−B</span>
+  </div>
+  <div class="readout" id="ro"></div>
+  <div class="card" id="ftxt" style="font-size:.93rem"></div>
+
+  <div class="nota">
+    <b>Por qué la traza azul es la que diagnostica.</b> La amplitud diferencial es lo que interpreta el transceptor de cada módulo: 0 V en estado recesivo y 2 V en dominante. Un diferencial bajo 1,5 V indica problema de terminación o alta resistencia en el arnés, aunque la comunicación todavía funcione y el escáner conecte.
+  </div>
+</section>
+
+<div class="r13" style="margin:16px 0;padding:12px 14px;border:1px solid rgba(128,128,128,.45);border-radius:10px"><h3 style="margin-top:0">Los cuatro tipos de falla en la red CAN</h3><p>Las líneas CAN son circuitos eléctricos y fallan de las mismas cuatro maneras que cualquier otro. Así se reconoce cada una desde el DLC.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem"><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Tipo de falla</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Ejemplo</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Cómo se reconoce al medir</th></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Circuito abierto</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Cable de CAN High o CAN Low cortado; conector de un módulo suelto</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Entre los terminales 6 y 14, con el contacto cortado: 120 Ω si el corte deja afuera una terminadora. Los módulos del otro lado del corte no comunican</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Cortocircuito a positivo</b> (+B)</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">CAN High o CAN Low pelado que toca un cable de alimentación</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Con contacto: la línea afectada queda clavada en tensión de batería y no conmuta en el osciloscopio</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Cortocircuito a masa</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Línea pelada que toca la carrocería</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Con el contacto cortado: pocos ohm entre esa línea (6 o 14) y el terminal 4. Con contacto: la traza queda en 0 V</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Circuito resistivo</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Terminal sulfatado o pin abierto a medias en un conector de la red</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Entre 6 y 14: más de 60 Ω sin llegar a 120 Ω. En el osciloscopio: diferencial más bajo que 2 V o flancos deformados, aunque el escáner todavía conecte</td></tr></table></div></div>
+<!-- ============================ 5 -->
+<section id="s5">
+  <h2><span class="n">05</span> Casos</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Las dos resistencias de 120 Ω son como dos tapones en los extremos de una cañería larga: con los dos puestos, mides 60 Ω; si falta uno, mides 120 Ω. Y CAN High y CAN Low son como dos personas cargando un tronco: cuando una sube, la otra baja. El mensaje está en la diferencia entre las dos. Si llueve, a las dos les cae la misma agua y la diferencia no cambia: por eso la red aguanta el ruido.</div></div>
+
+  <div id="casos"></div>
+</section>
+
+<!-- ============================ 6 -->
+<section id="s6">
+  <h2><span class="n">06</span> Antes de la actividad</h2>
+  <div class="card">
+    <ol class="pasos-l">
+      <li><b>6 es CAN High, 14 es CAN Low, 4 es masa de carrocería, 16 es positivo permanente.</b> Todo lo demás se consulta en el diagrama del vehículo.</li>
+      <li>Se parte por la <b>batería</b> y las <b>masas</b>. Sin eso, ninguna medición posterior es válida.</li>
+      <li><b>60 Ω entre 6 y 14</b>, con contacto cortado. Es la medición que más información entrega por sí sola.</li>
+      <li>Con contacto puesto, ambas líneas en torno a <b>2,5 V</b>. En dominante, CAN High sube a 3,5 V y CAN Low baja a 1,5 V.</li>
+      <li>La <b>amplitud diferencial</b> debe ser 2 V en dominante. Bajo 1,5 V hay problema aunque el sistema comunique.</li>
+      <li>Los valores de esta guía son de norma. El criterio 1.1.5 exige compararlos con el <b>manual del fabricante</b> del vehículo: un valor sin fuente se considera no entregado.</li>
+    </ol>
+  </div>
+  <div class="done" id="done" style="display:none">
+    <div class="big" id="fin">0/0</div>
+    <p class="chico" id="finmsg" style="margin:8px 0 0"></p>
+  </div>
+</section>
+
+<footer>
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Sistemas Multiplexados de Seguridad y Confortabilidad · Unidad 1<br>
+  Mecánica y Electromovilidad Automotriz · Material de preparación, sin calificación.
+</footer>
+</div>
+
+<script>
+/* ================= conector DLC ================= */
+const PINES = {
+ 1:['Reservado al fabricante','man'], 2:['J1850 Bus +','otr'], 3:['Reservado al fabricante','man'],
+ 4:['Masa de carrocería','norm'], 5:['Masa de señal','norm'], 6:['CAN High — ISO 15765-4','can'],
+ 7:['Línea K — ISO 9141-2 y KWP2000','otr'], 8:['Reservado al fabricante','man'],
+ 9:['Reservado al fabricante','man'], 10:['J1850 Bus −','otr'], 11:['Reservado al fabricante','man'],
+ 12:['Reservado al fabricante','man'], 13:['Reservado al fabricante','man'],
+ 14:['CAN Low — ISO 15765-4','can'], 15:['Línea L — ISO 9141-2, en desuso','otr'],
+ 16:['Positivo permanente de batería','norm']
+};
+const GP = document.getElementById('pines');
+for(let i=1;i<=16;i++){
+  const sup = i<=8;
+  const x = sup ? 22 + (i-1)*34 : 22 + (i-9)*34;
+  const y = sup ? 30 : 56;
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','pin ' + (PINES[i][1]==='norm'?'norm':PINES[i][1]==='can'?'can':''));
+  g.dataset.p = i;
+  g.innerHTML = `<rect x="${x}" y="${y}" width="26" height="18" rx="2"/><text x="${x+13}" y="${y+12}">${i}</text>`;
+  g.addEventListener('click',()=>{
+    document.querySelectorAll('.pin').forEach(p=>p.classList.remove('sel'));
+    g.classList.add('sel');
+    document.getElementById('pininfo').innerHTML = `<b>Terminal ${i}</b> — ${PINES[i][0]}`;
+  });
+  GP.appendChild(g);
+}
+
+/* ================= pasos ================= */
+const PASOS = [
+ {t:'Estado de la batería', s:'terminal 16 contra 4', on:false,
+  d:['Con el contacto cortado, mide tensión entre el terminal 16 y el terminal 4.',
+     '<b>Esperado: 12,0 a 12,6 V.</b> Bajo 11,5 V no continúes: toda medición posterior queda falseada y el diagnóstico no es válido.']},
+ {t:'Masas del conector', s:'terminal 4 y terminal 5', on:true,
+  d:['Con contacto puesto, mide la caída de tensión eléctrica entre el terminal 4 y una masa limpia de carrocería. Repite entre el terminal 5 y el 4.',
+     '<b>Esperado: 0,1 V como máximo</b> contra carrocería, y prácticamente 0 V entre el 5 y el 4. Una masa con alta resistencia desplaza todas las tensiones de la red y produce fallas intermitentes difíciles de ubicar.']},
+ {t:'Resistencia de la red', s:'terminal 6 a 14 · sin contacto', on:false,
+  d:['Corta el contacto y espera a que los módulos entren en reposo. Mide resistencia entre el terminal 6 y el 14.',
+     'Es la medición que más información entrega por sí sola. <b>Esperado: 60 Ω</b>, las dos terminadoras de 120 Ω vistas en paralelo. El detalle de cada lectura está en el bloque 03.']},
+ {t:'Aislación', s:'6 y 14 contra masa y contra 16 · sin contacto', on:false,
+  d:['Con el contacto cortado, mide resistencia del terminal 6 a masa, del 14 a masa, y de cada uno al terminal 16.',
+     '<b>Esperado: resistencia alta en las cuatro mediciones.</b> Un valor bajo indica cortocircuito y te dice de inmediato cuál línea está comprometida y contra qué: masa o positivo.']},
+ {t:'Tensión en reposo', s:'6 y 14 contra 4 · con contacto', on:true,
+  d:['Pon contacto sin arrancar y mide tensión continua en los terminales 6 y 14, siempre respecto del 4.',
+     '<b>Esperado: ambas líneas en torno a 2,5 V.</b> Con la red transmitiendo el multímetro promedia, así que verás CAN High algo por encima y CAN Low algo por debajo. Una línea clavada en 0 V o en tensión de batería confirma el cortocircuito que localizaste en el paso anterior.']},
+ {t:'Forma de onda', s:'osciloscopio en 6 y 14', on:true,
+  d:['Canal A en el terminal 6, canal B en el 14, masa de las sondas en el 4. Ajusta 2 V por división y entre 50 y 200 µs por división.',
+     '<b>Esperado: dos trazas espejo que se cruzan en 2,5 V.</b> En estado dominante CAN High sube a 3,5 V y CAN Low baja a 1,5 V. La simetría es el indicador visual más rápido de que la red está en buen estado.']},
+ {t:'Señal diferencial', s:'función matemática A − B', on:true,
+  d:['Activa la función matemática del osciloscopio y resta el canal B al canal A. Esta traza es la que realmente diagnostica, porque es la que interpreta el transceptor de cada módulo.',
+     '<b>Esperado: 0 V en recesivo y 2 V en dominante.</b> Una amplitud diferencial inferior a 1,5 V indica problema de terminación o alta resistencia en el arnés, aunque la comunicación todavía funcione.']},
+ {t:'Identificar la falla', s:'por su forma de onda', on:true,
+  d:['Con la forma de onda a la vista, cada falla tiene una firma distinta: línea clavada en alto o en bajo, trazas superpuestas, diferencial plano, sobreoscilación en los flancos.',
+     'El bloque 04 de este material te deja practicar cada una.']},
+ {t:'Contrastar con el manual', s:'criterio 1.1.5', on:false,
+  d:['Los valores de esta guía son los de la norma y sirven como referencia de trabajo.',
+     'El criterio 1.1.5 exige comparar lo medido con lo que indica <b>el fabricante para ese vehículo</b>: busca el diagrama eléctrico por número de VIN y registra de dónde obtuviste cada valor de referencia. <b>Un valor sin fuente se considera no entregado.</b>']}
+];
+const CP = document.getElementById('pasos');
+PASOS.forEach((p,i)=>{
+  const d = document.createElement('div'); d.className='paso';
+  d.innerHTML = `<button type="button"><span class="nu">${i+1}</span>
+    <span class="tt">${p.t}<span>${p.s}</span></span><span class="fl">&#9656;</span></button>
+    <div class="bd">${p.d.map(x=>`<p>${x}</p>`).join('')}
+    <span class="est ${p.on?'e-on':'e-off'}">${p.on?'Con contacto puesto':'Con contacto cortado'}</span></div>`;
+  d.querySelector('button').onclick = ()=>d.classList.toggle('op');
+  CP.appendChild(d);
+});
+
+/* ================= lecturas de resistencia ================= */
+const LECT = [
+ {v:'59.4', u:'Ω · contacto cortado', q:'Resistencia medida entre el terminal 6 y el 14.',
+  ops:['Falta una terminadora','Correcto: las dos terminadoras presentes y línea con continuidad','Cortocircuito entre CAN High y CAN Low','Línea abierta'], ok:1,
+  fb:'59,4 Ω es 60 Ω dentro de tolerancia. Las dos resistencias de 120 Ω están presentes y la línea tiene continuidad entre el conector y la red.'},
+ {v:'121.8', u:'Ω · contacto cortado', q:'Resistencia medida entre el terminal 6 y el 14.',
+  ops:['Correcto','Falta una terminadora, o el tramo que la contiene está abierto','Hay una terminadora de más','La batería está baja'], ok:1,
+  fb:'Solo se está viendo una resistencia de 120 Ω. O falta la segunda terminadora, o el tramo de red que la contiene está abierto. El sistema puede seguir comunicando con errores intermitentes, sobre todo al calentarse.'},
+ {v:'OL', u:'Ω · circuito abierto', q:'Resistencia medida entre el terminal 6 y el 14.',
+  ops:['Red en buen estado','Cortocircuito entre las dos líneas','Una de las dos líneas está cortada entre el conector y la red','Sobran terminadoras'], ok:2,
+  fb:'OL es circuito abierto: no hay camino entre el 6 y el 14. Una de las dos líneas está cortada. Ahora corresponde medir continuidad de cada línea por separado, desde el conector hacia los módulos, para ubicar el punto de corte.'},
+ {v:'0.6', u:'Ω · contacto cortado', q:'Resistencia medida entre el terminal 6 y el 14.',
+  ops:['Cortocircuito entre CAN High y CAN Low','Correcto para una red de dos módulos','Falta una terminadora','Masa con alta resistencia'], ok:0,
+  fb:'Prácticamente cero ohm entre las dos líneas: están unidas. Es un cortocircuito entre CAN High y CAN Low, y la red queda muerta. Con el osciloscopio verías las dos trazas idénticas y superpuestas, y el diferencial plano.'}
+];
+const CL = document.getElementById('lect');
+LECT.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='ej';
+  d.innerHTML=`<div class="cab"><span class="t">Lectura ${i+1}</span><span class="p2">1 punto</span></div>
+    <div class="disp"><div class="v">${c.v}</div><div class="u">${c.u}</div></div>
+    <div class="q">${c.q}</div>
+    <div class="ops" data-g="l${i}" data-ok="${c.ok}">
+      ${c.ops.map((o,j)=>`<button class="op" data-i="${j}"><span class="k">${"ABCD"[j]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="fb" data-f="l${i}"><span class="lb"></span><b>${"ABCD"[c.ok]}.</b> ${c.fb}<br><b>Para repasar:</b> bloque 03, tabla «Lectura / Qué significa».</div>`;
+  CL.appendChild(d);
+});
+
+/* ================= osciloscopio CAN ================= */
+const FALLAS = {
+ ok:{n:'Red normal', H:t=>b(t)?3.5:2.5, L:t=>b(t)?1.5:2.5,
+   ro:['3,5 / 2,5 V','1,5 / 2,5 V','2,0 V','60 Ω'],
+   d:'<b>Red en buen estado.</b> Las dos trazas son espejo y se cruzan en 2,5 V. En estado dominante CAN High sube a 3,5 V y CAN Low baja a 1,5 V. El diferencial va de 0 a 2 V. Es la referencia contra la que comparas todo lo demás.'},
+ hmasa:{n:'CAN H a masa', H:t=>0, L:t=>2.5,
+   ro:['0 V fijo','2,5 V fijo','−2,5 V fijo','≈ 0 Ω a masa'],
+   d:'<b>CAN High derivado a masa.</b> La traza verde queda clavada en cero y no conmuta. El diferencial queda fijo en −2,5 V y no conmuta, así que ningún módulo puede interpretar la trama: pérdida total de comunicación en esa red. En el paso de aislación habrías encontrado resistencia baja del terminal 6 a masa.'},
+ hpos:{n:'CAN H a positivo', H:t=>12, L:t=>2.5,
+   ro:['12 V fijo','2,5 V fijo','9,5 V fijo','≈ 0 Ω a 16'],
+   d:'<b>CAN High derivado a positivo.</b> La línea queda en tensión de batería, muy por encima del rango de trabajo. No conmuta, el diferencial queda fijo en 9,5 V, sin estados, y la comunicación se pierde por completo. Además hay riesgo para los transceptores de los módulos.'},
+ lmasa:{n:'CAN L a masa', H:t=>2.5, L:t=>0,
+   ro:['2,5 V fijo','0 V fijo','2,5 V fijo','≈ 0 Ω a masa'],
+   d:'<b>CAN Low derivado a masa.</b> La traza naranja queda en cero. El diferencial queda fijo en 2,5 V en vez de conmutar entre 0 y 2 V: no hay estados, no hay datos. Pérdida total de comunicación.'},
+ corto:{n:'Corto H con L', H:t=>2.5, L:t=>2.5,
+   ro:['2,5 V fijo','2,5 V fijo','0 V','< 1 Ω'],
+   d:'<b>Cortocircuito entre las dos líneas.</b> Las trazas quedan idénticas y superpuestas en 2,5 V, y el diferencial es una línea plana en cero. La red está muerta. Con el óhmetro habrías medido menos de 1 Ω entre el 6 y el 14.'},
+ term:{n:'Falta terminadora', H:t=>b(t)?3.5+r(t):2.5+r(t)*.6, L:t=>b(t)?1.5-r(t):2.5-r(t)*.6,
+   ro:['sobreoscila','sobreoscila','> 2 V','120 Ω'],
+   d:'<b>Terminadora ausente.</b> Sin la resistencia de 120 Ω que absorbe la energía al final de la línea, la señal rebota: aparece sobreoscilación en los flancos y la amplitud crece. El sistema puede seguir comunicando, pero con errores intermitentes que se agravan con la temperatura. El óhmetro entre 6 y 14 habría marcado 120 Ω.'}
+};
+const BITS = [0,1,1,0,1,0,0,1,1,0,1,1,0,0,1,0,1,0,0,1];
+const TBIT = 1/500000;   // 500 kbit/s -> 2 us por bit
+function b(t){ const i = Math.floor(t/TBIT) % BITS.length; return BITS[i]===1; }
+function r(t){ const f = (t % TBIT)/TBIT; return f<0.22 ? Math.exp(-f*22)*Math.sin(f*150)*0.9 : 0; }
+
+function pinta(k){
+  const F = FALLAS[k], sv = document.getElementById('sc');
+  const W=320,H=170,PL=24,PR=6,PT=8,PB=18, gw=W-PL-PR, gh=H-PT-PB;
+  const T = BITS.length*TBIT;
+  const y0 = PT+gh*0.80, esc = gh*0.80/6;      // 0 V abajo, 6 V de fondo de escala
+  const sy = v => Math.max(PT, Math.min(PT+gh, y0 - v*esc));
+  const sx = t => PL + (t/T)*gw;
+  let g='';
+  for(let i=0;i<=10;i++){const x=PL+i*gw/10; g+=`<line x1="${x}" y1="${PT}" x2="${x}" y2="${PT+gh}" class="grid"/>`;}
+  for(let i=0;i<=6;i++){const y=PT+i*gh/6; g+=`<line x1="${PL}" y1="${y}" x2="${PL+gw}" y2="${y}" class="grid"/>`;}
+  g+=`<line x1="${PL}" y1="${sy(2.5)}" x2="${PL+gw}" y2="${sy(2.5)}" class="grid mid"/>`;
+  const N=600, pH=[],pL=[],pD=[];
+  for(let i=0;i<=N;i++){
+    const t=i*T/N, vh=F.H(t), vl=F.L(t);
+    pH.push([t,vh]); pL.push([t,vl]); pD.push([t,vh-vl]);
+  }
+  const path=a=>'M'+a.map(p=>`${sx(p[0]).toFixed(1)} ${sy(p[1]).toFixed(1)}`).join(' L');
+  sv.innerHTML = g
+    + `<path class="wD" d="${path(pD)}"/>`
+    + `<path class="wL" d="${path(pL)}"/>`
+    + `<path class="wH" d="${path(pH)}"/>`
+    + `<text x="3" y="${sy(2.5)+2}" class="slbl">2,5 V</text>`
+    + `<text x="3" y="${sy(0)+2}" class="slbl">0 V</text>`
+    + `<text x="${PL+2}" y="${H-5}" class="slbl">1 V/div · 500 kbit/s</text>`;
+  const ro=document.getElementById('ro');
+  ro.innerHTML = `
+    <div class="ro g"><div class="k">CAN High</div><div class="v" style="font-size:.92rem">${F.ro[0]}</div></div>
+    <div class="ro w"><div class="k">CAN Low</div><div class="v" style="font-size:.92rem">${F.ro[1]}</div></div>
+    <div class="ro a"><div class="k">Diferencial</div><div class="v" style="font-size:.92rem">${F.ro[2]}</div></div>
+    <div class="ro r"><div class="k">R entre 6 y 14</div><div class="v" style="font-size:.92rem">${F.ro[3]}</div></div>`;
+  document.getElementById('ftxt').innerHTML = F.d;
+}
+const CF = document.getElementById('fallas');
+Object.entries(FALLAS).forEach(([k,v],i)=>{
+  const b2=document.createElement('button'); b2.type='button'; b2.textContent=v.n;
+  if(i===0) b2.classList.add('on');
+  b2.onclick=()=>{ CF.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b2)); pinta(k); };
+  CF.appendChild(b2);
+});
+pinta('ok');
+
+/* ================= figuras de ejercicio 1 y casos ================= */
+const FS='font-family:Segoe UI,system-ui,sans-serif';
+const ST=(f,s)=>`style="fill:${f};${s||''}"`;
+// Conector DLC pequeño; devuelve svg y coordenadas del centro de cada terminal
+function dlcMini(ox,oy,capAbajo){
+  const pos={}; let s=`<path d="M${ox} ${oy} H${ox+206} L${ox+198} ${oy+48} H${ox+8} Z" style="fill:none;stroke:var(--ln2);stroke-width:2"/>`;
+  for(let i=1;i<=16;i++){
+    const k=i<=8?i-1:i-9, x=ox+7+k*24, y=oy+(i<=8?8:26);
+    pos[i]=[x+9.5,y+7];
+    const c=[4,5,16].includes(i)?'norm':([6,14].includes(i)?'can':'');
+    const r=c==='norm'?'fill:#1d3a2a;stroke:#3fc46f':c==='can'?'fill:#2a2340;stroke:#a07af0':'fill:var(--sf3);stroke:var(--ln2)';
+    const t=c==='norm'?'#7ee0a0':c==='can'?'#c8b0ff':'var(--tx2)';
+    s+=`<rect x="${x}" y="${y}" width="19" height="14" rx="2" style="${r};stroke-width:1"/><text x="${x+9.5}" y="${y+10.5}" text-anchor="middle" style="fill:${t};font-size:8.5px;font-weight:700;${FS}">${i}</text>`;
+  }
+  s+=`<text x="${ox+103}" y="${oy+(capAbajo?96:60)}" text-anchor="middle" ${ST('var(--tx3)','font-size:8.5px;'+FS)}>Conector DLC, vista frontal</text>`;
+  return {s,pos};
+}
+// Multímetro: valor, unidad, modo; devuelve svg y posición de los bornes
+function multi(x,y,val,uni,modo){
+  const s=`<rect x="${x}" y="${y}" width="100" height="84" rx="9" style="fill:var(--sf2);stroke:var(--ln2);stroke-width:1.5"/>
+  <rect x="${x+8}" y="${y+8}" width="84" height="32" rx="4" style="fill:#101a12;stroke:#24382a;stroke-width:1.5"/>
+  <text x="${x+66}" y="${y+31}" text-anchor="end" style="fill:#5ef08a;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace">${val}</text>
+  <text x="${x+70}" y="${y+31}" style="fill:#5ef08a;font-size:10px;font-family:ui-monospace,Menlo,Consolas,monospace">${uni}</text>
+  <text x="${x+50}" y="${y+53}" text-anchor="middle" ${ST('var(--tx2)','font-size:8.5px;'+FS)}>${modo}</text>
+  <circle cx="${x+30}" cy="${y+70}" r="5" style="fill:#222;stroke:var(--tx2)"/><circle cx="${x+70}" cy="${y+70}" r="5" style="fill:#e5484d;stroke:var(--tx2)"/>
+  <text x="${x+16}" y="${y+73}" text-anchor="end" ${ST('var(--tx3)','font-size:7px;'+FS)}>COM</text><text x="${x+84}" y="${y+73}" ${ST('var(--tx3)','font-size:7px;'+FS)}>VΩ</text>`;
+  return {s,com:[x+30,y+75],pos:[x+70,y+75]};
+}
+// Punta de prueba apoyada en un terminal: dir -1 sale hacia arriba, +1 hacia abajo
+function punta(p,dir,col,lab,largo){
+  const y0=p[1]+dir*4, y1=y0+dir*largo, yb=dir<0?y0-16:y0+4;
+  return `<path d="M${p[0]} ${y0} V${y1}" style="stroke:${col};stroke-width:2.2"/><rect x="${p[0]-3.5}" y="${yb}" width="7" height="12" rx="2" style="fill:${col}"/><circle cx="${p[0]}" cy="${p[1]}" r="9" style="fill:none;stroke:${col};stroke-width:2"/>`
+   +`<text x="${p[0]}" y="${dir<0?y1-4:y1+10}" text-anchor="middle" style="fill:${col};font-size:9px;font-weight:700;${FS}">${lab}</text>`;
+}
+const ROJ='#e5484d', NEG='var(--tx)';
+function masaCarr(x,y){ return `<path d="M${x} ${y} v10 M${x-12} ${y+10} h24 M${x-8} ${y+15} h16 M${x-4} ${y+20} h8" style="stroke:var(--tx2);stroke-width:2;fill:none"/><text x="${x}" y="${y+33}" text-anchor="middle" ${ST('var(--tx2)','font-size:8.5px;'+FS)}>Masa de carrocería</text><text x="${x}" y="${y+44}" text-anchor="middle" ${ST('var(--tx3)','font-size:8px;'+FS)}>(punto limpio)</text>`; }
+const etiq=(x,y,t,col)=>`<text x="${x}" y="${y}" text-anchor="middle" ${ST(col||'var(--tx2)','font-size:8.5px;'+FS)}>${t}</text>`;
+const pill=(x,y,t,on)=>`<rect x="${x}" y="${y}" width="${t.length*5.2+16}" height="16" rx="8" style="fill:${on?'var(--okb)':'var(--nob)'};stroke:${on?'var(--ok)':'var(--no)'}"/><text x="${x+8}" y="${y+11.5}" style="fill:${on?'var(--ok)':'var(--no)'};font-size:8.5px;font-weight:700;${FS}">${t}</text>`;
+
+// Ejercicio 1: osciloscopio con sus tres puntas sueltas
+function figE1(){
+  const D=dlcMini(107,8); let s=D.s;
+  const bx=60,by=138;
+  s+=`<rect x="${bx}" y="${by}" width="300" height="50" rx="8" style="fill:var(--sf2);stroke:var(--ln2);stroke-width:1.5"/>
+  <rect x="${bx+214}" y="${by+7}" width="76" height="36" rx="3" style="fill:var(--scr);stroke:#1e3a28"/>`;
+  for(let i=1;i<4;i++) s+=`<line x1="${bx+214+i*19}" y1="${by+7}" x2="${bx+214+i*19}" y2="${by+43}" style="stroke:#255c36;stroke-width:.6"/>`;
+  for(let i=1;i<3;i++) s+=`<line x1="${bx+214}" y1="${by+7+i*12}" x2="${bx+290}" y2="${by+7+i*12}" style="stroke:#255c36;stroke-width:.6"/>`;
+  s+=etiq(bx+252,by+62,'Osciloscopio','var(--tx3)');
+  const J=[[bx+30,'Canal A','var(--th)'],[bx+100,'Canal B','var(--tl)'],[bx+170,'Masa de sondas','var(--tx2)']];
+  J.forEach(([x,t,c])=>{
+    const tipY=92;
+    s+=`<circle cx="${x}" cy="${by+14}" r="5" style="fill:${c};stroke:var(--ln2)"/>`
+     +`<path d="M${x} ${by+14} C${x} ${by-6} ${x} ${tipY+30} ${x} ${tipY+12}" style="fill:none;stroke:${c};stroke-width:2.2"/>`
+     +`<rect x="${x-4}" y="${tipY}" width="8" height="12" rx="2" style="fill:${c}"/><path d="M${x} ${tipY} v-6" style="stroke:${c};stroke-width:1.6"/>`
+     +`<text x="${x}" y="${tipY-11}" text-anchor="middle" style="fill:${c};font-size:12px;font-weight:800;${FS}">?</text>`
+     +etiq(x,by+34,t,c);
+  });
+  return `<svg viewBox="0 0 420 206" role="img" aria-label="Conector DLC y osciloscopio con las puntas del canal A, canal B y masa sin conectar">${s}</svg>`;
+}
+// Caso 1: dos multímetros midiendo 6 y 14 contra 4, con contacto puesto
+function figC1(){
+  const D=dlcMini(107,56,true), P=D.pos; let s=D.s+pill(4,4,'Contacto puesto',true);
+  const m1=multi(4,44,'2.48','V','Tensión continua'), m2=multi(316,44,'2.51','V','Tensión continua');
+  s+=m1.s+m2.s;
+  s+=punta(P[4],-1,NEG,'Negra (COM)',26)+punta(P[6],-1,ROJ,'Roja · med. 1',10)+punta(P[14],1,ROJ,'Roja · med. 2',14);
+  s+=etiq(54,142,'Med. 1: roja 6, negra 4')+etiq(366,142,'Med. 2: roja 14, negra 4');
+  s+=etiq(210,164,'Escáner: sin comunicación','var(--no)');
+  return `<svg viewBox="0 0 420 172" role="img" aria-label="Dos multímetros en tensión continua: 2,48 V en el terminal 6 y 2,51 V en el 14, ambos contra el 4">${s}</svg>`;
+}
+// Caso 2: pantalla de osciloscopio con ejes y unidades
+function figC2(){
+  const X0=44,X1=404,Y0=150,Y1=14, VMAX=5, TMAX=20;
+  const sx=t=>X0+t/TMAX*(X1-X0), sy=v=>Y0-v/VMAX*(Y0-Y1);
+  let s=`<rect x="${X0}" y="${Y1}" width="${X1-X0}" height="${Y0-Y1}" style="fill:var(--scr);stroke:#1e3a28;stroke-width:1.5"/>`;
+  for(let i=0;i<=10;i++){ const x=sx(i*2); s+=`<line x1="${x}" y1="${Y1}" x2="${x}" y2="${Y0}" style="stroke:#17361f;stroke-width:.6"/>`; if(i%2===0) s+=`<text x="${x}" y="${Y0+12}" text-anchor="middle" ${ST('var(--tx2)','font-size:9px;'+FS)}>${i*2}</text>`; }
+  for(let v=0;v<=VMAX;v++){ const y=sy(v); s+=`<line x1="${X0}" y1="${y}" x2="${X1}" y2="${y}" style="stroke:#17361f;stroke-width:.6"/><text x="${X0-6}" y="${y+3}" text-anchor="end" ${ST('var(--tx2)','font-size:9px;'+FS)}>${v}</text>`; }
+  s+=`<line x1="${X0}" y1="${sy(2.5)}" x2="${X1}" y2="${sy(2.5)}" style="stroke:#255c36;stroke-width:.9;stroke-dasharray:3 3"/>`;
+  s+=`<text x="12" y="${(Y0+Y1)/2}" text-anchor="middle" transform="rotate(-90 12 ${(Y0+Y1)/2})" ${ST('var(--tx2)','font-size:9.5px;'+FS)}>Tensión (V) · 1 V/div</text>`;
+  s+=`<text x="${(X0+X1)/2}" y="${Y0+26}" text-anchor="middle" ${ST('var(--tx2)','font-size:9.5px;'+FS)}>Tiempo (µs) · 2 µs/div · 500 kbit/s</text>`;
+  const BIT=[0,1,1,0,1,0,0,1,1,0], tr=(hi,lo)=>{ let d=''; BIT.forEach((b,i)=>{ const v=b?hi:lo; d+=(i?' L':'M')+sx(i*2).toFixed(1)+' '+sy(v).toFixed(1)+' L'+sx(i*2+2).toFixed(1)+' '+sy(v).toFixed(1); }); return d; };
+  s+=`<path d="${tr(1.2,0)}" style="fill:none;stroke:var(--td);stroke-width:1.8"/>`;
+  s+=`<path d="${tr(1.9,2.5)}" style="fill:none;stroke:var(--tl);stroke-width:1.8"/>`;
+  s+=`<path d="${tr(3.1,2.5)}" style="fill:none;stroke:var(--th);stroke-width:1.8"/>`;
+  s+=`<text x="${sx(2.2)}" y="${sy(3.1)-4}" style="fill:var(--th);font-size:9px;font-weight:700;${FS}">CAN High 3,1 V</text>`;
+  s+=`<text x="${sx(2.2)}" y="${sy(1.9)+11}" style="fill:var(--tl);font-size:9px;font-weight:700;${FS}">CAN Low 1,9 V</text>`;
+  s+=`<text x="${sx(16.2)}" y="${sy(1.2)-4}" style="fill:var(--td);font-size:9px;font-weight:700;${FS}">A−B: 1,2 V</text>`;
+  return `<svg viewBox="0 0 420 186" role="img" aria-label="Osciloscopio: CAN High entre 2,5 y 3,1 V, CAN Low entre 2,5 y 1,9 V, diferencial de 1,2 V">${s}</svg>`;
+}
+// Caso 3: caída de tensión en la masa del conector
+function figC3(){
+  const D=dlcMini(107,56,true), P=D.pos; let s=D.s+pill(4,4,'Contacto puesto',true);
+  const m=multi(4,44,'0.70','V','Tensión continua'); s+=m.s;
+  s+=punta(P[4],-1,ROJ,'Roja (VΩ)',18)+masaCarr(368,70)+punta([368,66],-1,NEG,'Negra (COM)',12);
+  s+=etiq(54,142,'Roja: 4 · Negra: carrocería');
+  return `<svg viewBox="0 0 420 158" role="img" aria-label="Multímetro en tensión continua marca 0,70 V entre el terminal 4 y la masa de carrocería">${s}</svg>`;
+}
+// Caso 4: aislación del terminal 6 a masa, contacto cortado
+function figC4(){
+  const D=dlcMini(107,56,true), P=D.pos; let s=D.s+pill(4,4,'Contacto cortado',false);
+  const m=multi(4,44,'3.0','Ω','Resistencia'); s+=m.s;
+  s+=punta(P[6],-1,ROJ,'Roja (VΩ)',18)+masaCarr(368,70)+punta([368,66],-1,NEG,'Negra (COM)',12);
+  s+=etiq(54,142,'Roja: 6 · Negra: carrocería');
+  return `<svg viewBox="0 0 420 158" role="img" aria-label="Multímetro en resistencia marca 3,0 Ω entre el terminal 6 y la masa de carrocería">${s}</svg>`;
+}
+document.querySelector('[data-fig="e1"]').innerHTML=figE1();
+
+/* ================= casos ================= */
+const CASOS = [
+ {q:'Con contacto puesto mides <b>2,48 V en el terminal 6</b> y <b>2,51 V en el 14</b>, ambos respecto del 4. El escáner no conecta. ¿Qué haces?',
+  fig:figC1(), ops:['Descartar la red: las tensiones son correctas','Cambiar el módulo de control','Medir con osciloscopio: el multímetro promedia y no muestra si hay conmutación','Revisar el fusible del terminal 16'], ok:2,
+  fb:'Los 2,5 V son el valor de reposo, y una red detenida marca exactamente lo mismo que una red transmitiendo poco tráfico. El multímetro promedia y no distingue. Solo el osciloscopio muestra si hay conmutación real. <b>Para repasar:</b> bloque 02, pasos 5 «Tensión en reposo» y 6 «Forma de onda».'},
+ {q:'Mediste <b>60 Ω</b> entre 6 y 14, las masas están correctas y la batería en 12,4 V. Con osciloscopio ves las dos trazas conmutando y simétricas, pero el <b>diferencial llega solo a 1,2 V</b>. ¿Qué indica?',
+  fig:figC2(), ops:['Todo normal, el diferencial de 1,2 V está dentro de rango','Problema de terminación o alta resistencia en el arnés','Cortocircuito de CAN High a masa','La batería está descargada'], ok:1,
+  fb:'El diferencial debe llegar a 2 V en estado dominante. Con 1,2 V la comunicación puede seguir funcionando y el escáner conectar, pero el margen frente al ruido se perdió: aparecen fallas intermitentes. Con 60 Ω correctos, hay que buscar alta resistencia en conectores y empalmes del arnés. <b>Para repasar:</b> bloque 02, paso 7 «Señal diferencial».'},
+ {q:'La caída de tensión eléctrica entre el terminal 4 y una masa limpia de carrocería es de <b>0,7 V</b>. ¿Puedes seguir con el diagnóstico de la red?',
+  fig:figC3(), ops:['Sí, es un valor aceptable para masa','No: el máximo de trabajo es 0,1 V; hay que corregir la masa antes de seguir','Sí, pero midiendo todo respecto del terminal 5','No, hay que cambiar el conector DLC'], ok:1,
+  fb:'0,7 V es siete veces el máximo de trabajo. Esa masa deficiente desplaza todas las tensiones que midas después, así que cualquier lectura de las líneas CAN quedará corrida y el diagnóstico será falso. Se corrige la masa y recién entonces se sigue. <b>Para repasar:</b> bloque 02, paso 2 «Masas del conector».'},
+ {q:'Con el contacto cortado mides <b>3 Ω entre el terminal 6 y masa</b>. ¿Qué significa y qué esperas ver en el osciloscopio?',
+  fig:figC4(), ops:['Es normal, CAN High se referencia a masa','CAN High está derivado a masa: la traza quedará clavada en 0 V y no habrá comunicación','Falta una terminadora: verás sobreoscilación','La batería está baja'], ok:1,
+  fb:'En aislación se espera resistencia alta de cada línea a masa. 3 Ω es prácticamente un cortocircuito: CAN High está derivado a masa, la traza queda en cero sin conmutar y el diferencial queda fijo, sin estados. Pérdida total de comunicación en esa red. <b>Para repasar:</b> bloque 02, paso 4 «Aislación», y bloque 04, falla «CAN H a masa».'}
+];
+const CC = document.getElementById('casos');
+CASOS.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='ej';
+  d.innerHTML=`<div class="cab"><span class="t">Caso ${i+1}</span><span class="p2">1 punto</span></div>
+    <div class="fig">${c.fig}</div>
+    <div class="q">${c.q}</div>
+    <div class="ops" data-g="c${i}" data-ok="${c.ok}">
+      ${c.ops.map((o,j)=>`<button class="op" data-i="${j}"><span class="k">${"ABCD"[j]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="fb" data-f="c${i}"><span class="lb"></span><b>${"ABCD"[c.ok]}.</b> ${c.fb}</div>`;
+  CC.appendChild(d);
+});
+
+/* ================= motor ================= */
+let PT2=0, HECHAS=0;
+const TOT=document.querySelectorAll('.ops[data-g]').length;
+document.getElementById('tot').textContent=TOT;
+document.querySelectorAll('.ops[data-g]').forEach(g=>{
+  g.querySelectorAll('.op').forEach(b3=>{
+    b3.addEventListener('click',()=>{
+      if(g.dataset.h) return; g.dataset.h='1';
+      const ok=+g.dataset.ok, el=+b3.dataset.i, bien=ok===el;
+      g.querySelectorAll('.op').forEach(x=>{ x.disabled=true;
+        if(+x.dataset.i===ok) x.classList.add('ok'); else if(x===b3) x.classList.add('no'); });
+      const f=document.querySelector(`[data-f="${g.dataset.g}"]`);
+      f.classList.add('on', bien?'b':'m');
+      f.querySelector('.lb').textContent = bien?'Correcto':'Revisemos';
+      PT2+=bien?1:0; HECHAS++;
+      document.getElementById('pt').textContent=PT2;
+      if(HECHAS===TOT){
+        const d=document.getElementById('done'); d.style.display='block';
+        document.getElementById('fin').textContent=PT2+'/'+TOT;
+        const p=PT2/TOT;
+        document.getElementById('finmsg').textContent =
+          p>=.85?'Dominas la secuencia de diagnóstico.':p>=.6?'Bien. Revisa las que fallaste.':'Vuelve al bloque 02 y al 03.';
+      }
+    });
+  });
+});
+document.getElementById('tm').onclick=e=>{
+  const c=document.documentElement.getAttribute('data-t')==='claro';
+  document.documentElement.setAttribute('data-t', c?'oscuro':'claro');
+  e.target.textContent=c?'☀':'☾';
+};
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('bar').style.width=Math.min(100,h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+});
+</script>
+<style>body{padding-bottom:30px}</style>
+<div class="autVis" style="position:fixed;left:0;right:0;bottom:0;z-index:40;font:11px/1.35 system-ui,sans-serif;text-align:center;padding:4px 10px;background:rgba(15,17,21,.88);color:#d8d6cf">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

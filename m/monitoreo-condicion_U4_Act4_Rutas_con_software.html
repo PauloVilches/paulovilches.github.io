@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Act. 4 · Rutas asistidas por software · Monitoreo de Condición en Maquinaria II · Unidad 4">
+<title>Act. 4 · Rutas con software y analizador · U4</title>
+<style>
+
+
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- agregados comunes S11-S13 ---------- */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+.instr{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  border-radius:5px; padding:2px 8px; margin-bottom:6px}
+.instr.hacer{background:#ffb02022; color:var(--gate); border:1px solid #ffb02066}
+.instr.leer{background:#4ea1ff1f; color:var(--azul); border:1px solid #4ea1ff55}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:8px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:240px}
+.fig .pie{font-size:.74rem; color:var(--rotulo); padding:4px 4px 0}
+.diag{background:var(--pantalla); border-radius:6px; display:block; width:100%; height:auto}
+.panelinfo{margin-top:10px; background:var(--panel-3); border:1px solid var(--borde-2); border-radius:9px; padding:11px 14px; font-size:.92rem; color:var(--rotulo); min-height:52px}
+.panelinfo b{color:var(--texto)}
+.panelinfo h4{margin:0 0 4px; color:var(--trazo); font-size:.98rem}
+.cmp{cursor:pointer}
+.cmp:hover .forma{stroke:var(--gate)}
+.cmp.sel .forma{stroke:var(--gate); stroke-width:3}
+.calc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (max-width:560px){ .top .cnt{display:none} .dot{width:14px} .dot.actual{width:22px} }
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+
+
+#dib{max-height:330px}
+.mini{font-size:.82rem;color:var(--rotulo)}
+#calcBtn{display:none!important}
+.autor{flex-basis:100%;font-size:.72rem;color:var(--rotulo);margin-top:-4px}
+@media(max-width:520px){.autor{font-size:.64rem;margin-top:-8px}.top .id span{display:none}}
+.autor a{color:var(--rotulo)}
+.ctl select{width:100%}
+.lista{font-family:ui-monospace,Consolas,monospace;font-size:.82rem}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id">Monitoreo de Condición en Maquinaria II <span>· U4 · Act. 4</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 7</span>
+  <div class="autor">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · <b>Versión 24-11-2026</b></div>
+</div>
+
+<div class="wrap">
+
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 4 · Actividad 4 · Monitoreo de condiciones por análisis de vibraciones</div>
+  <h1>La ruta con software: del computador a la planta y de vuelta</h1>
+  <p>En planta, la ruta no se lleva en un cuaderno. Se crea en un software, se descarga al analizador, el analizador guía al técnico punto por punto, y al volver el software arma las tendencias y avisa qué equipo pasó su alarma. Acá vas a hacer ese ciclo completo con la bomba BP-02.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 a 20 min</b></div>
+    <div>🎛 <b>7 pasos</b></div>
+    <div>📋 <b>6 casos para resolver</b></div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:22px"><b style="color:var(--texto)">Cómo se usa:</b> cada paso te dice qué seleccionar (queda marcado en amarillo) y qué mirar. Haz solo lo que pide el paso; al final todo queda libre. Las palabras con <span class="g" data-g="alarma">subrayado punteado</span> muestran su definición al acercar el puntero o al tocarlas.</p>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<div id="tour" class="oculto">
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 7</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Software de mantenimiento ⇄ analizador de vibraciones</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledA"></span><span class="led-rot" id="rotA">—</span>
+    </div>
+    <div class="pantalla-caja"><svg id="dib" class="diag" viewBox="0 0 360 200" role="img" aria-label="Computador con el software y analizador de vibraciones"></svg></div>
+    <div class="pantalla-caja" style="margin-top:8px"><svg id="tend" class="diag" viewBox="0 0 360 170" role="img" aria-label="Tendencia del punto 2H en el software"></svg></div>
+
+    <div class="lecturas">
+      <div class="lect" id="kEt"><div class="r">Etapa del ciclo</div><div class="v" id="lEt">—</div></div>
+      <div class="lect" id="kPm"><div class="r">Puntos medidos en la ruta</div><div class="v" id="lPm">0</div></div>
+      <div class="lect" id="kUl"><div class="r">Último valor 2H</div><div class="v" id="lUl">—</div></div>
+      <div class="lect" id="kAl"><div class="r">Puntos en alarma</div><div class="v" id="lAl">—</div></div>
+    </div>
+    <div class="panelinfo" id="info"></div>
+
+    <div class="controles">
+      <div class="ctl" id="wCi">
+        <div class="r"><span>Ciclo de la ruta</span></div>
+        <div class="sw"><button id="bDes">1. Descargar la ruta al analizador</button><button id="bMed">2. Recorrer la ruta</button><button id="bCar">3. Cargar al software</button></div>
+      </div>
+      <div class="ctl" id="wAl">
+        <div class="r"><span>Alarma del punto 2H (la fija la planta)</span></div>
+        <select id="cAl" aria-label="Alarma del punto 2H">
+          <option value="">— elige —</option>
+          <option value="2.8">2,8 mm/s (límite que fija la planta para esta bomba)</option>
+          <option value="10">10 mm/s</option>
+          <option value="0.5">0,5 mm/s</option>
+        </select>
+      </div>
+      <div class="ctl" id="wMes">
+        <div class="r"><span>Historial: meses cargados al software</span><span class="val mono" id="vMes">1</span></div>
+        <input type="range" id="cMes" min="1" max="6" step="1" value="1">
+      </div>
+      <div class="ctl" id="wAc">
+        <div class="r"><span>Qué hacer con el punto en alarma</span></div>
+        <select id="cAc" aria-label="Qué hacer con el punto en alarma">
+          <option value="">— elige —</option>
+          <option value="diag">Revisar su espectro, diagnosticar y medirlo más seguido hasta corregir</option>
+          <option value="subir">Subir la alarma para que deje de avisar</option>
+          <option value="nada">Nada hasta la próxima ruta mensual</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Seis casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Piensa en la aplicación de un repartidor: la central le carga la lista de entregas en orden, la aplicación le dice cuál sigue y guarda la hora de cada entrega sola. Al volver, la central ve de inmediato qué entregas quedaron pendientes. La alarma es como el límite de velocidad que fija la empresa: no se sube para que deje de sonar, se revisa por qué sonó.</div></div>
+
+    <p class="intro">En todos decides como el técnico que trabaja con el software de rutas y el analizador.</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<div id="zonaRef" class="oculto">
+<section>
+  <h2 class="sec"><span class="n">01</span> El ciclo de una ruta asistida por software</h2>
+  <div class="card">
+    <p>1. <b>Crear la ruta en el software:</b> equipos, puntos (H, V, A), orden, frecuencia y alarmas.</p>
+    <p>2. <b>Descargarla al analizador.</b></p>
+    <p>3. <b>Recorrerla:</b> el analizador indica qué equipo y qué punto sigue, y guarda cada medición con su fecha.</p>
+    <p>4. <b>Cargar las mediciones al software.</b></p>
+    <p style="margin-bottom:0">5. <b>Revisar:</b> el software arma la tendencia de cada punto y lista los que pasaron su alarma.</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">02</span> Por qué con software</h2>
+  <div class="card">
+    <p>· No se salta puntos: el analizador guía el orden.</p>
+    <p>· No hay errores de anotación: el valor se guarda solo.</p>
+    <p>· Guarda el historial: la tendencia muestra si el equipo empeora.</p>
+    <p style="margin-bottom:0">· Avisa: las alarmas separan los pocos equipos que hay que mirar de los muchos que están bien.</p>
+  </div>
+</section>
+<section>
+  <h2 class="sec"><span class="n">03</span> La alarma</h2>
+  <div class="card bien"><p style="margin:0">La alarma es un valor límite por punto que fija la planta. No se sube para que deje de avisar: cuando un punto la pasa, se revisa su espectro, se diagnostica y se acorta el intervalo de medición hasta corregir.</p></div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  Monitoreo de Condición en Maquinaria II · Unidad 4 · Actividad 4 · Criterios de evaluación 4.1.2, 4.1.3 y 4.1.7<br>
+  Simulación docente: el software, el analizador y los valores son un ejemplo armado para la clase; cada fabricante tiene su propio programa y cada planta fija sus alarmas.<br>
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Versión 24-11-2026
+</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const coma=(v,d)=>v.toFixed(d).replace('.',',');
+function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+
+const EVAL="la EVA4";
+const GLOS={
+ "alarma":["Alarma","Valor límite que la planta fija en el software para un punto. Cuando una medición lo supera, el software lo avisa."],
+ "tendencia":["Tendencia","Gráfico del valor de un punto ruta tras ruta. Muestra si el equipo se mantiene o empeora."],
+ "historial":["Historial","Todas las mediciones guardadas de un punto, con su fecha. Con él se arma la tendencia."],
+ "descargar":["Descargar la ruta","Pasar del computador al analizador la lista de equipos y puntos, en orden, con sus alarmas."]
+};
+
+/* ===================== modelo ===================== */
+const PUNTOS=['1H','1V','1A','2H','2V','2A','3H','3V','3A','4H','4V','4A'];
+const TEND=[1.6,1.7,2.1,2.9,3.9,4.4];
+const S={des:false, med:0, car:false, al:'', mes:1, ac:''};
+let recorriendo=false;
+const etapa=()=> S.car?'en el software':S.med>=12?'ruta medida':S.med>0?'midiendo':S.des?'en el analizador':'ruta creada en el software';
+const alVal=()=> S.al?+S.al:null;
+const enAlarma=()=>{ const a=alVal(); if(!a||!S.car) return []; return TEND.slice(0,S.mes).some(x=>x>a)&&TEND[S.mes-1]>a?['BP-02 · 2H']:[]; };
+
+/* ===================== dibujo ===================== */
+let tt=0;
+function dibuja(){
+  const C={r:'#8b949e',f:'#1d2126',a:'#ffb020',z:'#4ea1ff',v:'#3dfa8c',m:'#ff4d4d'};
+  let s=`<rect x="4" y="4" width="352" height="192" rx="8" fill="#10151a" stroke="#33393f"/>
+   <rect x="16" y="24" width="150" height="100" rx="6" fill="#1d2126" stroke="${C.r}"/><rect x="24" y="32" width="134" height="80" fill="#0a1410"/>
+   <rect x="70" y="124" width="40" height="8" fill="${C.r}"/><rect x="50" y="132" width="80" height="5" rx="2" fill="${C.r}"/>
+   <text x="91" y="160" fill="${C.r}" font-size="9" text-anchor="middle">software de mantenimiento</text>
+   <text x="30" y="44" fill="${C.z}" font-size="8">Ruta sala de bombas</text>
+   <text x="30" y="58" fill="#e6eaef" font-size="7.5">BP-02 · 12 puntos · mensual</text>
+   <text x="30" y="70" fill="#e6eaef" font-size="7.5">CA-1 · 12 puntos · 2 semanas</text>
+   <text x="30" y="82" fill="#e6eaef" font-size="7.5">BA-1 · 12 puntos · mensual</text>
+   ${S.car?`<text x="30" y="100" fill="${enAlarma().length?C.m:C.v}" font-size="8">${enAlarma().length?'⚠ 1 punto en alarma':'✓ datos cargados'}</text>`:''}
+   <rect x="232" y="30" width="96" height="140" rx="12" fill="#1d2126" stroke="${C.r}"/><rect x="242" y="42" width="76" height="70" fill="#0a1410"/>
+   <text x="280" y="186" fill="${C.r}" font-size="9" text-anchor="middle">analizador</text>`;
+  if(!S.des) s+=`<text x="280" y="80" fill="${C.r}" font-size="8" text-anchor="middle">sin ruta</text>`;
+  else if(S.med<12){ const p=PUNTOS[S.med]; s+=`<text x="280" y="58" fill="${C.z}" font-size="8" text-anchor="middle">BP-02</text><text x="280" y="80" fill="#e6eaef" font-size="16" font-weight="700" text-anchor="middle">${p}</text><text x="280" y="100" fill="${C.r}" font-size="7.5" text-anchor="middle">punto ${S.med+1} de 12</text>`; }
+  else s+=`<text x="280" y="72" fill="${C.v}" font-size="9" text-anchor="middle">ruta completa</text><text x="280" y="88" fill="${C.r}" font-size="7.5" text-anchor="middle">12 de 12 guardados</text>`;
+  /* transferencia animada */
+  const trans = (S.des && S.med===0 && !S.car) || (S.car && S.mes===1);
+  if(trans){ const u=(tt*0.8)%1, dir = S.car?-1:1; const x= dir>0? 170+60*u : 230-60*u;
+    s+=`<line x1="170" y1="76" x2="230" y2="76" stroke="${C.z}" stroke-dasharray="4 3"/><rect x="${x-5}" y="71" width="10" height="10" rx="2" fill="${C.a}"/>`; }
+  s+=`<text x="200" y="66" fill="${C.r}" font-size="7.5" text-anchor="middle">cable o wifi</text>`;
+  $('dib').innerHTML=s;
+}
+function dibujaTend(){
+  const C={r:'#8b949e',v:'#3dfa8c',m:'#ff4d4d',z:'#4ea1ff'};
+  const W=360,H=170,mL=40,pw=300,ph=110,top=24,YM=5;
+  const X=i=>mL+pw*i/5, Y=y=>top+ph*(1-y/YM);
+  let s=`<rect width="${W}" height="${H}" rx="8" fill="#0a1410"/><text x="${mL}" y="15" fill="#5f8a74" font-size="9">Software · BP-02 · punto 2H · global RMS [mm/s]</text>`;
+  [0,1,2,3,4,5].forEach(t=>s+=`<line x1="${mL}" y1="${Y(t)}" x2="${mL+pw}" y2="${Y(t)}" stroke="#12291d"/><text x="${mL-5}" y="${Y(t)+3}" fill="#5f8a74" font-size="8" text-anchor="end">${t}</text>`);
+  for(let i=0;i<6;i++) s+=`<text x="${X(i)}" y="${top+ph+14}" fill="#5f8a74" font-size="8" text-anchor="middle">mes ${i+1}</text>`;
+  if(!S.car){ s+=`<text x="${mL+pw/2}" y="${top+ph/2}" fill="${C.r}" font-size="10" text-anchor="middle">Sin datos: primero hay que medir y cargar la ruta</text>`; $('tend').innerHTML=s; return; }
+  const a=alVal();
+  if(a&&a<=YM) s+=`<line x1="${mL}" y1="${Y(a)}" x2="${mL+pw}" y2="${Y(a)}" stroke="${C.m}" stroke-dasharray="6 4"/><text x="${mL+pw}" y="${Y(a)-4}" fill="${C.m}" font-size="8" text-anchor="end">alarma ${coma(a,1)} mm/s</text>`;
+  if(a&&a>YM) s+=`<text x="${mL+pw}" y="${top+8}" fill="${C.m}" font-size="8" text-anchor="end">alarma ${coma(a,0)} mm/s (fuera del gráfico)</text>`;
+  const pts=TEND.slice(0,S.mes);
+  s+=`<path d="${pts.map((y,i)=>(i?'L':'M')+X(i)+' '+Y(y)).join(' ')}" fill="none" stroke="${C.z}" stroke-width="2.5"/>`;
+  pts.forEach((y,i)=>s+=`<circle cx="${X(i)}" cy="${Y(y)}" r="${i===pts.length-1?5+Math.sin(tt*5)*1.2:4}" fill="${a&&y>a?C.m:C.v}"/>`);
+  s+=`<text x="${mL}" y="${H-4}" fill="#5f8a74" font-size="8">una medición por ruta mensual</text>`;
+  $('tend').innerHTML=s;
+}
+
+/* ===================== pinta ===================== */
+function pinta(){
+  dibuja(); dibujaTend();
+  $('bDes').classList.toggle('on',S.des); $('bMed').classList.toggle('on',S.med>=12); $('bCar').classList.toggle('on',S.car);
+  $('lEt').innerHTML=etapa(); $('lPm').innerHTML=S.med+'<small> de 12</small>';
+  $('lUl').innerHTML=S.car?coma(TEND[S.mes-1],1)+'<small> mm/s</small>':'—';
+  const al=enAlarma(); $('lAl').innerHTML=S.car&&S.al?(al.length?al.join(', '):'ninguno'):'—';
+  $('kAl').classList.toggle('alarma',al.length>0);
+  $('ledA').classList.toggle('on',al.length>0); $('rotA').textContent=al.length?'punto en alarma':'sin alarmas';
+  $('vMes').textContent=S.mes;
+  let inf=[];
+  if(!S.des) inf.push('La ruta ya está creada en el software. Para salir a medir, primero hay que descargarla al analizador.');
+  else if(S.med<12) inf.push('El analizador tiene la ruta. Indica el equipo y el punto que sigue, en el orden fijado.');
+  else if(!S.car) inf.push('Los 12 puntos quedaron guardados en el analizador, cada uno con su fecha. Falta cargarlos al software.');
+  if(S.al) inf.push({ '2.8':'<b>Alarma 2,8 mm/s:</b> es el valor que fijó la planta para esta bomba. Sobre él, el software marca el punto.',
+     '10':'<b style="color:#ff4d4d">Alarma 10 mm/s:</b> tan alta que nunca avisaría a tiempo; la bomba se dañaría antes.',
+     '0.5':'<b style="color:#ff4d4d">Alarma 0,5 mm/s:</b> tan baja que todas las mediciones la pasan: avisaría siempre y nadie le haría caso.'}[S.al]);
+  if(S.ac) inf.push({diag:'<b>Correcto:</b> se mira el espectro para saber qué tiene, se programa la corrección y se mide más seguido mientras tanto.',
+     subir:'<b style="color:#ff4d4d">Subir la alarma</b> esconde el problema: la bomba sigue empeorando sin que nadie lo vea.',
+     nada:'<b style="color:#ff4d4d">Esperar un mes</b> con la vibración subiendo y sin respaldo es arriesgar la falla.'}[S.ac]);
+  $('info').innerHTML=inf.join('<br><br>')||'<span class="mini">Aquí aparece lo que va pasando.</span>';
+  $('cAl').value=S.al; $('cAc').value=S.ac; $('cMes').value=S.mes;
+  chequea();
+}
+$('bDes').addEventListener('click',()=>{ S.des=true; pinta(); });
+$('bMed').addEventListener('click',()=>{
+  if(!S.des){ $('info').innerHTML='<b>Primero descarga la ruta al analizador</b> (botón 1): sin ella, el analizador no sabe qué medir.'; return; }
+  if(recorriendo||S.med>=12) return; recorriendo=true;
+  const paso=()=>{ S.med++; pinta(); if(S.med<12) setTimeout(paso,280); else recorriendo=false; }; paso(); });
+$('bCar').addEventListener('click',()=>{
+  if(S.med<12){ $('info').innerHTML='<b>Primero recorre la ruta</b> (botón 2): todavía no hay mediciones que cargar.'; return; }
+  S.car=true; pinta(); });
+$('cAl').addEventListener('change',e=>{ S.al=e.target.value; pinta(); });
+$('cAc').addEventListener('change',e=>{ S.ac=e.target.value; pinta(); });
+$('cMes').addEventListener('input',e=>{ S.mes=+e.target.value; pinta(); });
+let tPrev=0; (function anima(t){ if(t-tPrev>=50){ tPrev=t; tt=t/1000; if(!$('tour').classList.contains('oculto')){ dibuja(); dibujaTend(); } } requestAnimationFrame(anima); })(0);
+
+/* ===================== recorrido ===================== */
+const TOUR=[
+ { tit:"Primero mira el ciclo",
+   txt:"Debajo de este recuadro está el computador con el software de mantenimiento (izquierda) y el analizador de vibraciones (derecha). En el software ya está creada la ruta de la sala de bombas, con tres equipos (BP-02, CA-1 y BA-1), cada uno con sus puntos y su frecuencia de medición.",
+   auto:true, listo:()=>true,
+   hall:"<b>Una ruta asistida por software tiene cinco momentos:</b> se crea en el software (equipos, puntos, orden, frecuencia y alarmas), se descarga al analizador, se recorre en planta, se cargan las mediciones al software, y el software arma las <span class=\"g\" data-g=\"tendencia\">tendencias</span> y avisa qué puntos pasaron su <span class=\"g\" data-g=\"alarma\">alarma</span>.<br><br>Así el técnico no lleva cuaderno: el analizador le dice qué medir y guarda cada valor con su fecha." },
+
+ { tit:"Selecciona «1. Descargar la ruta al analizador»",
+   est:"Selecciona el botón «1. Descargar la ruta al analizador»…",
+   txt:"Selecciona el botón «1. Descargar la ruta al analizador» y mira la pantalla del analizador.",
+   foco:'wCi', mirar:'kEt', clave:'des', listo:()=>S.des,
+   hall:"<b>El analizador ya tiene la ruta.</b> Al <span class=\"g\" data-g=\"descargar\">descargarla</span> recibe los equipos, los puntos en orden y las alarmas. Su pantalla muestra el primer punto: BP-02, 1H.<br><br>Ya no depende de la memoria del técnico: el orden es siempre el mismo y no se salta puntos." },
+
+ { tit:"Selecciona «2. Recorrer la ruta»",
+   est:"Selecciona el botón «2. Recorrer la ruta»…",
+   txt:"Selecciona el botón «2. Recorrer la ruta». Mira cómo el analizador va pasando de un punto al siguiente y el recuadro «Puntos medidos».",
+   foco:'wCi', mirar:'kPm', clave:'med', listo:()=>S.med>=12,
+   hall:"<b>Los 12 puntos medidos y guardados.</b> En cada punto el técnico apoya el sensor, espera que la lectura se estabilice y la guarda; el analizador pasa solo al siguiente. Cada medición queda con su fecha y su punto: no hay que anotar nada a mano.",
+   simple:"Es como el GPS en el auto: te va diciendo «ahora a la derecha», y no te pierdes aunque sea la primera vez que haces el camino." },
+
+ { tit:"Selecciona «3. Cargar al software»",
+   est:"Selecciona el botón «3. Cargar al software»…",
+   txt:"De vuelta en el taller, selecciona el botón «3. Cargar al software». Mira el gráfico de abajo.",
+   foco:'wCi', clave:'car', listo:()=>S.car,
+   hall:"<b>Las mediciones pasaron al software.</b> El gráfico es la <span class=\"g\" data-g=\"tendencia\">tendencia</span> del punto 2H: por ahora tiene solo la medición de este mes. El software guarda el <span class=\"g\" data-g=\"historial\">historial</span> de cada punto de cada equipo." },
+
+ { tit:"Elige la alarma del punto 2H",
+   est:"Abre la lista «Alarma del punto 2H»…",
+   txt:"La planta fijó para esta bomba una alarma de 2,8 mm/s. En la lista «Alarma del punto 2H», elige ese valor. Prueba también los otros dos y lee el panel bajo los recuadros.",
+   foco:'wAl', clave:'al', listo:()=>S.al==='2.8',
+   hall:"<b>La alarma es el límite que avisa.</b> Si es muy alta, avisa tarde; si es muy baja, avisa siempre y nadie la toma en cuenta. La fija la planta para cada punto, según el tipo de máquina y la norma de severidad (ISO 10816-3, que se aplica en la EVA4)." },
+
+ { tit:"Mueve el historial hasta el mes 6",
+   est:"Mueve el deslizador «Historial: meses cargados»…",
+   txt:"Mueve el deslizador «Historial: meses cargados al software» hasta el mes 6, como si hubieran pasado seis rutas mensuales. Mira el gráfico y el recuadro «Puntos en alarma».",
+   foco:'wMes', mirar:['kUl','kAl'], clave:'mes', listo:()=>S.mes>=6,
+   hall:"<b>La tendencia avisa antes de la falla.</b> Dos meses estable, y desde el mes 3 sube cada ruta; en el mes 4 pasa la alarma y el software marca el punto en rojo y lo pone en la lista de puntos en alarma.<br><br>Sin software, ese aviso depende de que alguien compare a mano decenas de cuadernos." },
+
+ { tit:"Decide qué hacer con el punto en alarma",
+   est:"Abre la lista «Qué hacer con el punto en alarma»…",
+   txt:"En la lista «Qué hacer con el punto en alarma», elige la acción que corresponde. Lee el panel con cada opción.",
+   foco:'wAc', clave:'ac', listo:()=>S.ac==='diag',
+   hall:"<b>Diagnosticar y acortar el intervalo.</b> El valor global dice que hay un problema; el espectro dice cuál (Act. 1). Mientras se programa la corrección, la BP-02 se mide más seguido. La alarma no se toca: se corrige la máquina, no el aviso." }
+];
+
+const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Software liberado</h2>
+  <p>Todos los controles quedaron libres: prueba otras alarmas y mira el historial mes a mes.</p>
+  <button class="bNoEnt" id="bNoFin" onclick="document.getElementById('msFin').classList.add('ver');this.style.display='none'">No me quedó claro · explícamelo más simple</button>
+  <div class="masSimple" id="msFin"><b>Dicho de otra manera:</b><br>Piensa en una app de banco: tú no anotas cada compra en un cuaderno; la app guarda todo con fecha, te muestra en un gráfico cómo va tu gasto mes a mes y te manda un aviso cuando pasas el límite que tú mismo fijaste. Si el aviso llega, no se sube el límite: se revisa en qué se está gastando.</div>
+  <p>Abajo hay seis casos. Más abajo queda abierta la ficha de consulta.</p>`;
+
+/* ===================== figuras de los casos ===================== */
+const marco=(h)=>`<svg viewBox="0 0 320 130"><rect x="1" y="1" width="318" height="128" rx="8" fill="#0a1410" stroke="#33393f"/>${h}</svg>`;
+const figTabla=(tit,filas)=>marco(`<text x="160" y="20" fill="#5f8a74" font-size="10" text-anchor="middle">${tit}</text>${filas.map((f,i)=>`<text x="22" y="${44+i*20}" fill="#8b949e" font-size="10.5">${f[0]}</text><text x="298" y="${44+i*20}" fill="${f[2]||'#3dfa8c'}" font-size="11" font-weight="700" text-anchor="end">${f[1]}</text>`).join('')}`);
+const figTend=(v,al)=>{ const X=i=>40+i*(250/(v.length-1)), Y=y=>110-y*18; return marco(`<text x="10" y="16" fill="#5f8a74" font-size="9">velocidad global RMS [mm/s] por ruta mensual</text><line x1="36" y1="${Y(al)}" x2="296" y2="${Y(al)}" stroke="#ff4d4d" stroke-dasharray="5 3"/><text x="296" y="${Y(al)-4}" fill="#ff4d4d" font-size="9" text-anchor="end">alarma ${coma(al,1)}</text><path d="${v.map((y,i)=>(i?'L':'M')+X(i)+' '+Y(y)).join(' ')}" stroke="#4ea1ff" stroke-width="2" fill="none"/>${v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3" fill="${y>al?'#ff4d4d':'#3dfa8c'}"/>`).join('')}`); };
+const figAnal=(txt,col)=>marco(`<rect x="110" y="14" width="100" height="104" rx="12" fill="#1d2126" stroke="#8b949e"/><rect x="120" y="26" width="80" height="54" fill="#0a1410"/><text x="160" y="58" fill="${col}" font-size="11" font-weight="700" text-anchor="middle">${txt}</text><text x="160" y="104" fill="#8b949e" font-size="9" text-anchor="middle">analizador</text>`);
+
+const CASOS_BASE=[
+ { t:"El ciclo de la ruta", fig:figAnal('sin ruta','#8b949e'), pie:"Pantalla del analizador al llegar a la planta.",
+   inf:[["Situación","El técnico llegó a la sala de bombas y el analizador dice «sin ruta»"]],
+   preg:"¿Qué faltó hacer?",
+   A:[["Descargar la ruta desde el software al analizador antes de salir",1,""],
+      ["Cargar las mediciones al software",0,"eso se hace al volver, después de medir; aquí todavía no se ha medido nada."],
+      ["Cambiar la base magnética",0,"el montaje no tiene que ver: el analizador no tiene la lista de equipos y puntos."],
+      ["Subir la alarma",0,"las alarmas viajan con la ruta; sin ruta descargada no hay nada que medir ni comparar."]],
+   fb:"La ruta se crea en el software y se descarga al analizador antes de salir a medir. Repasa: paso 2." },
+ { t:"Para qué sirve el software", fig:figTabla('ruta de una planta',[['Equipos','85'],['Puntos por equipo','12'],['Mediciones por ruta','1.020'],['Rutas por año','12']]),
+   pie:"Tamaño de la ruta de una planta mediana.",
+   inf:[["Se pregunta","La principal ventaja de usar software y analizador"]],
+   preg:"¿Cuál es?",
+   A:[["Guarda cada medición con fecha, arma las tendencias y avisa qué puntos pasaron su alarma",1,""],
+      ["Hace que las máquinas vibren menos",0,"el software no corrige nada: muestra qué equipos hay que corregir."],
+      ["Elimina la necesidad de recorrer la planta",0,"en una ruta igual hay que ir a cada equipo a medir; el software ordena y guarda."],
+      ["Reemplaza al técnico en el diagnóstico",0,"el software avisa; el diagnóstico lo hace la persona mirando el espectro."]],
+   fb:"Con más de mil mediciones por ruta, compararlas a mano no es posible: el software guarda, arma tendencias y avisa. Repasa: pasos 4 y 6." },
+ { t:"Tendencia que sube", fig:figTend([1.2,1.3,1.2,1.6,2.3,3.1],2.8), pie:"Tendencia de un ventilador en seis rutas mensuales.",
+   inf:[["Último valor","3,1 mm/s, sobre la alarma de 2,8"]],
+   preg:"¿Qué muestra la tendencia?",
+   A:[["Que el equipo empeora desde hace tres rutas y ya pasó la alarma",1,""],
+      ["Que está estable",0,"los últimos tres valores suben cada mes."],
+      ["Que la alarma está mal puesta",0,"la alarma la fija la planta; lo que cambió es el equipo, que empezó a vibrar más."],
+      ["Nada: un valor alto aislado no importa",0,"no es un valor aislado: son tres meses seguidos subiendo."]],
+   fb:"La tendencia muestra el cambio ruta tras ruta: aquí, tres meses subiendo y la alarma superada. Repasa: paso 6." },
+ { t:"Subir la alarma", fig:figTend([2.0,2.2,2.6,3.0,3.3,3.6],2.8), pie:"El punto lleva tres meses en alarma.",
+   inf:[["Propuesta del ayudante","«Subamos la alarma a 4 para que deje de molestar»"]],
+   preg:"¿Qué le respondes?",
+   A:[["Que no: la alarma no se toca; se diagnostica con el espectro y se corrige la máquina",1,""],
+      ["Que sí, porque la máquina sigue funcionando",0,"que funcione hoy no dice nada de mañana: la vibración sigue subiendo."],
+      ["Que la bajemos a 1 para que avise más",0,"una alarma demasiado baja avisa siempre y deja de ser útil."],
+      ["Que borremos el historial del punto",0,"el historial es justamente la prueba de que el equipo empeora."]],
+   fb:"Subir la alarma esconde el problema. Se diagnostica, se corrige y se mide más seguido mientras tanto. Repasa: paso 7." },
+ { t:"Alarma demasiado baja", fig:figTabla('alarmas del día',[['Puntos medidos','1.020'],['Puntos en alarma','980','#ff4d4d'],['Alarma usada','0,5 mm/s','#ffb020']]),
+   pie:"Resumen del software después de cargar la ruta.",
+   inf:[["Problema","Casi todos los puntos aparecen en alarma"]],
+   preg:"¿Qué está pasando?",
+   A:[["La alarma está demasiado baja: avisa siempre y no separa los equipos con problemas",1,""],
+      ["Toda la planta está fallando",0,"si 980 de 1.020 puntos pasan la alarma, lo más probable es que el límite esté mal fijado, no que fallen todos."],
+      ["El analizador está midiendo de más",0,"el analizador mide lo mismo; el problema es el límite con que se compara."],
+      ["Hay que medir más seguido",0,"medir más seguido con una alarma mal fijada solo produce más avisos inútiles."]],
+   fb:"Una alarma sirve si separa los pocos equipos que hay que mirar de los muchos que están bien. Repasa: paso 5." },
+ { t:"Medición en papel", fig:figTabla('lo que trajo el técnico nuevo',[['Cuaderno','42 valores anotados'],['Fechas','sin anotar','#ffb020'],['Puntos','«motor arriba», «bomba lado»','#ffb020']]),
+   pie:"Ruta hecha sin analizador con ruta descargada.",
+   inf:[["Problema","Las mediciones no se pueden cargar a la tendencia"]],
+   preg:"¿Por qué no sirven para la tendencia?",
+   A:[["Porque no tienen fecha ni el nombre fijo del punto: no se pueden comparar con las anteriores",1,""],
+      ["Porque están escritas a mano",0,"el problema no es la letra: faltan la fecha y el punto exacto (2H, 3A…)."],
+      ["Porque son pocas",0,"aunque fueran muchas, sin punto ni fecha no se pueden ubicar en la tendencia."],
+      ["Porque el software no acepta mediciones",0,"el software las acepta, pero cada una debe tener su punto y su fecha."]],
+   fb:"Con el analizador, cada valor queda guardado con su punto y su fecha; así entra a la tendencia. Repasa: pasos 3 y 4." }
+];
+function mezcla(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const CASOS=CASOS_BASE.map(c=>{ const A=mezcla(c.A.slice()); return {...c, alts:A.map(x=>x[0]), ok:A.findIndex(x=>x[1]), porque:A.map(x=>x[2])}; });
+/* ===== motor común de los interactivos U3 (recorrido guiado + glosario + casos) =====
+   La página define antes: S (estado), pinta(), GLOS, TOUR, CASOS, FIN_HTML. */
+
+/* ---------- glosario: aparece al acercar el puntero y también al tocar (pantallas táctiles) ---------- */
+const bur=$('burbuja'); let burFija=false, burTimer=null;
+function muestraG(t,fija){
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  clearTimeout(burTimer);
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver'); burFija=!!fija;
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+}
+function ocultaG(){ bur.classList.remove('ver'); burFija=false; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('.g'); if(t) muestraG(t,false); });
+document.addEventListener('mouseout',e=>{
+  const t=e.target.closest('.g'); if(!t || burFija) return;
+  burTimer=setTimeout(()=>{ if(!burFija) bur.classList.remove('ver'); },250);
+});
+bur.addEventListener('mouseover',()=>clearTimeout(burTimer));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(t){ muestraG(t,true); return; }
+  if(!e.target.closest('#burbuja')) ocultaG();
+});
+$('bx').addEventListener('click',ocultaG);
+
+/* ---------- recorrido guiado ---------- */
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  $('mTxt').innerHTML=(t.auto?'<span class="instr leer">Solo leer</span><br>':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div><span class="instr hacer">Hazlo tú</span><br>')+t.txt;
+  /* ayuda por si el paso no se da por hecho */
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  (Array.isArray(t.foco)?t.foco:[t.foco]).forEach(f=>{ if(f && $(f)) $(f).classList.add('foco'); });
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  (Array.isArray(t.mirar)?t.mirar:[t.mirar]).forEach(f=>{ if(f && $(f)) $(f).classList.add('mirar'); });
+  if(t.entrar) t.entrar();
+  pintaDots();
+  S0=JSON.parse(JSON.stringify(S));
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+  if(typeof pinta==='function') pinta();
+}
+function muestraLectura(){
+  hecho=true; const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* El paso se da por hecho solo si se cumple la condición Y el control del paso cambió desde que apareció. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=FIN_HTML;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---------- casos ---------- */
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  const fig = c.fig ? `<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>` : '';
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:140px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${String.fromCharCode(65+i)}) ${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    ${fig}
+    <div style="margin:4px 0 2px">${filas}</div>
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con la calculadora.</div>`:''}
+    <div class="pista">${c.tipo==='num'?'Calcula con el botón «🧮 Calculadora» (abajo a la derecha) o en tu cuaderno. Escribe el resultado y selecciona «Comprobar».':'Elige una alternativa. Solo tienes un intento por caso.'}</div>
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  $('rNext').addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+}
+/* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
+function parseNum(txt){
+  let s=String(txt).trim().replace(/\s/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else s=s.replace(',','.');
+  return s==='' ? NaN : Number(s);
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;
+  const c=CASOS[iC], val=parseNum($('rIn').value);
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto decimal: 4,5 o 4.5.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal) for(const m of [].concat(c.fbMal)) if(Math.abs(val-m.v)<=(m.tol ?? c.tol)) return cierra(false, m.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? (c.porque?'<b>Correcto.</b> ':'') : `<b>No es esa. La correcta es la ${String.fromCharCode(65+c.ok)}.</b><br>`+(c.porque&&c.porque[i]?`<b>Por qué la ${String.fromCharCode(65+i)} no corresponde:</b> ${c.porque[i]}<br><br>`:''))+c.fb);
+}
+pintaCaso();
+
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+pinta();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Vibraciones mecánicas y formas de onda · Monitoreo de Condición en Maquinaria II">
+<title>Forma de onda de la vibración · U3 S10</title>
+<style>
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.fig{background:var(--pantalla); border:1px solid var(--borde); border-radius:9px; margin:10px 0 4px; padding:6px}
+.fig svg{display:block; width:100%; height:auto; max-height:250px; font-family:ui-monospace,Consolas,monospace}
+.fig .pie{font-size:.76rem; color:var(--rotulo); padding:4px 4px 0}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+/* ---------- calculadora flotante de los casos ---------- */
+#calcBtn{position:fixed; right:16px; bottom:16px; z-index:150; display:none; box-shadow:0 8px 22px #000a}
+#calcBtn.ver{display:inline-block}
+#calc{position:fixed; right:16px; bottom:70px; z-index:160; width:300px; max-width:calc(100vw - 32px);
+  background:var(--panel-2); border:1px solid var(--gate); border-radius:12px; padding:12px; box-shadow:0 16px 40px #000c; display:none}
+#calc.ver{display:block}
+#calc .cab{display:flex; align-items:center; margin-bottom:8px; font-size:.78rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gate)}
+#calc .cab button{margin-left:auto; background:none; border:none; color:var(--rotulo); font-size:1.1rem; cursor:pointer}
+#calcIn{width:100%; background:var(--pantalla); color:var(--texto); border:1px solid var(--borde-2); border-radius:8px; padding:9px 10px; font:inherit; font-family:ui-monospace,Consolas,monospace; font-size:1rem}
+#calcOut{margin:7px 2px 9px; min-height:1.6em; font-family:ui-monospace,Consolas,monospace; font-size:1.25rem; font-weight:700; color:var(--trazo); text-align:right}
+#calcOut.err{color:var(--rotulo); font-size:.85rem; font-weight:500}
+#calc .teclas{display:grid; grid-template-columns:repeat(6,1fr); gap:5px}
+#calc .teclas button{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2); border-radius:7px; padding:9px 0; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer}
+#calc .teclas button.op{color:var(--gate)}
+#calc .teclas button.ig{background:var(--azul); color:#08131f; border-color:var(--azul)}
+#calc .ayuda{font-size:.72rem; color:var(--rotulo); margin-top:8px; line-height:1.4}
+@media (max-width:560px){ #calc{right:12px; left:12px; width:auto; max-width:none; bottom:66px} #calcBtn{right:12px; bottom:12px} }
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.avisoTour{background:#3a2a00;border:1px solid var(--gate);color:#ffd27a;border-radius:8px;padding:8px 11px;margin:6px 0 10px;font-size:.88rem;line-height:1.4}
+.avisoTour b{color:#fff}
+.bNoAv{background:none;border:1px dashed var(--borde-2);color:var(--rotulo);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer}
+.mision .hallazgo.ayuda{background:#2a2410;border-left-color:var(--gate)}
+</style>
+<style>
+/* Propio de este archivo: el selector de magnitud tiene tres botones y en anchos medios
+   (≈600-900 px) no cabe en una columna del panel de controles. Se deja envolver. */
+.sw{flex-wrap:wrap}
+.sw button{flex:1 1 auto; min-width:max-content}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id"><span>· U3 · Semana 10</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 8</span>
+</div>
+
+<div class="wrap">
+
+<!-- ============ PORTADA ============ -->
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 3 · Fundamentos del análisis de vibraciones</div>
+  <h1>Toda máquina vibra. La pregunta es cuánto</h1>
+  <p>«Está vibrando un poco más» no sirve para decidir nada. Acá vas a sacarle cuatro números a una vibración y a entender qué te dice cada uno. Sin materia que leer antes: mueves un control, miras la pantalla, y yo te digo qué acaba de pasar.</p>
+  <div class="cuanto">
+    <div>⏱ <b>15 min</b></div>
+    <div>🎛 <b>8 pasos, un control por paso</b></div>
+    <div>📋 <b>5 casos para resolver</b></div>
+  </div>
+  <button class="bt grande" id="bEmpezar">Partir</button>
+</div>
+
+<!-- ============ MISIÓN + EQUIPO ============ -->
+<div id="tour" class="oculto">
+
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 8</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Analizador de vibraciones · forma de onda en el tiempo</span>
+      <div style="flex:1"></div>
+      <span class="led" id="ledAl"></span><span class="led-rot" id="rotAl">impulsiva</span>
+    </div>
+
+    <div class="pantalla-caja"><canvas id="cv" width="1000" height="330" aria-label="Forma de onda de la vibración en el tiempo"></canvas></div>
+
+    <div class="lecturas">
+      <div class="lect" id="kPico"><div class="r">Valor peak</div><div class="v" id="lPico">—</div></div>
+      <div class="lect" id="kPP"><div class="r">Peak a peak</div><div class="v" id="lPP">—</div></div>
+      <div class="lect" id="kRMS"><div class="r">RMS</div><div class="v" id="lRMS">—</div></div>
+      <div class="lect" id="kCF"><div class="r">Factor de cresta</div><div class="v" id="lCF">—</div></div>
+      <div class="lect" id="kT"><div class="r">Período T</div><div class="v" id="lT">—</div></div>
+    </div>
+
+    <div class="controles">
+      <div class="ctl" id="wAmp">
+        <div class="r"><span><span class="g" data-g="amplitud">Amplitud</span> del desplazamiento</span><span class="val mono" id="vAmp">1,10 mm</span></div>
+        <input type="range" id="cAmp" min="0.1" max="2.5" step="0.05" value="1.1">
+      </div>
+      <div class="ctl" id="wFre">
+        <div class="r"><span><span class="g" data-g="frecuencia">Frecuencia</span></span><span class="val mono" id="vFre">25 Hz</span></div>
+        <input type="range" id="cFre" min="5" max="120" step="1" value="25">
+      </div>
+      <div class="ctl" id="wMag">
+        <div class="r"><span>Magnitud mostrada</span></div>
+        <div class="sw">
+          <button id="bDes" class="on">Desplazamiento</button><button id="bVel">Velocidad</button><button id="bAce">Aceleración</button>
+        </div>
+      </div>
+      <div class="ctl" id="wImp">
+        <div class="r"><span><span class="g" data-g="impactos">Impactos</span></span><span class="val mono" id="vImp">0 %</span></div>
+        <input type="range" id="cImp" min="0" max="100" step="1" value="0">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CASOS ============ -->
+<div id="zonaCasos" class="oculto">
+  <section id="casos">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Cinco casos de terreno</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Piensa en un columpio. Lo lejos que llega es el desplazamiento; lo rápido que pasa por abajo es la velocidad; el tirón que sientes arriba, cuando cambia de sentido, es la aceleración. Es un solo vaivén, medido de tres formas. Y el factor de cresta es como un camino con lomos de toro: el promedio del viaje casi no cambia, pero cada salto se siente. Si los saltos crecen y el promedio no, algo está golpeando.</div></div>
+
+    <p class="intro">Los dos primeros se calculan. Los tres últimos se deciden. En ninguno te sirve decir «vibra más».</p>
+    <div id="listaCasos"></div>
+  </section>
+</div>
+
+<!-- ============ CONSULTA ============ -->
+<div id="zonaRef" class="oculto">
+
+<section>
+  <h2 class="sec"><span class="n">01</span> El mismo movimiento, tres magnitudes</h2>
+  <p class="intro">No son tres fenómenos: es uno solo, medido de tres maneras. Por eso las tres ondas tienen la misma frecuencia y solo cambian de altura y de fase.</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Magnitud</th><th>Qué mide</th><th>Unidad</th><th>Dónde sirve</th></tr></thead>
+    <tbody>
+      <tr><td><b>Desplazamiento</b></td><td>Cuánto se corre el punto respecto del reposo</td><td>mm</td><td>Bajas frecuencias. Ejes, desbalanceo</td></tr>
+      <tr><td><b>Velocidad</b></td><td>Qué tan rápido se mueve mientras vibra</td><td>mm/s</td><td>Rango medio. Es la magnitud de severidad en ISO 10816</td></tr>
+      <tr><td><b>Aceleración</b></td><td>Qué tan rápido cambia esa velocidad</td><td>m/s²</td><td>Altas frecuencias. Rodamientos, engranajes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card">
+    <p style="margin:0">Las relaciones para vibración armónica simple, con <b>A = amplitud peak del desplazamiento</b>:</p>
+    <div class="calc mono" style="margin-top:10px; color:var(--trazo)">V<sub>peak</sub> = 2πf · A &nbsp;&nbsp;·&nbsp;&nbsp; a<sub>peak</sub> = (2πf)² · A</div>
+    <p style="margin-bottom:0"><b>La A es el valor peak, no el peak a peak.</b> Si el informe trae 2 mm peak a peak, la amplitud que entra en la fórmula es 1 mm. Ahí se equivoca la mitad del curso.</p>
+  </div>
+  <div class="card aviso">
+    <p style="margin:0"><b>El desfase de 90° no es un detalle de examen.</b> La velocidad llega a su máximo un cuarto de ciclo antes que el desplazamiento, y la aceleración un cuarto antes que la velocidad. Cuando el equipo te muestra velocidad a partir de un acelerómetro, lo que hizo fue integrar: por eso los valores existen aunque el sensor solo midió aceleración.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">02</span> Los cuatro números</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Número</th><th>Qué es</th><th>Cómo sale</th><th>Para qué lo miras</th></tr></thead>
+    <tbody>
+      <tr><td><b>Peak (pk)</b></td><td>El valor más alto que alcanza la señal</td><td>Lectura directa</td><td>Cuánto llega a moverse en el peor instante</td></tr>
+      <tr><td><b>Peak a peak (pk-pk)</b></td><td>Del máximo positivo al máximo negativo</td><td><span class="mono">pk-pk = 2 · pk</span> solo si es armónica simple</td><td>Holguras, juego mecánico</td></tr>
+      <tr><td><b>RMS</b></td><td>El valor eficaz: la energía que realmente trae la vibración</td><td><span class="mono">RMS = 0,707 · pk</span> en sinusoide pura</td><td>Severidad. Es lo que comparas contra norma</td></tr>
+      <tr><td><b>Factor de cresta</b></td><td>Cuán puntiaguda es la señal</td><td><span class="mono">CF = Peak / RMS</span></td><td>Impactos. Delata rodamientos antes que el RMS</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card bien">
+    <p><b>1,41 es la firma de una sinusoide pura.</b> Una señal armónica limpia siempre da CF ≈ 1,41, porque su valor peak es √2 veces su RMS. No importa la amplitud ni la frecuencia.</p>
+    <p style="margin-bottom:0"><b>Por eso el CF avisa antes.</b> Un rodamiento que empieza a picarse mete golpes cortos: el valor peak salta, pero como esos golpes duran poco, casi no mueven el RMS. El nivel global te dice «sigue normal» mientras el CF ya se fue a 4 o 5.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">03</span> Dos cosas del recurso de la semana</h2>
+  <div class="card aviso">
+    <p><b>La introducción anuncia un tema que no es de esta unidad.</b> Dice que conocerás «modo de vibración, formas de onda, reflexión y refracción entre dos medios». La reflexión y refracción entre dos medios es ultrasonido, contenido de la Unidad 2. En vibraciones no aplica.</p>
+    <p style="margin-bottom:0"><b>Y después del contenido de vibraciones el recurso sigue con ultrasonido.</b> Reseña histórica desde 1930, aplicaciones de detección de defectos, tipos de equipos de inspección ultrasónica. Todo eso es material de la Unidad 2 que quedó pegado dentro de la Unidad 3. Si lo estás leyendo para esta semana, córtalo donde termina el factor de cresta.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">04</span> Lo que se lleva de esta sesión</h2>
+  <div class="card bien">
+    <p><b>Una vibración es un punto oscilando en torno a su reposo.</b> La forma de onda es su posición dibujada contra el tiempo.</p>
+    <p><b>Frecuencia y período son el mismo dato al revés:</b> f = 1/T. Cambiar la frecuencia no cambia la amplitud.</p>
+    <p><b>Desplazamiento, velocidad y aceleración son el mismo movimiento</b>, desfasados 90° entre sí. El acelerómetro convierte la tercera en señal eléctrica; las otras dos las calcula el analizador.</p>
+    <p><b>El RMS mide severidad; el valor peak solo, no.</b> Por eso la norma compara RMS.</p>
+    <p style="margin-bottom:0"><b>El factor de cresta detecta impactos.</b> Sinusoide pura, 1,41. Si sube y el RMS no se mueve, hay golpes: mira el rodamiento.</p>
+  </div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 8 pasos.</b><br>La ficha queda para repasar antes de la evaluación.</div>
+
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Monitoreo de Condición en Maquinaria II · Unidad 3, Semana 10<br>
+  Simulación docente: modelo simplificado de vibración armónica con componente impulsiva añadida; no representa la respuesta real de un acelerómetro ni el filtrado del analizador.
+</footer>
+</div>
+
+<script>
+"use strict";
+const GLOS={
+ "amplitud":["Amplitud","Cuánto se aparta el punto de su posición de reposo, medido hasta el máximo. Es el valor peak (pk). Si el dato viene como peak a peak (pk-pk), la amplitud es la mitad."],
+ "frecuencia":["Frecuencia","Cuántos ciclos completos hace la vibración en un segundo. Se mide en Hz. Su inverso es el período: f = 1/T."],
+ "impactos":["Impactos","Golpes cortos que se suman a la vibración de fondo. Los mete, por ejemplo, un rodamiento con la pista picada: cada vez que un elemento rodante pasa por el defecto, da un golpe."],
+ "rms":["RMS","Valor eficaz. Es un promedio energético de toda la señal, no su máximo. Representa la energía que la vibración realmente está metiendo en la máquina, y es lo que comparan las normas."],
+ "cresta":["Factor de cresta","El valor peak dividido por el RMS. Mide cuán puntiaguda es la señal. Una sinusoide limpia da 1,41 siempre. Si sube, hay golpes."]
+};
+const $=id=>document.getElementById(id);
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+
+/* =============== glosario =============== */
+const bur=$('burbuja');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.g');
+  if(!t){ if(!e.target.closest('#burbuja')) bur.classList.remove('ver'); return; }
+  const g=GLOS[t.dataset.g]; if(!g) return;
+  $('bt').textContent=g[0]; $('bd').textContent=g[1];
+  bur.classList.add('ver');
+  const r=t.getBoundingClientRect();
+  const w=Math.min(330,window.innerWidth-24);
+  let x=r.left+window.scrollX; if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+  bur.style.left=Math.max(12,x)+'px';
+  bur.style.top=(r.bottom+window.scrollY+8)+'px';
+  bur.style.width=w+'px';
+});
+$('bx').addEventListener('click',()=>bur.classList.remove('ver'));
+
+/* =============== estado =============== */
+const S={amp:1.1, fre:25, mag:'des', imp:0};
+const cv=$('cv'), cx=cv.getContext('2d');
+
+/* La señal se define en tiempo absoluto, y hay DOS ventanas distintas:
+   - PANTALLA: una ventana de tiempo fija. Si se mostrara siempre la misma cantidad de ciclos,
+     subir la frecuencia no apretaría nada y el paso 4 no mostraría ningún cambio.
+   - MEDICIÓN: un número entero de ciclos. Es lo que deja el RMS de la sinusoide pura
+     exactamente en 0,707 del peak y el factor de cresta en 1,41, a cualquier frecuencia. */
+const VENT_MS=200;     /* ancho de pantalla, fijo: 10 divisiones de 20 ms */
+const REL_IMP=1.25;    /* golpes por ciclo del fundamental: no sincrónicos con el giro */
+const SIG_REL=0.0029;  /* ancho del golpe como fracción del período */
+/* Golpes pocos y angostos: suben mucho el peak y casi nada la energía, que es lo que
+   enseña el paso 7. Si se ensanchan o se multiplican, mueven el RMS y el ejercicio no muestra nada.
+   Con 1,25 golpes por ciclo y signo alternado, la señal completa repite cada 8 ciclos. */
+const NCIC_MED=8, NMED=16384;
+
+function base(){
+  const om=2*Math.PI*S.fre;
+  return { om, T:1/S.fre,
+    esc: S.mag==='des' ? S.amp : S.mag==='vel' ? S.amp*om : S.amp*om*om/1000 };
+}
+function senal(t,b){
+  const om=b.om, A=S.amp;
+  let y;
+  if(S.mag==='des')      y=A*Math.sin(om*t);
+  else if(S.mag==='vel') y=A*om*Math.cos(om*t);            /* mm/s, adelanta 90 grados */
+  else                   y=-A*om*om*Math.sin(om*t)/1000;   /* m/s2, adelanta otros 90 */
+  if(S.imp>0){
+    const Ti=b.T/REL_IMP, sig=SIG_REL*b.T, k=(S.imp/100)*3.6*b.esc;
+    const n=Math.round(t/Ti-0.5);
+    for(let g=n-1; g<=n+1; g++){
+      const d=(t-Ti*(g+0.5))/sig;
+      if(Math.abs(d)<5) y+=k*Math.exp(-d*d)*((((g%2)+2)%2)?-1:1);
+    }
+  }
+  return y;
+}
+/* centros exactos de los golpes dentro de [0, dur): se agregan al muestreo para no
+   perder la punta de un golpe que caiga entre dos muestras */
+function centros(b,dur){
+  const out=[]; if(S.imp<=0) return out;
+  const Ti=b.T/REL_IMP;
+  for(let g=0; Ti*(g+0.5)<dur; g++) out.push(Ti*(g+0.5));
+  return out;
+}
+function metricas(){
+  const b=base(), dur=NCIC_MED*b.T;
+  let sum=0, mx=-1e30, mn=1e30;
+  for(let i=0;i<NMED;i++){                 /* muestreo uniforme: da el RMS correcto */
+    const v=senal(dur*i/NMED,b);
+    sum+=v*v; if(v>mx) mx=v; if(v<mn) mn=v;
+  }
+  for(const tc of centros(b,dur)){         /* solo para los extremos, no entra al RMS */
+    const v=senal(tc,b); if(v>mx) mx=v; if(v<mn) mn=v;
+  }
+  const rms=Math.sqrt(sum/NMED), peak=Math.max(Math.abs(mx),Math.abs(mn));
+  return {peak, pp:mx-mn, rms, cf: rms>0? peak/rms : 0};
+}
+function puntosPantalla(){
+  const b=base(), W=VENT_MS/1000, N=2400, pts=[];
+  for(let i=0;i<=N;i++){ const t=W*i/N; pts.push([t,senal(t,b)]); }
+  const sig=SIG_REL*b.T;
+  for(const tc of centros(b,W))
+    for(const d of [-2,-1,-0.5,0,0.5,1,2]){ const t=tc+d*sig; if(t>=0&&t<=W) pts.push([t,senal(t,b)]); }
+  if(S.imp>0) pts.sort((p,q)=>p[0]-q[0]);
+  return pts;
+}
+const UNI={des:'mm', vel:'mm/s', ace:'m/s²'};
+function fmt(v){
+  const a=Math.abs(v);
+  if(a>=1000) return v.toFixed(0);
+  if(a>=100) return v.toFixed(1).replace('.',',');
+  if(a>=10) return v.toFixed(1).replace('.',',');
+  return v.toFixed(2).replace('.',',');
+}
+
+function ajusta(c,rel){ const r=c.getBoundingClientRect(), k=dpr();
+  c.width=Math.round(r.width*k); c.height=Math.round(rel*r.width*k); return k; }
+
+function pinta(){
+  const k=ajusta(cv,0.33), W=cv.width, H=cv.height;
+  if(!W||!H){ if(!$('tour').classList.contains('oculto')) requestAnimationFrame(pinta); return; }
+  const mL=54*k, mR=14*k, mT=14*k, mB=28*k, pw=W-mL-mR, ph=H-mT-mB, cy=mT+ph/2;
+
+  cx.clearRect(0,0,W,H); cx.fillStyle='#0a1410'; cx.fillRect(0,0,W,H);
+
+  const m=metricas(), pts=puntosPantalla();
+  /* Fondo de escala FIJO respecto de la amplitud: si se autoescalara al peak, subir la
+     amplitud no movería el trazo ni un milímetro y los pasos 2, 3 y 7 no mostrarían nada.
+     Sí depende de la frecuencia y de la magnitud, como autorrangea un analizador real,
+     y el valor de fondo va rotulado en el eje para que no sea un truco invisible. */
+  const om=2*Math.PI*S.fre;
+  const FS_DES=3.2; /* mm */
+  const fondo = S.mag==='des' ? FS_DES : S.mag==='vel' ? FS_DES*om : FS_DES*om*om/1000;
+  const esc = (ph/2)*0.9/fondo;
+
+  /* rejilla de TIEMPO fija: 10 divisiones de 20 ms. Contra ella se ve apretarse los ciclos. */
+  cx.strokeStyle='#12291d'; cx.lineWidth=1*k;
+  for(let i=0;i<=10;i++){ const x=mL+pw*i/10;
+    cx.beginPath(); cx.moveTo(x,mT); cx.lineTo(x,mT+ph); cx.stroke(); }
+  for(let i=0;i<=4;i++){ const yy=mT+ph*i/4;
+    cx.beginPath(); cx.moveTo(mL,yy); cx.lineTo(mL+pw,yy); cx.stroke(); }
+
+  /* banda RMS */
+  cx.fillStyle='#3dfa8c14';
+  cx.fillRect(mL, cy-m.rms*esc, pw, 2*m.rms*esc);
+  cx.strokeStyle='#3dfa8c55'; cx.setLineDash([5*k,4*k]); cx.lineWidth=1*k;
+  [cy-m.rms*esc, cy+m.rms*esc].forEach(yy=>{ cx.beginPath(); cx.moveTo(mL,yy); cx.lineTo(mL+pw,yy); cx.stroke(); });
+  cx.setLineDash([]);
+  cx.fillStyle='#3dfa8c99'; cx.font=`700 ${10*k}px ui-monospace,monospace`; cx.textAlign='left';
+  cx.fillText('RMS', mL+5*k, cy-m.rms*esc-4*k);
+
+  /* eje de reposo */
+  cx.strokeStyle='#45525c'; cx.lineWidth=1.2*k;
+  cx.beginPath(); cx.moveTo(mL,cy); cx.lineTo(mL+pw,cy); cx.stroke();
+  cx.fillStyle='#5f8a74'; cx.font=`${10*k}px ui-monospace,monospace`; cx.textAlign='right';
+  cx.fillText('0', mL-7*k, cy+4*k);
+  cx.fillText(fmt(fondo), mL-7*k, mT+11*k);
+  cx.fillText('-'+fmt(fondo), mL-7*k, mT+ph-3*k);
+  cx.textAlign='center'; cx.fillStyle='#5f8a74';
+  cx.fillText('tiempo · 20 ms por división', mL+pw/2, mT+ph+20*k);
+  cx.save(); cx.translate(13*k, cy); cx.rotate(-Math.PI/2); cx.textAlign='center';
+  cx.fillText(UNI[S.mag], 0, 0); cx.restore();
+
+  /* trazo, recortado al marco */
+  cx.save();
+  cx.beginPath(); cx.rect(mL,mT,pw,ph); cx.clip();
+  cx.strokeStyle='#3dfa8c'; cx.lineWidth=2*k; cx.beginPath();
+  const Wt=VENT_MS/1000;
+  for(let i=0;i<pts.length;i++){
+    const x=mL+pw*pts[i][0]/Wt, yy=cy-pts[i][1]*esc;
+    i? cx.lineTo(x,yy) : cx.moveTo(x,yy);
+  }
+  cx.stroke(); cx.restore();
+  if(m.peak*esc > ph/2){
+    cx.fillStyle='var(--alarma)'; cx.fillStyle='#ff4d4d';
+    cx.font=`700 ${10*k}px ui-monospace,monospace`; cx.textAlign='right';
+    cx.fillText('peak fuera de escala', mL+pw-6*k, mT+12*k);
+  }
+
+  /* lecturas */
+  const u=UNI[S.mag];
+  $('lPico').innerHTML=fmt(m.peak)+'<small> '+u+'</small>';
+  $('lPP').innerHTML=fmt(m.pp)+'<small> '+u+'</small>';
+  $('lRMS').innerHTML=fmt(m.rms)+'<small> '+u+'</small>';
+  $('lCF').innerHTML=m.cf.toFixed(2).replace('.',',');
+  $('lT').innerHTML=fmt(1000/S.fre)+'<small> ms</small>';
+  const impulsiva=m.cf>2.0;
+  $('kCF').classList.toggle('alarma', impulsiva);
+  $('ledAl').classList.toggle('on', impulsiva);
+  $('rotAl').textContent = impulsiva? 'impulsiva' : 'armónica';
+
+  $('vAmp').textContent=S.amp.toFixed(2).replace('.',',')+' mm';
+  $('vFre').textContent=S.fre+' Hz';
+  $('vImp').textContent=S.imp+' %';
+  chequea();
+}
+
+/* =============== controles =============== */
+$('cAmp').addEventListener('input',e=>{ S.amp=+e.target.value; pinta(); });
+$('cFre').addEventListener('input',e=>{ S.fre=+e.target.value; pinta(); });
+$('cImp').addEventListener('input',e=>{ S.imp=+e.target.value; pinta(); });
+function setMag(m){
+  S.mag=m;
+  [['des','bDes'],['vel','bVel'],['ace','bAce']].forEach(([k,id])=>$(id).classList.toggle('on',k===m));
+  pinta();
+}
+$('bDes').addEventListener('click',()=>setMag('des'));
+$('bVel').addEventListener('click',()=>setMag('vel'));
+$('bAce').addEventListener('click',()=>setMag('ace'));
+
+/* =============== recorrido guiado =============== */
+const TOUR=[
+ { tit:"Primero mira, no toques nada",
+   txt:"Eso verde es una vibración: un punto que sube y baja alrededor de su reposo, dibujado contra el tiempo.",
+   foco:null, auto:true, listo:()=>true,
+   hall:"<b>La línea gris del medio es el reposo.</b> Arriba de ella el desplazamiento es positivo, abajo negativo. Esa figura —el desplazamiento contra el tiempo— se llama <b>forma de onda</b>, y esta, la más simple de todas, es una <span class=\"g\" data-g=\"amplitud\">armónica simple</span>.<br><br>La franja verde clara es el <span class=\"g\" data-g=\"rms\">RMS</span>. Fíjate desde ya en que no llega hasta el valor peak: queda más abajo." },
+
+ { tit:"Sube «Amplitud del desplazamiento» hasta pasar los 2 mm", est:"Mueve el deslizador «Amplitud del desplazamiento»…",
+   txt:"Arrastra el deslizador «Amplitud del desplazamiento» hacia la derecha y mira el recuadro «Peak a peak».",
+   foco:'wAmp', mirar:'kPP', clave:'amp', listo:()=>S.amp>=2,
+   hall:"<b>El peak a peak va siempre al doble del valor peak.</b> Si el valor peak es 2 mm, el peak a peak es 4 mm, porque va del máximo de arriba al máximo de abajo.<br><br>Eso vale <b>solo en armónica simple</b>, que es este caso. Importa para no confundirte cuando un informe te entregue una amplitud: no es lo mismo 2 mm peak que 2 mm peak a peak.",
+   simple:"Peak = desde el centro hasta arriba. Peak a peak = desde abajo hasta arriba, o sea el doble." },
+
+ { tit:"Ahora bájala hasta 1 mm o menos", est:"Mueve el deslizador «Amplitud del desplazamiento»…",
+   txt:"Devuelve el deslizador «Amplitud del desplazamiento» hacia la izquierda, esta vez mirando el recuadro «RMS».",
+   foco:'wAmp', mirar:'kRMS', clave:'amp', listo:()=>S.amp<=1,
+   hall:"<b>El RMS bajó en la misma proporción, y la razón entre ambos no se movió.</b> En una sinusoide pura el RMS es siempre <b>0,707 del valor peak</b>, sea cual sea la amplitud.<br><br>¿Y por qué se mira el RMS y no el valor peak? Porque el RMS representa la <b>energía</b> que la vibración está metiendo en la máquina, no un instante suelto. Por eso las normas de severidad comparan RMS." },
+
+ { tit:"Sube «Frecuencia» sobre 60 Hz", est:"Mueve el deslizador «Frecuencia»…",
+   txt:"Arrastra el deslizador «Frecuencia» hacia la derecha y mira el recuadro «Período T» mientras lo mueves.",
+   foco:'wFre', mirar:'kT', clave:'fre', listo:()=>S.fre>=60,
+   hall:"<b>Los ciclos se apretaron y el período se acortó.</b> Frecuencia y período son el mismo dato al revés: <span class=\"mono\">T = 1/f</span>. A 60 Hz, T = 16,7 ms.<br><br>Y fíjate en lo que <b>no</b> cambió: la altura de la onda. La amplitud y la frecuencia son independientes. Una máquina puede vibrar poco y rápido, o mucho y lento." },
+
+ { tit:"Selecciona «Velocidad» en «Magnitud mostrada»", est:"Selecciona el botón «Velocidad»…",
+   txt:"En «Magnitud mostrada», selecciona el botón «Velocidad». Mira la forma del trazo y el recuadro «Valor peak».",
+   foco:'wMag', mirar:'kPico', clave:'mag', listo:()=>S.mag==='vel',
+   hall:"<b>Misma frecuencia, pero la onda se corrió un cuarto de ciclo.</b> La velocidad llega a su máximo <b>90° antes</b> que el desplazamiento: cuando el punto pasa por el reposo va a máxima velocidad, y cuando llega al extremo se detiene para devolverse.<br><br>El valor peak cambió de escala porque ahora son mm/s: <span class=\"mono\">V<sub>peak</sub> = 2πf · A</span>. A más frecuencia, misma amplitud, mucha más velocidad." },
+
+ { tit:"Ahora selecciona «Aceleración»", est:"Selecciona el botón «Aceleración»…",
+   txt:"En «Magnitud mostrada», selecciona el botón «Aceleración».",
+   foco:'wMag', mirar:'kPico', clave:'mag', listo:()=>S.mag==='ace',
+   hall:"<b>Otros 90° de adelanto: la aceleración va 180° respecto del desplazamiento.</b> Cuando el punto está más lejos del reposo, la aceleración que lo devuelve es máxima y apunta al otro lado.<br><br>Esto importa en terreno: el <b>acelerómetro convierte esta magnitud en señal eléctrica</b>, no las otras dos. Cuando el analizador te muestra velocidad en mm/s, la calculó integrando lo que midió el sensor.",
+   simple:"El sensor convierte la aceleración en señal eléctrica. El equipo hace la cuenta para mostrarte velocidad o desplazamiento." },
+
+ { tit:"Sube «Impactos» sobre 60 %", est:"Mueve el deslizador «Impactos»…",
+   txt:"Arrastra el deslizador «Impactos» hacia la derecha y mira dos recuadros a la vez: «RMS» y «Factor de cresta».",
+   foco:'wImp', mirar:'kCF', clave:'imp', listo:()=>S.imp>=60,
+   hall:"<b>El valor peak se disparó y el RMS casi no se movió.</b> Los golpes son muy cortos: suben mucho la señal por un instante, pero aportan poca energía al promedio.<br><br>El que sí reaccionó es el <span class=\"g\" data-g=\"cresta\">factor de cresta</span> — valor peak dividido por RMS — que se fue muy por encima de 1,41.<br><br><b>Ese es el aviso temprano de un rodamiento.</b> Si te guías solo por el nivel global, la máquina parece normal mientras el defecto ya está ahí.",
+   simple:"Golpes cortos: el valor peak sube, el promedio no. El factor de cresta los caza; el RMS solo, no." },
+
+ { tit:"Devuelve «Impactos» a cero", est:"Mueve el deslizador «Impactos» al extremo izquierdo…",
+   txt:"Para cerrar, lleva el deslizador «Impactos» al extremo izquierdo y mira el recuadro «Factor de cresta».",
+   foco:'wImp', mirar:'kCF', clave:'imp', listo:()=>S.imp<=2,
+   hall:"<b>Volvió a 1,41.</b> Ese número es la firma de una sinusoide limpia, y no depende de la amplitud ni de la frecuencia: el valor peak de una armónica simple es siempre √2 veces su RMS.<br><br>Por eso sirve de referencia. Si mides un CF cercano a 1,41, la vibración es armónica. Cuanto más se aleje hacia arriba, más impulsiva es, y más deberías ir a mirar rodamientos y engranajes." }
+];
+
+let P=0, tourVivo=false, hecho=false, S0=null;
+const dots=$('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent=`${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit;
+  const _d=document.createElement('div'); _d.textContent=t.txt;
+  $('mTxt').innerHTML=(t.auto?'':'<div class="avisoTour">⚠ Haz <b>solo</b> lo que pide este paso. Para explorar libremente espera al final: al terminar los pasos todo queda liberado.</div>')+_d.innerHTML;
+  if(!$('bNoAv')){ const bn=document.createElement('button'); bn.id='bNoAv'; bn.className='bNoAv'; bn.textContent='¿No se activa «Siguiente»?'; $('bSig').before(bn);
+    bn.addEventListener('click',()=>{ const tp=TOUR[P]; if(hecho) return;
+      $('mHall').className='hallazgo ver ayuda'; $('mHall').innerHTML='<b>Revisa esto:</b> '+(tp.est||'haz lo que indica el paso').replace(/…$/,'.')+'<br>Si cambiaste otros controles antes, vuelve a hacer lo que pide el paso desde el principio. Si igual no avanza, usa este botón:<br><button class="bt sec" id="bForzar" style="margin-top:8px">Avanzar igual →</button>';
+      $('bForzar').addEventListener('click',()=>{ hecho=false; marcaListo(); }); }); }
+  $('bNoAv').style.display = t.auto ? 'none' : '';
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : (t.est || 'Haz lo que indica el paso…');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  if(t.foco && $(t.foco)) $(t.foco).classList.add('foco');
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  if(t.mirar && $(t.mirar)) $(t.mirar).classList.add('mirar');
+  pintaDots();
+  S0={...S};   /* foto del estado al entrar: el paso exige que SU control cambie desde aquí */
+  /* Un paso de solo lectura no se marca como resuelto: no lo resolvió nadie.
+     Se muestra el texto de una vez y se habilita el botón, sin ✓ ni tarjeta verde. */
+  if(t.auto) muestraLectura();
+  else if(t.listo()){ marcaListo(); $('mEstado').textContent='✓ Ya lo tenías hecho'; }   /* si el estudiante se adelantó, no queda trabado */
+}
+function muestraLectura(){
+  hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado'; $('mEstado').textContent='Solo lectura';
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=t.hall;
+  $('bSig').disabled=false;
+  $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Entendido, seguir →';
+}
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html+='<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+        + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  if($('bNoAv')) $('bNoAv').style.display='none';
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+/* Un paso se da por hecho solo si (a) se cumple la condición y (b) el control del paso
+   cambió desde que el paso apareció. Sin (b), dejar un control ya en posición y tocar
+   cualquier otro marcaba el ✓ sin haber hecho nada. */
+function chequea(){
+  if(!tourVivo || hecho) return;
+  const t=TOUR[P];
+  const movio = !S0 || JSON.stringify(S)!==JSON.stringify(S0);   /* basta con que haya hecho algo desde que apareció el paso */
+  if(movio && t.listo()) marcaListo();
+}
+
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else fin();
+});
+function fin(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('mision').innerHTML=`<div class="paso-n">Recorrido completo</div><h2>Equipo liberado</h2>
+    <p>Los cuatro controles quedaron sueltos: vuelve cuando quieras a mover amplitud, frecuencia, magnitud e impactos para probar combinaciones.</p>
+    <p>Abajo hay cinco casos. Los dos primeros se calculan con lápiz; los otros tres se deciden leyendo los números. No dependen del simulador. Más abajo queda abierta la ficha de consulta, con las tres magnitudes, los cuatro números y el resumen de la sesión.</p>`;
+  $('zonaCasos').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  if(window.muestraCalc) muestraCalc();
+  pinta();
+  $('zonaCasos').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto'); $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); pinta();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* =============== figuras de los casos (SVG en línea) =============== */
+const FG={
+  Tb:(x,y,t,c,a,sz,w)=>{ const n=String(t).length*(sz||10)*0.61+6, x0=a==='end'?x-n+3:a==='middle'?x-n/2:x-3; return `<rect x="${x0.toFixed(1)}" y="${y-(sz||10)}" width="${n.toFixed(1)}" height="${(sz||10)+4}" rx="3" fill="#0a1410" opacity=".9"/>`+FG.T(x,y,t,c,a,sz,w); },
+  T:(x,y,t,c,a,sz,w)=>`<text x="${x}" y="${y}" fill="${c||'#8b949e'}" font-size="${sz||10}" text-anchor="${a||'start'}"${w?` font-weight="${w}"`:''}>${t}</text>`,
+  marco:(h,b,lab)=>`<svg viewBox="0 0 340 ${h}" role="img" aria-label="${lab}"><rect x="1" y="1" width="338" height="${h-2}" rx="8" fill="#0a1410" stroke="#33393f"/>${b}</svg>`,
+  /* ejes: x en [x0,x1] con valores [a,b]; y en [y0,y1] con valores [c,d] */
+  ejes:(o)=>{ let g=''; const X=v=>o.x0+(o.x1-o.x0)*(v-o.xa)/(o.xb-o.xa), Y=v=>o.y1-(o.y1-o.y0)*(v-o.ya)/(o.yb-o.ya);
+    o.xt.forEach(v=>{ g+=`<line x1="${X(v)}" y1="${o.y0}" x2="${X(v)}" y2="${o.y1}" stroke="#16241c"/>`+FG.T(X(v),o.y1+12,String(v).replace('.',','),'#8b949e','middle',9); });
+    o.yt.forEach(v=>{ g+=`<line x1="${o.x0}" y1="${Y(v)}" x2="${o.x1}" y2="${Y(v)}" stroke="${v===0?'#33393f':'#16241c'}"/>`+FG.T(o.x0-5,Y(v)+3,String(v).replace('.',','),'#8b949e','end',9); });
+    g+=`<rect x="${o.x0}" y="${o.y0}" width="${o.x1-o.x0}" height="${o.y1-o.y0}" fill="none" stroke="#33393f"/>`;
+    g+=FG.T((o.x0+o.x1)/2,o.y1+25,o.ex,'#8b949e','middle',9);
+    const ym=(o.y0+o.y1)/2; g+=`<text x="${o.x0-30}" y="${ym}" fill="#8b949e" font-size="9" text-anchor="middle" transform="rotate(-90 ${o.x0-30} ${ym})">${o.ey}</text>`;
+    return {g,X,Y}; },
+  traza:(f,X,Y,a,b,n,c,w)=>{ let d=''; for(let i=0;i<=n;i++){ const t=a+(b-a)*i/n; d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1); } return `<path d="${d}" stroke="${c||'#3dfa8c'}" stroke-width="${w||1.8}" fill="none"/>`; },
+  flecha2:(x,y1,y2,c)=>`<line x1="${x}" y1="${y1+5}" x2="${x}" y2="${y2-5}" stroke="${c}" stroke-width="1.4"/><polygon points="${x},${y1} ${x-4},${y1+7} ${x+4},${y1+7}" fill="${c}"/><polygon points="${x},${y2} ${x-4},${y2-7} ${x+4},${y2-7}" fill="${c}"/>`,
+  flechaH:(x1,x2,y,c)=>`<line x1="${x1+5}" y1="${y}" x2="${x2-5}" y2="${y}" stroke="${c}" stroke-width="1.4"/><polygon points="${x1},${y} ${x1+7},${y-4} ${x1+7},${y+4}" fill="${c}"/><polygon points="${x2},${y} ${x2-7},${y-4} ${x2-7},${y+4}" fill="${c}"/>`
+};
+const FIG_C1=(()=>{ const o={x0:56,x1:326,y0:18,y1:128,xa:0,xb:80,ya:-1.4,yb:1.4,xt:[0,20,40,60,80],yt:[-1,0,1],ex:'tiempo (ms)',ey:'desplazamiento (mm)'};
+  const {g,X,Y}=FG.ejes(o); const f=t=>Math.sin(2*Math.PI*t/40);
+  return FG.marco(166, g+FG.traza(f,X,Y,0,80,240)+FG.flecha2(X(30),Y(1),Y(-1),'#ffb020')+FG.Tb(X(30)+8,Y(0)+4,'2 mm peak a peak','#ffb020','start',10,700)+FG.T(X(80)-4,o.y0+12,'25 Hz','#3dfa8c','end',10,700),'Forma de onda del desplazamiento del motor, 25 hertz y 2 milímetros peak a peak'); })();
+const FIG_C2=(()=>{ const o={x0:56,x1:326,y0:22,y1:128,xa:0,xb:60,ya:-1.4,yb:1.4,xt:[0,10,20,30,40,50,60],yt:[-1,0,1],ex:'tiempo (ms)',ey:'amplitud (relativa)'};
+  const {g,X,Y}=FG.ejes(o); const f=t=>Math.sin(2*Math.PI*(t-5)/20);
+  return FG.marco(166, g+FG.traza(f,X,Y,0,60,240)+`<line x1="${X(10)}" y1="${Y(1)}" x2="${X(10)}" y2="${o.y0-6}" stroke="#ffb020" stroke-dasharray="3 2"/><line x1="${X(30)}" y1="${Y(1)}" x2="${X(30)}" y2="${o.y0-6}" stroke="#ffb020" stroke-dasharray="3 2"/>`+FG.flechaH(X(10),X(30),o.y0-2,'#ffb020')+FG.T((X(10)+X(30))/2,o.y0-6,'período T = 20 ms','#ffb020','middle',10,700),'Forma de onda del ventilador con un período de 20 milisegundos'); })();
+const FIG_C3=(()=>{ const o={x0:56,x1:326,y0:16,y1:128,xa:0,xb:200,ya:-10,yb:10,xt:[0,50,100,150,200],yt:[-8,-4,0,4,8],ex:'tiempo (ms)',ey:'velocidad (mm/s)'};
+  const {g,X,Y}=FG.ejes(o);
+  const f=t=>{ let v=2.0*Math.sin(2*Math.PI*t/40)+0.35*Math.sin(2*Math.PI*t/3.3); const k=(t-12)%37; if(k>=0&&k<5) v+=6.3*Math.exp(-k*0.9)*Math.cos(k*2.6); return v;   /* señal armada para que su peak sea ≈ 8,0 y su RMS ≈ 1,6 mm/s */ };
+  return FG.marco(166, g+FG.traza(f,X,Y,0,200,800,'#3dfa8c',1.2)+
+    `<line x1="${o.x0}" y1="${Y(8)}" x2="${o.x1}" y2="${Y(8)}" stroke="#ff4d4d" stroke-dasharray="5 3"/>`+FG.Tb(o.x1-4,Y(8)-4,'peak 8,0 mm/s','#ff4d4d','end',10,700)+
+    `<line x1="${o.x0}" y1="${Y(1.6)}" x2="${o.x1}" y2="${Y(1.6)}" stroke="#4ea1ff" stroke-dasharray="5 3"/>`+FG.Tb(o.x1-4,Y(-5)+4,'RMS 1,6 mm/s (línea azul)','#4ea1ff','end',10,700),
+    'Forma de onda de velocidad del reductor con valor peak 8,0 y RMS 1,6 milímetros por segundo'); })();
+const FIG_C4=(()=>{ const panel=(x0,ey,vals,ym,col,alt)=>{ const o={x0,x1:x0+110,y0:20,y1:120,xa:0,xb:9,ya:0,yb:ym,xt:[1,4,8],yt:[0,2,4,6].filter(v=>v<=ym),ex:'semana',ey};
+      const {g,X,Y}=FG.ejes(o); const p=vals.map((v,i)=>[[1,4,8][i],v]);
+      return g+`<path d="${p.map(([w,v],i)=>(i?'L':'M')+X(w)+' '+Y(v)).join(' ')}" stroke="${col}" stroke-width="2" fill="none"/>`+p.map(([w,v])=>`<circle cx="${X(w)}" cy="${Y(v)}" r="3.5" fill="${col}"/>`+FG.T(X(w),Y(v)-7,v.toFixed(1).replace('.',','),col,'middle',9,700)).join('')+FG.T(x0+55,13,alt,col,'middle',10,700); };
+  return FG.marco(166, panel(58,'mm/s',[2.8,2.9,3.0],6,'#4ea1ff','velocidad RMS')+panel(214,'CF',[1.5,2.9,4.6],6,'#ffb020','factor de cresta'),'Tendencia de RMS y factor de cresta en las semanas 1, 4 y 8'); })();
+const FIG_C5=FG.marco(150,
+  `<rect x="20" y="60" width="110" height="60" rx="6" fill="#1d2126" stroke="#8b949e"/>`+FG.T(75,108,'caja del rodamiento','#8b949e','middle',9)+
+  `<rect x="64" y="38" width="22" height="22" rx="3" fill="#4ea1ff"/>`+FG.T(75,30,'acelerómetro','#4ea1ff','middle',10,700)+
+  `<path d="M86 46 C 130 40, 150 70, 186 64" stroke="#4ea1ff" stroke-width="2" fill="none"/>`+FG.T(150,44,'cable','#8b949e','middle',9)+
+  `<rect x="186" y="18" width="144" height="116" rx="10" fill="#1d2126" stroke="#8b949e"/><rect x="194" y="28" width="128" height="76" fill="#0a1410" stroke="#33393f"/>`+
+  FG.T(200,46,'Velocidad RMS','#3dfa8c','start',9)+FG.T(316,46,'mm/s','#3dfa8c','end',9)+
+  FG.T(200,66,'Desplazamiento','#3dfa8c','start',9)+FG.T(316,66,'µm','#3dfa8c','end',9)+
+  FG.T(200,86,'Aceleración','#3dfa8c','start',9)+FG.T(316,86,'m/s²','#3dfa8c','end',9)+
+  FG.T(258,122,'analizador','#8b949e','middle',9),
+  'Acelerómetro en la caja del rodamiento conectado al analizador, que muestra velocidad, desplazamiento y aceleración');
+/* =============== casos =============== */
+const CASOS=[
+ { t:"Motor eléctrico de la correa transportadora",
+   inf:[["Frecuencia de la vibración","25 Hz"],
+        ["Amplitud del desplazamiento","2 mm <b>peak a peak</b>"],
+        ["Se pide","Velocidad máxima, en mm/s"]],
+   fig:FIG_C1, pie:"Forma de onda del desplazamiento medido en el motor.",
+   preg:"¿Cuánto da?",
+   tipo:"num", ok:157, tol:5, uni:"mm/s", pista:"V = 2π · f · A, donde A es la amplitud <b>peak</b> (la mitad del peak a peak).",
+   fb:"<b>157 mm/s.</b> La fórmula es V = 2πf · A, y esa A es el <b>valor peak</b>, no el peak a peak. Como el informe trae 2 mm peak a peak, el valor peak es 1 mm.<div class=\"calc mono\">V = 2π × 25 × 1 = 157,1 mm/s</div> Repasa: pasos 2 (peak y peak a peak) y 5 (V peak = 2πf · A).",
+   fbMal:{v:314, tol:8, msg:"<b>Calculaste con el valor peak a peak.</b> La fórmula pide la amplitud peak. De 2 mm peak a peak, el valor peak es 1 mm, y la velocidad queda en la mitad de lo que calculaste.<div class=\"calc mono\">V = 2π × 25 × 1 = 157,1 mm/s</div>"} },
+
+ { t:"Ventilador de refrigeración",
+   inf:[["Período medido en la forma de onda","20 ms"],
+        ["Se pide","Frecuencia, en Hz"]],
+   fig:FIG_C2, pie:"Forma de onda tal como la muestra el analizador; el período se mide entre dos peaks seguidos.",
+   preg:"¿Cuánto da?",
+   tipo:"num", ok:50, tol:1, uni:"Hz", pista:"f = 1 / T, con T en segundos (1 ms = 0,001 s).",
+   fb:"<b>50 Hz.</b> f = 1/T, con T en segundos.<div class=\"calc mono\">T = 20 ms = 0,020 s → f = 1 / 0,020 = 50 Hz</div> Repasa: paso 4 (frecuencia y período).",
+   fbMal:{v:0.05, tol:0.02, msg:"<b>Te faltó pasar el período a segundos.</b> 20 ms son 0,020 s, no 20 s.<div class=\"calc mono\">f = 1 / 0,020 = 50 Hz</div>"} },
+
+ { t:"Reductor de la tolva · medición puntual",
+   inf:[["Valor peak","8,0 mm/s"],
+        ["Valor RMS","1,6 mm/s"],
+        ["Norma aplicable","ISO 10816, compara RMS"]],
+   fig:FIG_C3, pie:"Forma de onda de velocidad del reductor con el valor peak y el RMS marcados.",
+   preg:"¿Qué te dice esa pareja de números?",
+   alts:["Nada raro: el RMS es bajo, la máquina está sana",
+         "La señal es impulsiva — factor de cresta 5 — y hay que ir a mirar rodamientos",
+         "Está mal medido: el valor peak no puede ser 5 veces el RMS",
+         "Es una sinusoide pura, porque el RMS es menor que el valor peak"],
+   ok:1,
+   fb:"<b>Señal impulsiva.</b> CF = 8,0 / 1,6 = 5. Una sinusoide limpia da 1,41; cinco es una señal llena de golpes. El RMS bajo es justamente la trampa: el nivel global todavía no acusa nada porque los impactos duran muy poco, pero ya están ahí. Repasa: paso 7 (impactos y factor de cresta)." },
+
+ { t:"Seguimiento de tendencia · tres mediciones",
+   inf:[["RMS, semana 1","2,8 mm/s"],["RMS, semana 4","2,9 mm/s"],["RMS, semana 8","3,0 mm/s"],
+        ["Factor de cresta, semana 1","1,5"],["Factor de cresta, semana 4","2,9"],["Factor de cresta, semana 8","4,6"]],
+   fig:FIG_C4, pie:"Las seis mediciones de la tabla, graficadas: a la izquierda el RMS y a la derecha el factor de cresta (CF = peak / RMS).",
+   preg:"¿Qué está pasando y qué haces?",
+   alts:["Nada: el RMS se mantiene estable dentro de norma, se sigue monitoreando igual",
+         "El equipo está descalibrado, porque dos indicadores no pueden ir en direcciones distintas",
+         "Hay un defecto impulsivo avanzando. El RMS aún no lo acusa; hay que acortar el intervalo de medición e inspeccionar el rodamiento",
+         "Hay desbalanceo: el desbalanceo siempre sube el factor de cresta"],
+   ok:2,
+   fb:"<b>Defecto impulsivo avanzando: es el caso típico.</b> El RMS subió 0,2 mm/s en ocho semanas, nada. El factor de cresta se triplicó. Eso es un defecto que golpea, creciendo, y el nivel global todavía no lo ve.<br><br>El desbalanceo, en cambio, es una vibración <b>armónica</b> a la velocidad de giro: sube el RMS y deja el factor de cresta cerca de 1,41. No es este caso. Repasa: pasos 7 y 8 (impactos y factor de cresta)." },
+
+ { t:"Informe de un tercero",
+   inf:[["Sensor declarado","Acelerómetro piezoeléctrico"],
+        ["Valores entregados","Velocidad RMS en mm/s y desplazamiento en µm"],
+        ["Observación del cliente","«El sensor no mide velocidad, el informe está inventado»"]],
+   fig:FIG_C5, pie:"Cadena de medición del informe: un solo sensor, un analizador y tres magnitudes en pantalla.",
+   preg:"¿Tiene razón el cliente?",
+   alts:["Sí: si el sensor solo convierte aceleración, los otros dos valores no son medidos y el informe no sirve",
+         "No: el acelerómetro convierte las tres magnitudes al mismo tiempo",
+         "No: el sensor convierte la aceleración en señal y el analizador integra para obtener velocidad y desplazamiento; es el procedimiento normal",
+         "Sí, salvo que hayan usado además un sensor de desplazamiento sin declararlo"],
+   ok:2,
+   fb:"<b>No tiene razón.</b> El acelerómetro entrega aceleración, y el analizador integra esa señal para mostrar velocidad, y otra vez para desplazamiento. Es el procedimiento estándar, no una invención. Lo que sí corresponde exigirle a un informe es que declare en qué magnitud midió y en cuál está comparando contra norma. Repasa: paso 6 (aceleración)." }
+];
+
+let iC=0, score=0;
+const lc=$('listaCasos');
+function pintaCaso(){
+  const c=CASOS[iC];
+  const filas=c.inf.map(([k,v])=>`<div class="fila" style="display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)"><div style="color:var(--rotulo);font-size:.86rem">${k}</div><div><b>${v}</b></div></div>`).join('');
+  let cuerpo;
+  if(c.tipo==='num'){
+    cuerpo=`<div class="resp"><input type="text" inputmode="decimal" autocomplete="off" id="rIn" class="mono" placeholder="valor" aria-label="Tu respuesta" style="max-width:130px"><span style="color:var(--rotulo)">${c.uni}</span><button class="bt" id="rOk">Comprobar</button><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  } else {
+    cuerpo=`<div id="alts" style="display:grid;gap:8px;margin-top:11px">${c.alts.map((a,i)=>`<button class="bt sec" data-i="${i}" style="text-align:left;font-weight:500;white-space:normal;line-height:1.45">${a}</button>`).join('')}</div><div class="resp"><button class="bt sec" id="rNext" style="display:none">Siguiente caso →</button></div>`;
+  }
+  lc.innerHTML=`<div class="reto">
+    <div class="reto-cab"><span class="n">CASO ${iC+1} / ${CASOS.length}</span><span class="m">${c.t}</span><div style="flex:1"></div><span class="m">Correctos: <b id="rScore">${score}</b>/${CASOS.length}</span></div>
+    <div style="margin:4px 0 2px">${filas}</div>
+    ${c.fig?`<div class="fig">${c.fig}${c.pie?`<div class="pie">${c.pie}</div>`:''}</div>`:''}
+    <div style="font-weight:700;margin-top:13px">${c.preg}</div>
+    ${c.tipo==='num'&&c.pista?`<button class="bNoEnt" id="bPista">¿Qué fórmula uso?</button><div class="masSimple" id="txPista"><b>Fórmula:</b> ${c.pista}<br>Reemplaza los datos del caso, cuidando las unidades, y haz la cuenta con el botón «🧮 Calculadora» (abajo a la derecha).</div>`:''}
+    ${cuerpo}
+    <div class="veredicto" id="rV"></div>
+  </div>`;
+  if($('bPista')) $('bPista').addEventListener('click',()=>{ $('txPista').classList.add('ver'); $('bPista').style.display='none'; });
+  if(c.tipo==='num'){
+    $('rOk').addEventListener('click',compruebaNum);
+    $('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') compruebaNum(); });
+  } else {
+    $('alts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>compruebaAlt(+b.dataset.i)));
+  }
+  const bn=$('rNext');
+  bn.addEventListener('click',()=>{ if(iC<CASOS.length-1){ iC++; pintaCaso(); $('casos').scrollIntoView({behavior:'smooth',block:'start'}); } });
+}
+function cierra(bien, html){
+  const v=$('rV');
+  v.className='veredicto ver '+(bien?'ok':'no');
+  v.innerHTML=html;
+  if(bien){ score++; $('rScore').textContent=score; }
+  $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b></div>`;
+}
+function compruebaNum(){
+  if($('rIn').disabled) return;          /* ya respondido; un aviso de "no es número" no cuenta */
+  const c=CASOS[iC], val=parseFloat(String($('rIn').value).trim().replace(',','.'));
+  if(isNaN(val)){ const v=$('rV'); v.className='veredicto ver no'; v.innerHTML='<b>Escribe un número.</b> Sirve con coma o con punto: 157,1 o 157.1.'; return; }
+  $('rIn').disabled=true; $('rOk').disabled=true;
+  if(Math.abs(val-c.ok)<=c.tol) return cierra(true, c.fb);
+  if(c.fbMal && Math.abs(val-c.fbMal.v)<=(c.fbMal.tol ?? c.tol)) return cierra(false, c.fbMal.msg);
+  cierra(false, '<b>No es.</b> '+c.fb);
+}
+function compruebaAlt(i){
+  if($('alts').querySelector('button').disabled) return;
+  const c=CASOS[iC];
+  $('alts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  cierra(i===c.ok, (i===c.ok? '' : '<b>No es esa.</b><br>')+c.fb);
+}
+/* ---------- calculadora flotante (se habilita junto con los casos) ---------- */
+(function(){
+  const b=document.createElement('button'); b.id='calcBtn'; b.className='bt g'; b.textContent='🧮 Calculadora';
+  const p=document.createElement('div'); p.id='calc';
+  const T=[['7','8','9','÷','(',')'],['4','5','6','×','π','√('],['1','2','3','−','x²','^'],['0',',','C','+','⌫','=']];
+  p.innerHTML=`<div class="cab">Calculadora<button id="calcX" aria-label="Cerrar">✕</button></div>
+    <input id="calcIn" type="text" inputmode="text" autocomplete="off" placeholder="ej.: 450 / 100" aria-label="Operación">
+    <div id="calcOut"></div>
+    <div class="teclas">${T.flat().map(k=>`<button class="${'÷×−+^=x²√(π()'.includes(k)&&!/\d/.test(k)?(k==='='?'ig':'op'):''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="ayuda">Usa coma decimal (4,5). Punto de miles opcional (1.500). El resultado aparece mientras escribes. π = 3,1416 · √( abre una raíz cuadrada.</div>`;
+  document.body.appendChild(b); document.body.appendChild(p);
+  const inp=p.querySelector('#calcIn'), out=p.querySelector('#calcOut');
+  function evalua(txt){
+    let s=String(txt).replace(/\s/g,'');
+    if(!s) return null;
+    s=s.replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');          /* 1.500 → 1500 (punto de miles) */
+    s=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**').replace(/²/g,'**2');
+    if(!/^[0-9+\-*/().π√]*$/.test(s)) throw 0;
+    s=s.replace(/π/g,'(Math.PI)').replace(/√/g,'Math.sqrt');
+    const v=Function('"use strict";return ('+s+')')();
+    if(typeof v!=='number'||!isFinite(v)) throw 0;
+    return v;
+  }
+  function fmt(v){
+    const a=Math.abs(v); let d=a>=1000?2:a>=1?4:6;
+    let t=v.toFixed(d).replace(/\.?0+$/,'');
+    let [ent,dec]=t.split('.'); ent=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    return dec?ent+','+dec:ent;
+  }
+  function actualiza(){
+    try{ const v=evalua(inp.value); out.className=''; out.textContent= v===null?'':'= '+fmt(v); }
+    catch(_){ out.className='err'; out.textContent= inp.value.trim()?'operación incompleta…':''; }
+  }
+  function inserta(t){ const a=inp.selectionStart??inp.value.length, z=inp.selectionEnd??a;
+    inp.value=inp.value.slice(0,a)+t+inp.value.slice(z); const c=a+t.length; inp.focus(); inp.setSelectionRange(c,c); actualiza(); }
+  p.querySelector('.teclas').addEventListener('click',ev=>{
+    const k=ev.target.closest('button')?.dataset.k; if(!k) return;
+    if(k==='C'){ inp.value=''; actualiza(); inp.focus(); return; }
+    if(k==='⌫'){ const a=inp.selectionStart??inp.value.length; if(a>0){ inp.value=inp.value.slice(0,a-1)+inp.value.slice(a); inp.setSelectionRange(a-1,a-1);} actualiza(); inp.focus(); return; }
+    if(k==='='){ try{ const v=evalua(inp.value); if(v!==null){ inp.value=fmt(v); actualiza(); } }catch(_){} inp.focus(); return; }
+    inserta(k==='x²'?'^2':k);
+  });
+  inp.addEventListener('input',actualiza);
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); p.querySelector('[data-k="="]').click(); } });
+  b.addEventListener('click',()=>{ p.classList.toggle('ver'); if(p.classList.contains('ver')) inp.focus(); });
+  p.querySelector('#calcX').addEventListener('click',()=>p.classList.remove('ver'));
+  window.muestraCalc=()=>b.classList.add('ver');
+  window.evaluaCalc=evalua;
+})();
+pintaCaso();
+
+/* =============== varios =============== */
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) pinta(); });
+pintaDots();
+
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de aire acondicionado: recuperación, vacío y carga</title>
+<style>
+
+:root{
+  --bg:#0e1116; --surface:#161b22; --surface-2:#1c232c; --surface-3:#232c37;
+  --ink:#e8edf3; --ink-2:#a4b1c0; --ink-3:#6f7d8c;
+  --line:#2a3441; --line-2:#394656;
+  --acc:#4ea1ff; --acc-2:#1d6fd0;
+  --ok:#38c172; --ok-bg:#11301f; --bad:#e5484d; --bad-bg:#361417;
+  --warn:#e3a008; --warn-bg:#332609;
+  --p:#4ea1ff; --h:#38c172; --v:#e3a008; --a:#c084fc;
+  --r:10px;
+}
+[data-tema="claro"]{
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eef1f6; --surface-3:#e2e8f0;
+  --ink:#16202b; --ink-2:#46586c; --ink-3:#7b8b9c;
+  --line:#d5dde6; --line-2:#bcc8d6;
+  --ok-bg:#e4f7ec; --bad-bg:#fdeaea; --warn-bg:#fdf4e0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px; line-height:1.6;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px 90px}
+
+/* ---------- barra superior ---------- */
+header.top{
+  position:sticky; top:0; z-index:50;
+  background:var(--surface); border-bottom:1px solid var(--line);
+  padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+header.top .id{font-weight:700; letter-spacing:.02em; font-size:.95rem}
+header.top .id span{color:var(--ink-3); font-weight:500}
+header.top .sp{flex:1}
+.btn{
+  background:var(--surface-2); color:var(--ink); border:1px solid var(--line-2);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.88rem; cursor:pointer;
+  transition:.15s;
+}
+.btn:hover{background:var(--surface-3); border-color:var(--acc)}
+.btn.on{background:var(--acc-2); border-color:var(--acc); color:#fff}
+.prog{height:4px; background:var(--surface-3); border-radius:2px; width:100%; margin-top:8px; overflow:hidden}
+.prog i{display:block; height:100%; width:0; background:var(--acc); transition:width .3s}
+
+/* ---------- portada ---------- */
+.hero{padding:46px 0 26px; border-bottom:1px solid var(--line); margin-bottom:34px}
+.hero .eyebrow{color:var(--acc); font-size:.82rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase}
+.hero h1{font-size:2.5rem; line-height:1.15; margin:.35em 0 .25em; letter-spacing:-.02em}
+.hero .sub{font-size:1.12rem; color:var(--ink-2); max-width:64ch}
+.meta{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+.meta div{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 13px; font-size:.85rem}
+.meta b{color:var(--ink-3); font-weight:600; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; display:block}
+
+/* ---------- secciones ---------- */
+section{margin:0 0 44px; scroll-margin-top:80px}
+h2{font-size:1.6rem; margin:0 0 6px; letter-spacing:-.01em; display:flex; align-items:baseline; gap:12px}
+h2 .n{
+  font-size:.8rem; background:var(--acc-2); color:#fff; border-radius:6px;
+  padding:3px 9px; font-weight:700; letter-spacing:.05em; flex:none;
+}
+h2 .min{font-size:.78rem; color:var(--ink-3); font-weight:500; margin-left:auto; flex:none}
+.lead{color:var(--ink-2); margin:0 0 20px; max-width:74ch}
+h3{font-size:1.08rem; margin:26px 0 10px}
+p{margin:0 0 13px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; margin:16px 0}
+.nota{border-left:3px solid var(--acc); background:var(--surface-2); padding:14px 18px; border-radius:0 8px 8px 0; margin:16px 0; font-size:.95rem}
+.nota.w{border-left-color:var(--warn); background:var(--warn-bg)}
+.nota b{color:var(--ink)}
+.chico{font-size:.86rem; color:var(--ink-3)}
+mark{background:rgba(78,161,255,.22); color:inherit; padding:1px 4px; border-radius:3px}
+
+/* ---------- cláusulas ---------- */
+.clausulas{display:grid; gap:8px; margin:18px 0}
+.cl{border:1px solid var(--line); border-radius:9px; background:var(--surface); overflow:hidden; transition:.15s}
+.cl.abierta{border-color:var(--acc)}
+.cl > button{
+  width:100%; display:flex; align-items:center; gap:14px; text-align:left;
+  background:none; border:0; color:var(--ink); font:inherit; padding:13px 16px; cursor:pointer;
+}
+.cl > button:hover{background:var(--surface-2)}
+.cl .num{
+  flex:none; width:34px; height:34px; border-radius:8px; display:grid; place-items:center;
+  font-weight:800; font-size:1.02rem; background:var(--surface-3); color:var(--ink-2);
+}
+.cl .tit{flex:1; font-weight:600}
+.cl .fase{flex:none; font-size:.7rem; font-weight:800; letter-spacing:.1em; padding:3px 8px; border-radius:5px; text-transform:uppercase}
+.cl .flecha{flex:none; color:var(--ink-3); transition:transform .2s}
+.cl.abierta .flecha{transform:rotate(90deg)}
+.cl .cuerpo{display:none; padding:2px 18px 18px 64px; border-top:1px solid var(--line); font-size:.95rem}
+.cl.abierta .cuerpo{display:block}
+.cl .cuerpo h4{margin:14px 0 6px; font-size:.8rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3)}
+.cl .cuerpo ul{margin:0 0 4px; padding-left:20px}
+.cl .cuerpo li{margin-bottom:6px}
+.cl .cuerpo .sub{color:var(--acc); font-weight:700}
+.f-P{background:rgba(78,161,255,.16); color:var(--p)}
+.f-H{background:rgba(56,193,114,.16); color:var(--h)}
+.f-V{background:rgba(227,160,8,.16); color:var(--v)}
+.f-A{background:rgba(192,132,252,.16); color:var(--a)}
+.f-0{background:var(--surface-3); color:var(--ink-3)}
+.cl[data-f="P"] .num{background:rgba(78,161,255,.16); color:var(--p)}
+.cl[data-f="H"] .num{background:rgba(56,193,114,.16); color:var(--h)}
+.cl[data-f="V"] .num{background:rgba(227,160,8,.16); color:var(--v)}
+.cl[data-f="A"] .num{background:rgba(192,132,252,.16); color:var(--a)}
+
+/* ---------- PHVA ---------- */
+.phva{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:18px 0}
+.fase-c{border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--surface); cursor:pointer; transition:.15s}
+.fase-c:hover{transform:translateY(-2px)}
+.fase-c .et{font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase}
+.fase-c h4{margin:6px 0 8px; font-size:1.15rem}
+.fase-c p{font-size:.87rem; color:var(--ink-2); margin:0 0 10px}
+.fase-c .cls{font-size:.8rem; color:var(--ink-3); font-family:ui-monospace,Menlo,Consolas,monospace}
+.fase-c[data-f="P"]{border-top:3px solid var(--p)} .fase-c[data-f="P"] .et{color:var(--p)}
+.fase-c[data-f="H"]{border-top:3px solid var(--h)} .fase-c[data-f="H"] .et{color:var(--h)}
+.fase-c[data-f="V"]{border-top:3px solid var(--v)} .fase-c[data-f="V"] .et{color:var(--v)}
+.fase-c[data-f="A"]{border-top:3px solid var(--a)} .fase-c[data-f="A"] .et{color:var(--a)}
+
+/* ---------- ejercicios ---------- */
+.ej{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; margin:14px 0}
+.ej .cab{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.ej .cab .tag{font-size:.7rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--acc); flex:1}
+.ej .cab .pts{font-size:.75rem; color:var(--ink-3)}
+.ej .enun{margin-bottom:14px}
+.ops{display:grid; gap:7px}
+.op{
+  text-align:left; background:var(--surface-2); border:1px solid var(--line);
+  border-radius:8px; padding:11px 14px; font:inherit; font-size:.94rem; color:var(--ink);
+  cursor:pointer; transition:.12s; display:flex; gap:11px; align-items:flex-start;
+}
+.op .k{flex:none; font-weight:800; color:var(--ink-3); min-width:1.2em}
+.op:hover{border-color:var(--line-2); background:var(--surface-3); color:var(--ink)}
+.op.ok{background:var(--ok-bg); border-color:var(--ok)}
+.op.ok:hover{background:var(--ok-bg); border-color:var(--ok)}
+.op.ok .k{color:var(--ok)}
+.op.no{background:var(--bad-bg); border-color:var(--bad)}
+.op.no:hover{background:var(--bad-bg); border-color:var(--bad)}
+.op.no .k{color:var(--bad)}
+.op[disabled]{cursor:default}
+.fb{display:none; margin-top:12px; padding:12px 15px; border-radius:8px; font-size:.92rem; border:1px solid var(--line)}
+.fb.ver{display:block}
+.fb.b{background:var(--ok-bg); border-color:var(--ok)}
+.fb.m{background:var(--bad-bg); border-color:var(--bad)}
+.fb .lab{font-weight:800; letter-spacing:.06em; font-size:.74rem; text-transform:uppercase; display:block; margin-bottom:4px}
+.fb.b .lab{color:var(--ok)} .fb.m .lab{color:var(--bad)}
+
+/* ---------- orden jerarquía ---------- */
+.orden{display:grid; gap:7px; margin:14px 0}
+.fila{display:flex; align-items:center; gap:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:11px 14px; transition:.15s}
+.fila .pos{flex:none; width:26px; height:26px; border-radius:6px; background:var(--surface-3); display:grid; place-items:center; font-weight:800; font-size:.85rem; color:var(--ink-3)}
+.fila .txt{flex:1; font-size:.94rem}
+.fila .mv{display:flex; gap:4px; flex:none}
+.fila .mv button{width:28px; height:28px; border-radius:6px; background:var(--surface-3); border:1px solid var(--line); color:var(--ink-2); cursor:pointer; font-size:.85rem; line-height:1; padding:0}
+.fila .mv button:hover{background:var(--acc-2); color:#fff; border-color:var(--acc)}
+.fila.ok{border-color:var(--ok); background:var(--ok-bg)}
+.fila.no{border-color:var(--bad); background:var(--bad-bg)}
+
+/* ---------- tablas ---------- */
+.tw{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:var(--r)}
+table{border-collapse:collapse; width:100%; font-size:.9rem}
+.tw table{min-width:520px}
+.card table td{padding:9px 4px}
+.card table tr:last-child td{border-bottom:0}
+th{background:var(--surface-2); text-align:left; padding:11px 14px; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); border-bottom:1px solid var(--line)}
+td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.c{text-align:center}
+
+/* ---------- jerarquía visual ---------- */
+.pir{margin:18px 0}
+.niv{display:flex; align-items:center; gap:14px; padding:13px 16px; border-radius:9px; margin-bottom:6px; border:1px solid var(--line)}
+.niv .r{flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:.9rem}
+.niv .nm{font-weight:700; flex:none; min-width:150px}
+.niv .de{font-size:.89rem; color:var(--ink-2)}
+.n1{background:linear-gradient(90deg,rgba(56,193,114,.18),transparent)} .n1 .r{background:#2f9e5c}
+.n2{background:linear-gradient(90deg,rgba(120,190,90,.16),transparent)} .n2 .r{background:#6aa83f}
+.n3{background:linear-gradient(90deg,rgba(227,160,8,.15),transparent)} .n3 .r{background:#c98c07}
+.n4{background:linear-gradient(90deg,rgba(233,130,50,.15),transparent)} .n4 .r{background:#d4772a}
+.n5{background:linear-gradient(90deg,rgba(229,72,77,.15),transparent)} .n5 .r{background:#c93b40}
+
+/* ---------- marcador ---------- */
+.marcador{
+  display:flex; align-items:center; gap:16px; margin-left:4px; padding-left:16px;
+  border-left:1px solid var(--line); font-size:.86rem; white-space:nowrap;
+}
+.marcador .v{font-size:1.25rem; font-weight:800; color:var(--acc)}
+.marcador .l{color:var(--ink-3); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; line-height:1.2}
+
+.cierre{background:var(--surface); border:1px solid var(--acc); border-radius:var(--r); padding:24px; margin-top:20px}
+.cierre h3{margin-top:0}
+.pasos{counter-reset:p; padding:0; list-style:none; margin:0}
+.pasos li{counter-increment:p; padding-left:38px; position:relative; margin-bottom:12px}
+.pasos li::before{
+  content:counter(p); position:absolute; left:0; top:1px; width:26px; height:26px;
+  border-radius:7px; background:var(--acc-2); color:#fff; display:grid; place-items:center; font-weight:800; font-size:.83rem;
+}
+footer.pie{border-top:1px solid var(--line); margin-top:44px; padding-top:18px; color:var(--ink-3); font-size:.82rem}
+
+@media(max-width:640px){
+  body{font-size:16px}
+  .hero h1{font-size:1.85rem}
+  .cl .cuerpo{padding-left:18px}
+  .niv{flex-wrap:wrap} .niv .nm{min-width:0}
+  .marcador{border-left:0; padding-left:0; gap:14px; width:100%; justify-content:flex-start}
+  header.top{padding:8px 14px; gap:8px}
+  header.top .sp{display:none}
+  .btn{padding:6px 10px; font-size:.8rem}
+}
+@media print{
+  header.top,.marcador,.mv,.btn{display:none!important}
+  .cl .cuerpo{display:block!important}
+  body{background:#fff; color:#000}
+}
+
+.t{border-bottom:1px dotted var(--acc); cursor:help; position:relative; outline:none}
+.t:hover::after,.t:focus::after{
+  content:attr(data-d); position:absolute; left:0; top:calc(100% + 6px); z-index:40;
+  width:min(330px,80vw); background:var(--surface-3); color:var(--ink); border:1px solid var(--line-2);
+  border-radius:8px; padding:10px 12px; font-size:.84rem; line-height:1.45; font-weight:400;
+  box-shadow:0 8px 24px rgba(0,0,0,.35); white-space:normal; text-transform:none; letter-spacing:0;
+}
+.fig{display:flex; justify-content:center; margin:0 0 12px}
+.fig svg{width:100%; max-width:380px; height:auto}
+.clasif{display:grid; gap:8px; margin:14px 0}
+.it{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px}
+.it .txt{flex:1 1 260px; font-size:.94rem}
+.it .bs{display:flex; gap:6px; flex-wrap:wrap}
+.it .bs button{background:var(--surface-3); border:1px solid var(--line-2); color:var(--ink); border-radius:7px; padding:6px 11px; font:inherit; font-size:.82rem; cursor:pointer}
+.it .bs button.sel{background:var(--acc-2); border-color:var(--acc); color:#fff}
+.it.ok{border-color:var(--ok); background:var(--ok-bg)}
+.it.no{border-color:var(--bad); background:var(--bad-bg)}
+.it .sol{flex:1 1 100%; font-size:.85rem; color:var(--ink-2); display:none}
+.it.ok .sol,.it.no .sol{display:block}
+.calc{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:14px 0}
+.calc label{display:block; font-size:.78rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px}
+select,input[type=number]{width:100%; background:var(--surface-2); color:var(--ink); border:1px solid var(--line-2); border-radius:7px; padding:8px 10px; font:inherit; font-size:.9rem}
+.res{margin-top:12px; padding:14px 16px; border-radius:9px; border:1px solid var(--acc); background:var(--surface-2); font-size:.95rem}
+.ciclo{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin:16px 0}
+.ciclo svg{width:100%; height:auto; display:block}
+.ciclo .comp{cursor:pointer; pointer-events:bounding-box}
+.ciclo .comp rect,.ciclo .comp circle{transition:.15s}
+.ciclo .comp:hover rect,.ciclo .comp:hover circle,.ciclo .comp.act rect,.ciclo .comp.act circle{stroke:var(--acc); stroke-width:4}
+.panel{margin-top:12px; padding:14px 16px; border-radius:9px; background:var(--surface-2); border:1px solid var(--line); font-size:.93rem; min-height:92px}
+.panel h4{margin:0 0 6px; font-size:1rem}
+.ley{display:flex; gap:16px; flex-wrap:wrap; font-size:.8rem; color:var(--ink-3); margin-top:8px}
+.ley i{display:inline-block; width:22px; height:5px; border-radius:2px; vertical-align:middle; margin-right:6px}
+.flujo{stroke-dasharray:10 8; animation:fl 1.1s linear infinite}
+.parado .flujo{animation:none}
+@keyframes fl{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.flujo{animation:none}}
+.instr{display:flex; gap:10px; align-items:flex-start; background:var(--warn-bg); border:1px solid var(--warn); border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:.93rem}
+.instr b{color:var(--warn); flex:none; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; padding-top:3px}
+.uso{background:var(--surface); border:1px solid var(--acc); border-radius:var(--r); padding:18px 22px; margin:0 0 34px}
+.uso h3{margin:0 0 10px}
+.uso ol{margin:0; padding-left:20px} .uso li{margin-bottom:6px}
+input[type=range]{width:100%; accent-color:var(--acc); height:30px}
+.big{font-size:2rem; font-weight:800; color:var(--acc); line-height:1.1}
+.ejs{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body>
+<header class="top">
+  <div class="autVis" style="font-size:.7rem;opacity:.75;padding:2px 0;line-height:1.3">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+  <div class="id">U2 · Taller <span>— Recuperación, vacío, carga y medición del aire acondicionado</span></div>
+  <div class="sp"></div>
+  <button class="btn" id="bTema">Tema claro</button>
+  <div class="marcador"><div><div class="l">Puntaje</div><div><span class="v" id="pt">0</span> <span style="color:var(--ink-3)">/ <span id="tot">0</span></span></div></div><div><div class="l">Actividades</div><div><span class="v" id="rs" style="color:var(--ink-2)">0</span> <span style="color:var(--ink-3)">/ <span id="nact">0</span></span></div></div></div>
+</header>
+<div style="height:4px;background:var(--surface-3)"><div id="barra" style="height:100%;width:0;background:var(--acc);transition:width .3s"></div></div>
+
+<div class="wrap">
+
+<div class="hero">
+  <div class="eyebrow">Unidad 2 · Sistemas de climatización · Guía de taller</div>
+  <h1>Del vehículo al informe: carga de aire acondicionado según fabricante</h1>
+  <div class="sub">Preparación para el trabajo práctico de la Evaluación 2: recuperar y pesar el refrigerante, hacer vacío, cargar por peso, comprobar el funcionamiento y comparar cada lectura con el valor del fabricante, y diagnosticar presostatos y sensores de presión. Incluye una calculadora para interpretar en el taller las presiones que midas.</div>
+  <div class="meta">
+    <div><b>Asignatura</b>Sistemas Multiplexados de Seguridad y Confortabilidad</div>
+    <div><b>Uso</b>Antes y durante el taller</div>
+    <div><b>Nota</b>Esta actividad no lleva nota</div>
+  </div>
+</div>
+
+<div class="uso">
+  <h3>Cómo usar este material</h3>
+  <p style="margin:0">Léelo completo antes del taller y tenlo abierto durante la práctica. Los recuadros amarillos <b>«Qué hacer»</b> marcan las actividades interactivas. Los términos con subrayado punteado muestran su definición al pasar el puntero o tocarlos. El marcador de la esquina superior es de autoevaluación y no se registra como nota. Los valores que aparecen aquí son orientativos: <b>en el taller manda el manual del vehículo y la etiqueta bajo el capó</b>.</p>
+</div>
+
+<!-- 00 -->
+<section id="s0">
+  <h2><span class="n">00</span> Seguridad antes de conectar nada <span class="min">10 min</span></h2>
+  <p class="lead">El refrigerante líquido que escapa a la atmósfera se evapora de golpe y baja a temperaturas bajo cero: en la piel o en los ojos produce quemaduras por frío. Además, liberarlo daña el ambiente; por eso todo el refrigerante se recupera con la estación de carga.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Riesgo</th><th>Medida</th></tr></thead>
+    <tbody>
+      <tr><td>Chorro de refrigerante líquido</td><td>Gafas de seguridad y guantes durante toda la conexión y desconexión de mangueras</td></tr>
+      <tr><td>Partes calientes y en movimiento</td><td>Motor en marcha solo cuando la prueba lo pide; manos y mangueras lejos de correas y electroventilador</td></tr>
+      <tr><td><span class="t" tabindex="0" data-d="Refrigerante de bajo potencial de calentamiento global que reemplazó al R-134a en muchos vehículos nuevos. Está clasificado como levemente inflamable (A2L): exige equipos y procedimientos específicos.">R-1234yf</span></td><td>Es levemente inflamable: sin llamas ni chispas cerca, y con estación diseñada para ese refrigerante</td></tr>
+      <tr><td>Híbridos y eléctricos</td><td>El compresor es eléctrico y se alimenta con alta tensión: aplicar el procedimiento de desconexión del fabricante antes de intervenirlo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Ejercicio 1 · Correcto o incorrecto</span><span class="pts">2 puntos</span></div>
+    <div class="fig" data-fig="epp"></div>
+    
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Echarte desodorante en spray muy cerca de la piel se siente helado: el líquido, al evaporarse, te roba calor. El refrigerante hace lo mismo, pero mucho más fuerte: un chorro en la mano o en el ojo baja bajo cero en un instante y quema por frío. Por eso se usan gafas y guantes desde que se conecta la primera manguera.</div></div>
+<div class="instr"><b>Qué hacer</b><span>Para cada práctica selecciona «Correcto» o «Incorrecto» y selecciona «Comprobar».</span></div>
+    <div class="clasif" id="cl1"></div>
+    <button class="btn" id="bCl1" style="background:var(--acc-2);color:#fff;border-color:var(--acc)">Comprobar</button>
+    <div class="fb" data-fb="cl1"><span class="lab"></span><span class="cont"></span></div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section id="s1">
+  <h2><span class="n">01</span> Reconocer el sistema y el equipo <span class="min">15 min</span></h2>
+  <p class="lead">Antes de conectar: qué refrigerante usa el vehículo, cuánto lleva y dónde están sus válvulas de servicio. La información está en la <b>etiqueta bajo el capó</b> y en el manual de servicio.</p>
+  <div class="card">
+    <p><b>Válvulas de servicio:</b> la de <b>baja</b> está en la tubería entre el evaporador y el compresor, la más gruesa y fría con el sistema funcionando. La de <b>alta</b> está entre el compresor y la válvula de expansión. Sus tapas suelen venir marcadas con <b>L</b> (baja) y <b>H</b> (alta).</p>
+    <p><b>Acoples rápidos:</b> los de baja y alta tienen tamaños distintos, y los de R-134a son distintos de los de R-1234yf. Así no se puede conectar una manguera al lado equivocado ni cargar el refrigerante equivocado.</p>
+    <p style="margin:0"><b>Estación de carga:</b> recupera, recicla, hace vacío y carga en un solo equipo. Antes de usarla revisa el refrigerante disponible en su estanque, los depósitos de aceite nuevo, de aceite usado y de trazador, y que corresponda al refrigerante del vehículo.</p>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 1</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="etiqueta"></div>
+    <div class="enun">La etiqueta bajo el capó de un vehículo dice lo de la figura. ¿Qué dato usas para la carga?</div>
+    <div class="ops" data-ej="p1" data-ok="1">
+      <button class="op" data-i="0"><span class="k">A</span><span>Cargar hasta que el manómetro de baja marque 2 bar.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Cargar 475 ± 25 g de R-134a por peso, con la estación.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Cargar hasta que no se vean burbujas por el visor.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Cargar una lata completa de refrigerante.</span></button>
+    </div>
+    <div class="fb" data-fb="p1"><span class="lab"></span><b>B.</b> La cantidad correcta es la del fabricante, en gramos, y se carga por peso. Las presiones dependen de la temperatura ambiente y del régimen del motor: sirven para diagnosticar, no para decidir cuánto cargar.<br><b>Para repasar:</b> bloque 01, primer párrafo (etiqueta bajo el capó).</div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="s2">
+  <h2><span class="n">02</span> La secuencia completa <span class="min">10 min</span></h2>
+  <p class="lead">El trabajo práctico tiene cinco actividades que siguen un orden lógico. Si se altera el orden, se pierde información o se contamina el sistema. Antes de conectar las mangueras se hace funcionar el aire acondicionado unos minutos y se detiene el motor: así el aceite que está en el circuito circula y sale junto con el refrigerante en la recuperación.</p>
+  <div class="ej">
+    <div class="cab"><span class="tag">Ejercicio 2 · Ordenar el procedimiento</span><span class="pts">2 puntos</span></div>
+    <div class="fig" data-fig="estacion"></div>
+    
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Es como pintar una pared: primero se raspa, después se limpia, se deja secar y recién ahí se pinta. Si pintas sobre la pared húmeda, la pintura se suelta. En el aire acondicionado, si se carga sin haber hecho el vacío, la humedad queda adentro y daña el sistema. Cada paso prepara al siguiente.</div></div>
+<div class="instr"><b>Qué hacer</b><span>Ordena los pasos con las flechas ▲ y ▼. Luego selecciona «Comprobar».</span></div>
+    <div class="orden" id="ord1"></div>
+    <button class="btn" id="bOrd1" style="background:var(--acc-2);color:#fff;border-color:var(--acc)">Comprobar</button>
+    <div class="fb" data-fb="ord1"><span class="lab"></span><span class="cont"></span></div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="s3">
+  <h2><span class="n">03</span> Actividad 1 · Recuperación, pesaje y aceite <span class="min">15 min</span></h2>
+  <p class="lead">La estación extrae el refrigerante, lo separa del aceite y lo pesa. Esa masa es tu primer dato de diagnóstico: compárala con la del fabricante.</p>
+  <div class="card">
+    <p><b>Refrigerante recuperado:</b> si es claramente menor que la carga especificada, el sistema perdió refrigerante y hay que buscar la fuga antes de recargar.</p>
+    <p style="margin:0"><b>Aceite recuperado:</b> el refrigerante arrastra aceite. La estación lo separa y lo mide; en la carga se repone la misma cantidad con aceite nuevo del tipo indicado por el fabricante. En compresores accionados por correa se usa normalmente aceite <span class="t" tabindex="0" data-d="Polialquilenglicol: aceite sintético usado en compresores de R-134a y R-1234yf accionados por correa. Es higroscópico: absorbe humedad del aire, por eso los envases se mantienen cerrados.">PAG</span>; en los compresores eléctricos de híbridos y eléctricos, aceite <span class="t" tabindex="0" data-d="Poliolester: aceite con propiedades dieléctricas que usan muchos compresores eléctricos. Una pequeña contaminación con PAG puede bajar la resistencia de aislamiento del compresor de alta tensión.">POE</span> dieléctrico.</p>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Calculadora · comparar con el fabricante</span></div>
+    <div class="instr"><b>Qué hacer</b><span>Escribe la carga del fabricante y lo que recuperó la estación. Úsala en el taller con tus propios datos y copia el resultado en el informe.</span></div>
+    <div class="calc">
+      <div><label>Carga del fabricante (g)</label><input type="number" id="rF" value="475" min="0" step="5"></div>
+      <div><label>Refrigerante recuperado (g)</label><input type="number" id="rR" value="310" min="0" step="5"></div>
+      <div><label>Tolerancia del fabricante (± g)</label><input type="number" id="rT" value="25" min="0" step="5"></div>
+    </div>
+    <div class="ciclo"><svg viewBox="0 0 560 120" id="gRec" role="img" aria-label="Comparación de carga"></svg></div>
+    <div class="res" id="rOut"></div>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 2</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="aceite"></div>
+    <div class="enun">Vas a cargar el aire acondicionado de un híbrido con compresor eléctrico y la estación del taller tiene en su depósito aceite PAG. ¿Qué haces?</div>
+    <div class="ops" data-ej="p2" data-ok="2">
+      <button class="op" data-i="0"><span class="k">A</span><span>Cargar con el PAG: el refrigerante es el mismo.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Cargar sin aceite para no contaminar.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>No inyectar ese aceite: usar el aceite dieléctrico que indica el fabricante, con un equipo o procedimiento que evite la contaminación cruzada.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Mezclar mitad PAG y mitad POE.</span></button>
+    </div>
+    <div class="fb" data-fb="p2"><span class="lab"></span><b>C.</b> El aceite circula por dentro del motor eléctrico del compresor, que trabaja con alta tensión. Con PAG baja la resistencia de aislamiento y el sistema de control puede registrar una falla de aislamiento. Sin aceite (B), el compresor se daña por falta de lubricación.<br><b>Para repasar:</b> bloque 03, recuadro «Aceite recuperado».</div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="s4">
+  <h2><span class="n">04</span> Actividad 2 · Vacío y prueba de estanqueidad <span class="min">20 min</span></h2>
+  <p class="lead">El vacío tiene dos objetivos: sacar el aire y la humedad del circuito, y comprobar que no tiene fugas. Es la misma física de la Sesión 6: al bajar la presión, baja la temperatura de saturación. El agua hierve a 20 °C cuando la presión absoluta baja de unos 23 mbar; así la humedad se evapora y la bomba la extrae.</p>
+  <div class="nota">La prueba tiene dos fases: la bomba trabaja el tiempo que indica el fabricante o la estación, y luego se detiene y se observa la presión durante el tiempo de espera indicado. <b>Si la presión no sube, el circuito es estanco.</b></div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Simulación · cómo se lee una prueba de vacío</span></div>
+    
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Tapa con el dedo la punta de una jeringa vacía y tira el émbolo: queda vacío adentro. Si sueltas el émbolo y vuelve a su lugar, entra aire por alguna parte: hay fuga. Con el circuito pasa igual: si después de parar la bomba la presión sube, algo deja entrar aire. Y la humedad se va porque, a esa presión tan baja, el agua hierve sin calentarla, como el agua que hierve antes en la cordillera.</div></div>
+<div class="instr"><b>Qué hacer</b><span>Selecciona cada situación y observa cómo cambia la curva después de detener la bomba (zona derecha del gráfico). Luego responde la pregunta 3.</span></div>
+    <div class="ejs" id="vSel"><button class="btn on" data-v="ok">Circuito estanco y seco</button><button class="btn" data-v="hum">Circuito con humedad</button><button class="btn" data-v="fuga">Circuito con fuga</button></div>
+    <div class="ciclo"><svg viewBox="0 0 560 270" id="gVac" role="img" aria-label="Presión absoluta durante la prueba de vacío"></svg></div>
+    <div class="res" id="vOut"></div>
+    <p class="chico">Curvas ilustrativas: la forma es la que importa. Los tiempos y el nivel de vacío exigido los fija el fabricante del vehículo o de la estación.</p>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 3</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="vacioFuga"></div>
+    <div class="enun">Al detener la bomba, la presión sube de forma continua y no se estabiliza. ¿Qué corresponde?</div>
+    <div class="ops" data-ej="p3" data-ok="0">
+      <button class="op" data-i="0"><span class="k">A</span><span>No cargar: hay una fuga. Localizarla y repararla, y repetir el vacío.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Cargar igual: el refrigerante tapa la fuga.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Hacer vacío más tiempo hasta que la prueba pase.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Cargar un 20 % más de refrigerante para compensar.</span></button>
+    </div>
+    <div class="fb" data-fb="p3"><span class="lab"></span><b>A.</b> Una subida sostenida es aire que entra desde afuera. Si se carga igual, el refrigerante se escapa y entra humedad. Más tiempo de bomba (C) no arregla una fuga: solo la tapa mientras la bomba trabaja.<br><b>Para repasar:</b> bloque 04, simulación «Circuito con fuga».</div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="s5">
+  <h2><span class="n">05</span> Actividad 3 · Carga de refrigerante <span class="min">10 min</span></h2>
+  <p class="lead">Con el vacío aprobado, la estación inyecta el aceite repuesto, el trazador si se usa, y la masa exacta de refrigerante que indica el fabricante. Registra los tres valores en el informe.</p>
+  <div class="card">
+    <p><b>Por qué se carga por peso:</b> con poca carga, el evaporador no se llena y el compresor recibe vapor muy sobrecalentado y poco aceite. Con exceso, la presión de alta sube, el compresor trabaja forzado y el enfriamiento empeora. En ambos casos el sistema enfría menos.</p>
+    <p style="margin:0"><b>Trazador:</b> el <span class="t" tabindex="0" data-d="Colorante fluorescente que se agrega al circuito. Si hay una fuga, sale junto con el aceite y brilla al iluminarlo con una lámpara ultravioleta y gafas filtrantes.">trazador UV</span> queda en el circuito y permite encontrar una fuga futura con lámpara ultravioleta. Anota en el informe si se inyectó.</p>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 4</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="balanzaCarga"></div>
+    <div class="enun">La etiqueta del vehículo indica 475 ± 25 g. La estación termina la carga y muestra «Carga programada 475 g · Carga inyectada 430 g». ¿Qué haces?</div>
+    <div class="ops" data-ej="p4" data-ok="3">
+      <button class="op" data-i="0"><span class="k">A</span><span>Nada: la diferencia es pequeña.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Arrancar el motor para que el compresor aspire lo que falta.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Agregar una lata de refrigerante por el lado de alta.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Registrar la diferencia, revisar la causa según el manual de la estación (refrigerante disponible, mangueras) y completar la carga hasta la especificación.</span></button>
+    </div>
+    <div class="fb" data-fb="p4"><span class="lab"></span><b>D.</b> 45 g bajo lo programado quedan fuera de una tolerancia de ± 25 g. Suele deberse a poco refrigerante en el estanque de la estación o a refrigerante que quedó en las mangueras. Cargar por el lado de alta con el motor en marcha es peligroso: la presión de alta puede devolver refrigerante hacia el envase.<br><b>Para repasar:</b> bloque 05, recuadro «Por qué se carga por peso».</div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="s6">
+  <h2><span class="n">06</span> Actividades 4 y 5 · Funcionamiento y manómetros <span class="min">25 min</span></h2>
+  <p class="lead">Con la carga terminada se comprueba el resultado en las condiciones que pide el informe: motor a régimen estable, temperatura al mínimo, ventilador al máximo y termómetro en la salida central. Luego se leen las dos presiones y se anotan junto con la temperatura ambiente.</p>
+  <div class="nota w"><b>Orientativo para R-134a con 30 °C de ambiente:</b> baja entre 1,5 y 2,5 bar, alta entre 12 y 16 bar, y aire en la salida central muy por debajo del ambiente, típicamente bajo 10 °C. Manda siempre el valor del fabricante: varía con la temperatura y la humedad ambiente, y con el régimen del motor.</div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Calculadora · tus lecturas del taller</span></div>
+    <div class="instr"><b>Qué hacer</b><span>Elige el refrigerante y ajusta los tres valores con los deslizadores. Los manómetros y la interpretación cambian con cada valor. En el taller, pon las lecturas reales.</span></div>
+    <div class="calc">
+      <div><label>Refrigerante</label><select id="mR"><option value="a">R-134a</option><option value="y">R-1234yf</option></select></div>
+      <div><label>Temperatura ambiente: <span id="mAv">30</span> °C</label><input type="range" id="mA" min="15" max="40" step="1" value="30"></div>
+      <div><label>Manómetro de baja: <span id="mBv">1,9</span> bar</label><input type="range" id="mB" min="1.2" max="6" step="0.1" value="1.9"></div>
+      <div><label>Manómetro de alta: <span id="mHv">13,0</span> bar</label><input type="range" id="mH" min="5" max="17.5" step="0.5" value="13"></div>
+    </div>
+    <div class="fig" id="gMan"></div>
+    <div class="res" id="mOut"></div>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 5</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="termometro"></div>
+    <div class="enun">Ambiente a 28 °C. Después de la carga, el aire sale a 6 °C, la baja marca 2,0 bar y la alta 12 bar (R-134a). ¿Cómo lo registras en el informe?</div>
+    <div class="ops" data-ej="p5" data-ok="1">
+      <button class="op" data-i="0"><span class="k">A</span><span>Falla: la presión de alta debería ser igual a la de baja.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Funcionamiento correcto: evaporación cerca de 1 °C, condensación cerca de 50 °C y aire de salida 22 °C bajo el ambiente. Valores dentro de lo esperado, a confirmar con el fabricante.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Falta refrigerante: la baja debería ser 0 bar.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Exceso de refrigerante: el aire sale demasiado frío.</span></button>
+    </div>
+    <div class="fb" data-fb="p5"><span class="lab"></span><b>B.</b> Con la tabla presión-temperatura: 2,0 bar de R-134a corresponden a cerca de 1 °C y 12 bar, a cerca de 50 °C, unos 22 °C sobre el ambiente. En el informe no basta con «funciona»: hay que escribir el valor medido, el del fabricante y la conclusión.<br><b>Para repasar:</b> bloque 06, calculadora de lecturas del taller.</div>
+  </div>
+</section>
+
+<!-- 06b presostatos -->
+<section id="s6b">
+  <h2><span class="n">07</span> Presostatos y sensor de presión <span class="min">20 min</span></h2>
+  <p class="lead">El presostato protege al compresor y comanda el electroventilador. Si la presión está fuera de rango, el compresor no debe funcionar: con poca presión falta refrigerante, y como el aceite viaja con el refrigerante, el compresor se quedaría sin lubricación; con presión excesiva, el circuito arriesga una rotura. Habitualmente se monta en la línea de alta, cerca del filtro deshidratador o del condensador.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Tipo</th><th>Qué hace</th><th>Cómo trabaja</th></tr></thead>
+    <tbody>
+      <tr><td>Presostato de baja</td><td>Corta el compresor si la presión es demasiado baja</td><td>Contacto que se abre bajo un umbral fijo: detecta falta de refrigerante</td></tr>
+      <tr><td>Presostato de alta</td><td>Corta el compresor si la presión es excesiva</td><td>Contacto que se abre sobre un umbral fijo: condensador obstruido, electroventilador detenido, exceso de carga</td></tr>
+      <tr><td><b>Binario</b></td><td>Baja y alta en un solo cuerpo</td><td>Un contacto cerrado solo mientras la presión está entre los dos umbrales</td></tr>
+      <tr><td><b>Trinario</b></td><td>Binario más el control del electroventilador</td><td>Un tercer contacto cierra a una presión intermedia y activa la velocidad alta del electroventilador</td></tr>
+      <tr><td><b>Sensor de presión</b></td><td>Informa la presión exacta a la computadora</td><td>Tres hilos: alimentación de 5 V, <span class="t" tabindex="0" data-d="Retorno de señal (SIG RTN): el negativo del sensor lo entrega la computadora por su propia etapa interna; no es la masa de la carrocería.">retorno de señal</span> y señal. La tensión de señal sube con la presión. La computadora decide cuándo cortar el compresor y a qué velocidad hacer funcionar el electroventilador, y el valor se lee con el escáner</td></tr>
+    </tbody>
+  </table></div>
+  <div class="nota">Los contactos trabajan con <span class="t" tabindex="0" data-d="Diferencia entre la presión a la que el contacto se abre y la presión a la que vuelve a cerrarse. Evita que el compresor se conecte y desconecte muchas veces por segundo cerca del umbral.">histéresis</span>: el contacto se abre a una presión y vuelve a cerrar a otra. Los umbrales los fija el fabricante; búscalos en el manual de servicio del vehículo.</div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Simulación · presostato trinario y sensor de presión</span></div>
+    <div class="instr"><b>Qué hacer</b><span>Elige el tipo de componente y mueve el deslizador de la presión de alta. Observa qué contactos se abren y cierran, o cómo cambia la tensión de señal del sensor.</span></div>
+    <div class="ejs" id="pSel"><button class="btn on" data-p="tri">Presostato trinario</button><button class="btn" data-p="sen">Sensor de presión</button></div>
+    <div class="calc"><div><label>Presión en la línea de alta: <span id="pPv">12,0</span> bar</label><input type="range" id="pP" min="0" max="35" step="0.5" value="12"></div></div>
+    <div class="ciclo"><svg viewBox="0 0 560 250" id="gPres" role="img" aria-label="Estado del presostato o del sensor según la presión"></svg></div>
+    <div class="res" id="pOut"></div>
+    <p class="chico">Umbrales y tensiones de ejemplo, solo para la simulación: baja 2 bar, velocidad alta del electroventilador 16 bar, alta 30 bar; sensor de 0,5 V a 4,5 V. Los valores reales cambian según el vehículo y están en el manual de servicio.</p>
+  </div>
+  <div class="r13" style="margin:16px 0;padding:12px 14px;border:1px solid rgba(128,128,128,.45);border-radius:10px"><h3 style="margin-top:0">Los cuatro tipos de falla en el circuito del sensor de presión</h3><p>El sensor de presión de tres hilos (referencia de 5 V, señal y retorno de señal, SIG RTN) es un circuito eléctrico como cualquier otro. Antes de diagnosticar, reconoce cómo se ve cada tipo de falla.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem"><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Tipo de falla</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Ejemplo</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.5)">Cómo se reconoce al medir</th></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Circuito abierto</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Cable de señal cortado o conector del sensor suelto</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">La computadora lee una tensión fuera del rango de 0,5 V a 4,5 V y registra un código. Con el conector desconectado: OL en el tramo cortado</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Cortocircuito a positivo</b> (VREF, 5 V o +B)</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Hilo de señal pelado que toca la referencia de 5 V</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Señal fija cerca de 5 V o en tensión de batería: la computadora «ve» una presión imposible y no autoriza el compresor</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Cortocircuito a masa</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Hilo de señal pelado que toca la carrocería</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Señal en 0 V: el escáner muestra 0 bar aunque los manómetros marquen presión normal</td></tr><tr><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top"><b>Circuito resistivo</b></td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">Terminal sulfatado en el retorno de señal (SIG RTN) del sensor</td><td style="padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25);vertical-align:top">La lectura del escáner no coincide con los manómetros o salta al mover el arnés. Con el sistema funcionando: caída de tensión en el retorno de señal del sensor mayor que 0,1 V</td></tr></table></div></div>
+  
+<h3>Diagnóstico en el taller</h3>
+  <ol class="pasos">
+    <li>Con manómetros, confirma primero que hay presión en el circuito. Un presostato abierto con el sistema vacío está funcionando bien: está protegiendo al compresor.</li>
+    <li>Presostato: con el conector desconectado y presión normal, mide continuidad entre los terminales del contacto del compresor. Con el conector puesto, mide la caída de tensión a través del presostato: con el contacto cerrado debe ser cercana a 0 V.</li>
+    <li>Sensor de presión: mide en el conector la alimentación de 5 V contra el retorno de señal y la tensión de señal. Compara la presión que informa el escáner con la del manómetro de alta: las dos deben coincidir.</li>
+    <li>Puentear un presostato solo sirve para comprobar, por pocos segundos y con presión confirmada en los manómetros. Nunca se deja puenteado.</li>
+  </ol>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 6</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="escanerPres"></div>
+    <div class="enun">El compresor no acopla. Con el motor detenido, los dos manómetros marcan 6,7 bar a 30 °C de ambiente (R-134a), pero el escáner informa 0 bar en el sensor de presión y un código de tensión baja del circuito del sensor. ¿Qué revisas?</div>
+    <div class="ops" data-ej="p6" data-ok="1">
+      <button class="op" data-i="0"><span class="k">A</span><span>Cargar refrigerante: el escáner indica que el sistema está vacío.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>El circuito del sensor: alimentación de 5 V, retorno de señal, señal y conector. La carga está bien según los manómetros.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>El embrague del compresor.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>El presostato de alta, porque la presión es excesiva.</span></button>
+    </div>
+    <div class="fb" data-fb="p6"><span class="lab"></span><b>B.</b> Los manómetros muestran 6,7 bar, la presión de saturación del R-134a a 30 °C: hay refrigerante. Que el escáner diga 0 bar con un código de tensión baja apunta a un circuito abierto o en corto a masa. La computadora no autoriza el compresor porque no puede confirmar la presión. Comparar el escáner con el manómetro es justamente comparar una lectura con un instrumento patrón.<br><b>Para repasar:</b> bloque 07, «Diagnóstico en el taller» y tabla de los cuatro tipos de falla.</div>
+  </div>
+  <div class="ej">
+    <div class="cab"><span class="tag">Pregunta 7</span><span class="pts">1 punto</span></div>
+    <div class="fig" data-fig="puente"></div>
+    <div class="enun">Un vehículo llega sin aire acondicionado y alguien propone puentear el presostato «para ver si el compresor funciona». Los manómetros marcan 0 bar. ¿Qué corresponde?</div>
+    <div class="ops" data-ej="p7" data-ok="0">
+      <button class="op" data-i="0"><span class="k">A</span><span>No puentearlo: el sistema está vacío. El compresor funcionaría sin aceite y se dañaría. Primero se busca la fuga, se repara, se hace vacío y se carga.</span></button>
+      <button class="op" data-i="1"><span class="k">B</span><span>Puentearlo unos minutos para confirmar que el compresor está bueno.</span></button>
+      <button class="op" data-i="2"><span class="k">C</span><span>Reemplazar el presostato, porque está abierto.</span></button>
+      <button class="op" data-i="3"><span class="k">D</span><span>Dejarlo puenteado hasta que el cliente pueda pagar la carga.</span></button>
+    </div>
+    <div class="fb" data-fb="p7"><span class="lab"></span><b>A.</b> Con 0 bar el presostato está abierto porque cumple su función. El aceite circula con el refrigerante: sin carga no hay lubricación.<br><b>Para repasar:</b> bloque 07, nota «Puentear un presostato solo sirve para comprobar».</div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="s7">
+  <h2><span class="n">08</span> Qué anotar en el informe técnico <span class="min">5 min</span></h2>
+  <div class="tw"><table>
+    <thead><tr><th>Actividad</th><th>Dato medido</th><th>Se compara con</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Recuperación</td><td>Refrigerante y aceite recuperados (g)</td><td>Carga y aceite indicados por el fabricante</td></tr>
+      <tr><td>2 · Vacío</td><td>Nivel de vacío, duración, variación de presión en la espera</td><td>Nivel y tiempos del fabricante; ¿pasó la prueba?</td></tr>
+      <tr><td>3 · Carga</td><td>Refrigerante y aceite inyectados; trazador sí o no</td><td>Carga especificada y su tolerancia</td></tr>
+      <tr><td>4 · Funcionamiento</td><td>Temperatura del aire en la salida central</td><td>Temperatura ambiente y valor del fabricante</td></tr>
+      <tr><td>5 · Manómetros</td><td>Temperatura ambiente, presión de baja y de alta</td><td>Valores del fabricante; temperaturas de saturación</td></tr>
+      <tr><td>Presostato o sensor</td><td>Presión que informa el escáner, o estado del presostato</td><td>Presión del manómetro de alta</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cierre">
+    <h3>Lo que tiene que quedar</h3>
+    <ol class="pasos">
+      <li>Gafas y guantes siempre que se conectan o desconectan mangueras. El refrigerante se recupera, nunca se libera.</li>
+      <li>La masa recuperada ya es un diagnóstico: compárala con la del fabricante.</li>
+      <li>Si la presión sube al detener la bomba de vacío, no se carga.</li>
+      <li>Se carga por peso, con el aceite del tipo y la cantidad que indica el fabricante.</li>
+      <li>El presostato o sensor de presión protege al compresor: antes de culparlo, confirma la presión con los manómetros.</li>
+      <li>Cada valor del informe va con su referencia del fabricante y una conclusión.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="pie">
+  Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Material de apoyo docente. Presiones de saturación calculadas con CoolProp 6, las mismas de la Sesión 6; valores de diagnóstico orientativos: prevalecen los del manual del fabricante.<br>
+  Sistemas Multiplexados de Seguridad y Confortabilidad · Primavera 2026
+</footer>
+</div>
+
+<script>
+const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
+const PT = [
+ [-10,0.99,1.20],[-5,1.42,1.64],[0,1.91,2.15],[5,2.48,2.72],[10,3.13,3.36],[15,3.87,4.09],[20,4.70,4.91],[25,5.64,5.81],
+ [30,6.69,6.82],[35,7.86,7.94],[40,9.15,9.17],[45,10.59,10.53],[50,12.17,12.01],[55,13.90,13.63],[60,15.80,15.41],[65,17.88,17.33]
+];
+function tSat(p,col){
+  for(let i=0;i<PT.length-1;i++){ const a=PT[i],b=PT[i+1];
+    if(p>=a[col]&&p<=b[col]) return a[0]+(p-a[col])*(b[0]-a[0])/(b[col]-a[col]); }
+  return null;
+}
+function gauge(v,max,col,lab){
+  const ang=x=>(135+(x+1)/(max+1)*270)*Math.PI/180, P=(x,r)=>[60+r*Math.cos(ang(x)),60+r*Math.sin(ang(x))];
+  const st= max<=10?2:5; let t='';
+  for(let x=0;x<=max;x+=st/2){ const M=(x%st===0), p1=P(x,52), p2=P(x,M?43:47);
+    t+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="currentColor" stroke-width="${M?1.6:.8}"/>`;
+    if(M){ const q=P(x,34); t+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+3).toFixed(1)}" fill="currentColor" font-size="8" text-anchor="middle">${x}</text>`; } }
+  const p=P(Math.max(-1,Math.min(max,v)),40);
+  const n=`<line x1="60" y1="60" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${col}" stroke-width="2.5"/><circle cx="60" cy="60" r="4" fill="${col}"/>`;
+  return `<g><circle cx="60" cy="60" r="56" fill="none" stroke="${col}" stroke-width="3.5"/>${t}${n}<text x="60" y="100" fill="${col}" font-size="12" text-anchor="middle" font-weight="700">${fmt(v)} bar</text><text x="60" y="82" fill="currentColor" font-size="7" text-anchor="middle" opacity=".7">bar</text><text x="60" y="132" fill="currentColor" font-size="11" text-anchor="middle">${lab}</text></g>`;
+}
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" fill="currentColor" font-size="11" text-anchor="middle" ${o}>${s}</text>`;
+
+/* ============================ figuras ============================ */
+const FIG={
+ escanerPres:`<svg viewBox="0 0 400 140"><rect x="110" y="8" width="180" height="120" rx="12" fill="none" stroke="#a4b1c0" stroke-width="3"/><rect x="122" y="20" width="156" height="72" rx="4" fill="none" stroke="#4ea1ff" stroke-width="2"/><text x="200" y="40" fill="currentColor" font-size="10" text-anchor="middle">Presión refrigerante A/C</text><text x="200" y="60" fill="#e5484d" font-size="16" text-anchor="middle" font-weight="700">0,0 bar</text><text x="200" y="80" fill="#e5484d" font-size="9" text-anchor="middle">Circuito del sensor: tensión baja</text><text x="200" y="114" fill="currentColor" font-size="11" text-anchor="middle">Escáner</text></svg>`,
+ puente:`<svg viewBox="0 0 420 130"><rect x="160" y="30" width="100" height="56" rx="8" fill="none" stroke="#e3a008" stroke-width="2.5"/><text x="210" y="63" fill="currentColor" font-size="12" text-anchor="middle" font-weight="700">Presostato</text><path d="M110 58 H160 M260 58 H310" stroke="#a4b1c0" stroke-width="3"/><path d="M130 58 Q210 0 290 58" fill="none" stroke="#e5484d" stroke-width="2.5" stroke-dasharray="6 4"/><text x="210" y="16" fill="#e5484d" font-size="11" text-anchor="middle">puente</text><text x="210" y="112" fill="currentColor" font-size="11" text-anchor="middle">manómetros: 0 bar</text></svg>`,
+ epp:`<svg viewBox="0 0 420 130">
+  <path d="M60 55 Q60 35 100 35 Q140 35 140 55 L135 75 Q100 85 65 75 Z" fill="none" stroke="#4ea1ff" stroke-width="3"/><circle cx="82" cy="58" r="12" fill="none" stroke="#4ea1ff" stroke-width="2"/><circle cx="118" cy="58" r="12" fill="none" stroke="#4ea1ff" stroke-width="2"/>${T(100,110,'gafas de seguridad')}
+  <path d="M270 90 V45 a8 8 0 0 1 16 0 V60 V35 a8 8 0 0 1 16 0 V60 V40 a8 8 0 0 1 16 0 V65 V55 a8 8 0 0 1 16 0 V95 Q334 110 300 110 H285 Q270 110 270 90Z" fill="none" stroke="#38c172" stroke-width="3"/>${T(300,125,'guantes')}</svg>`,
+ etiqueta:`<svg viewBox="0 0 400 140"><rect x="70" y="15" width="260" height="110" rx="8" fill="none" stroke="#e3a008" stroke-width="3"/>
+  <text x="200" y="40" fill="#e3a008" font-size="13" text-anchor="middle" font-weight="700">AIR CONDITIONING · CAUTION</text>
+  ${T(200,64,'REFRIGERANT: R-134a')}${T(200,84,'CHARGE: 475 ± 25 g')}${T(200,104,'LUBRICANT: PAG 46')}</svg>`,
+ estacion:`<svg viewBox="0 0 440 140"><rect x="150" y="10" width="140" height="120" rx="10" fill="none" stroke="#a4b1c0" stroke-width="3"/>
+  <rect x="165" y="25" width="110" height="40" rx="4" fill="none" stroke="#4ea1ff" stroke-width="2"/>${T(220,50,'Estación de carga')}
+  <circle cx="190" cy="95" r="14" fill="none" stroke="#4ea1ff" stroke-width="2.5"/><circle cx="250" cy="95" r="14" fill="none" stroke="#e5484d" stroke-width="2.5"/>
+  <path d="M150 95 Q90 95 70 60" fill="none" stroke="#4ea1ff" stroke-width="4"/><path d="M290 95 Q350 95 370 60" fill="none" stroke="#e5484d" stroke-width="4"/>
+  <text x="62" y="50" fill="#4ea1ff" font-size="11" text-anchor="middle" font-weight="700">baja (L)</text><text x="378" y="50" fill="#e5484d" font-size="11" text-anchor="middle" font-weight="700">alta (H)</text></svg>`,
+ aceite:`<svg viewBox="0 0 420 130"><rect x="70" y="30" width="80" height="80" rx="6" fill="none" stroke="#e3a008" stroke-width="3"/><text x="110" y="75" fill="#e3a008" font-size="14" text-anchor="middle" font-weight="700">PAG</text>${T(110,125,'aceite de la estación')}
+  <rect x="260" y="40" width="100" height="60" rx="10" fill="none" stroke="#e5484d" stroke-width="3"/><path d="M275 70 h70" stroke="#e5484d" stroke-width="2" stroke-dasharray="6 4"/>${T(310,118,'compresor eléctrico · alta tensión')}
+  <path d="M155 70 H250" stroke="#a4b1c0" stroke-width="3"/><text x="203" y="62" fill="#e5484d" font-size="20" text-anchor="middle" font-weight="700">?</text></svg>`,
+ vacioFuga:`<svg viewBox="0 0 420 140"><path d="M50 120 H390 M50 120 V15" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M50 25 Q90 110 200 112" fill="none" stroke="#4ea1ff" stroke-width="3"/><path d="M200 112 L390 40" fill="none" stroke="#e5484d" stroke-width="3"/>
+  <path d="M200 15 V120" stroke="#a4b1c0" stroke-dasharray="4 4"/>${T(125,30,'bomba funcionando')}${T(300,30,'bomba detenida')}
+  <text x="38" y="70" fill="currentColor" font-size="10" text-anchor="middle" transform="rotate(-90 38 70)">presión absoluta</text>${T(220,135,'tiempo')}</svg>`,
+ balanzaCarga:`<svg viewBox="0 0 400 130"><rect x="110" y="8" width="180" height="112" rx="12" fill="none" stroke="#a4b1c0" stroke-width="3"/><rect x="122" y="20" width="156" height="68" rx="4" fill="none" stroke="#4ea1ff" stroke-width="2"/>
+  ${T(200,42,'Carga programada: 475 g')}<text x="200" y="66" fill="#e5484d" font-size="11" text-anchor="middle" font-weight="700">Carga inyectada: 430 g</text>${T(200,108,'Estación de carga')}</svg>`,
+ termometro:`<svg viewBox="0 0 420 140"><rect x="40" y="40" width="120" height="50" rx="8" fill="none" stroke="#a4b1c0" stroke-width="2.5"/><path d="M55 55 h90 M55 65 h90 M55 75 h90" stroke="#a4b1c0" stroke-width="1.5"/>${T(100,108,'salida central')}
+  <rect x="190" y="58" width="90" height="10" rx="5" fill="none" stroke="#4ea1ff" stroke-width="2.5"/><circle cx="290" cy="63" r="12" fill="none" stroke="#4ea1ff" stroke-width="2.5"/>
+  <text x="340" y="68" fill="#4ea1ff" font-size="16" text-anchor="middle" font-weight="700">6 °C</text>${T(270,90,'aire de salida')}${T(375,30,'ambiente: 28 °C',`font-weight="700"`)}</svg>`
+};
+document.querySelectorAll('[data-fig]').forEach(e=>{ e.innerHTML=FIG[e.dataset.fig]||''; });
+
+/* ============================ recuperación ============================ */
+function rec(){
+  const F=+rF.value||0, R=+rR.value||0, Tl=+rT.value||0;
+  const max=Math.max(F+Tl,R)*1.15||1, X0=20, X1=540, px=v=>X0+v/max*(X1-X0);
+  let s=`<path d="M${X0} 90 H${X1}" stroke="currentColor" stroke-width="1"/>`;
+  for(let v=0; v<=max; v+= max>1000?200:100) s+=`<line x1="${px(v)}" y1="90" x2="${px(v)}" y2="95" stroke="currentColor"/><text x="${px(v)}" y="108" fill="currentColor" font-size="10" text-anchor="middle">${v} g</text>`;
+  s+=`<rect x="${px(F-Tl)}" y="20" width="${Math.max(2,px(F+Tl)-px(F-Tl))}" height="60" fill="rgba(56,193,114,.2)" stroke="#38c172"/><line x1="${px(F)}" y1="14" x2="${px(F)}" y2="86" stroke="#38c172" stroke-width="2"/><text x="${px(F)}" y="11" fill="#38c172" font-size="10" text-anchor="middle">fabricante</text>`;
+  const dentro=R>=F-Tl&&R<=F+Tl, col=dentro?'#38c172':'#e5484d';
+  s+=`<rect x="${X0}" y="40" width="${Math.max(0,px(R)-X0)}" height="20" fill="${col}" opacity=".8"/><text x="${Math.min(px(R)+6,X1-90)}" y="55" fill="${col}" font-size="11" font-weight="700">recuperado ${R} g</text>`;
+  gRec.innerHTML=s;
+  if(!F){ rOut.innerHTML='Escribe la carga del fabricante.'; return; }
+  const d=R-F, pc=d/F*100;
+  rOut.innerHTML=`<div class="chico">Diferencia con el fabricante</div><div class="big" style="color:${col}">${d>0?'+':''}${d} g · ${d>0?'+':''}${fmt(pc,0)} %</div><div style="margin-top:6px">${dentro?'Dentro de la tolerancia: la carga estaba correcta.':(d<0?'<b>Bajo la tolerancia:</b> el sistema perdió refrigerante. Antes de cargar hay que encontrar la fuga: el vacío del paso siguiente lo confirma, y el trazador UV o un detector electrónico la ubican.':'<b>Sobre la tolerancia:</b> el sistema tenía exceso de carga, probablemente de una carga anterior hecha por presión y no por peso.')}</div>`;
+}
+[rF,rR,rT].forEach(i=>i.addEventListener('input',rec)); rec();
+
+/* ============================ vacío ============================ */
+const VAC={
+ ok:{f:t=> t<=25 ? Math.max(1,1013*Math.exp(-t/1.1)) : 1+0.02*(t-25), txt:'<b>Pasa la prueba.</b> La bomba baja la presión hasta cerca de 1 mbar y, al detenerla, la presión se mantiene prácticamente constante durante la espera. Se puede cargar.'},
+ hum:{f:t=> t<=25 ? (t<3? 1013*Math.exp(-t/0.75) : t<14 ? 23-(t-3)*1.2 : Math.max(3,9.8*Math.exp(-(t-14)/6))) : 3+12*(1-Math.exp(-(t-25)/2.5)), txt:'<b>Humedad en el circuito.</b> Mientras baja, la presión se queda un rato cerca de 23 mbar: es el agua hirviendo a temperatura ambiente. Al detener la bomba la presión sube y luego <b>se estabiliza</b>, porque el agua que queda sigue evaporándose hasta saturar. Se prolonga el vacío y se reemplaza el filtro deshidratador si el circuito estuvo abierto.'},
+ fuga:{f:t=> t<=25 ? Math.max(8,1013*Math.exp(-t/1.1)) : 8+14*(t-25), txt:'<b>No pasa: fuga.</b> La bomba no logra bajar del nivel exigido y, al detenerla, la presión sube <b>sin estabilizarse</b>: entra aire desde afuera. No se carga; se localiza y repara la fuga y se repite la prueba.'}
+};
+let vSit='ok';
+function vac(){
+  const X0=70,X1=540,Y0=225,Y1=20, px=t=>X0+t/40*(X1-X0), py=p=>Y0-(Math.log10(Math.max(0.5,p))-Math.log10(0.5))/(Math.log10(2000)-Math.log10(0.5))*(Y0-Y1);
+  let s=`<rect x="${px(25)}" y="${Y1}" width="${px(40)-px(25)}" height="${Y0-Y1}" fill="rgba(227,160,8,.10)"/>`;
+  [1,10,100,1000].forEach(p=>s+=`<line x1="${X0}" y1="${py(p)}" x2="${X1}" y2="${py(p)}" stroke="#6f7d8c" stroke-width=".5" opacity=".5"/><text x="${X0-6}" y="${py(p)+4}" fill="currentColor" font-size="10" text-anchor="end">${p.toLocaleString('es-CL')}</text>`);
+  [0,5,10,15,20,25,30,35,40].forEach(t=>s+=`<text x="${px(t)}" y="${Y0+15}" fill="currentColor" font-size="10" text-anchor="middle">${t}</text>`);
+  s+=`<path d="M${X0} ${Y0} H${X1} M${X0} ${Y0} V${Y1}" stroke="currentColor" stroke-width="1.5"/>`;
+  s+=`<line x1="${X0}" y1="${py(23)}" x2="${X1}" y2="${py(23)}" stroke="#4ea1ff" stroke-dasharray="5 4" opacity=".7"/><text x="${px(24)}" y="${py(23)-5}" fill="#4ea1ff" font-size="10" text-anchor="end">23 mbar: el agua hierve a 20 °C</text>`;
+  s+=`<text x="${(px(0)+px(25))/2}" y="${Y1+14}" fill="currentColor" font-size="11" text-anchor="middle" font-weight="700">bomba funcionando</text><text x="${(px(25)+px(40))/2}" y="${Y1+14}" fill="#e3a008" font-size="11" text-anchor="middle" font-weight="700">bomba detenida: espera</text>`;
+  s+=`<text x="16" y="${(Y0+Y1)/2}" fill="currentColor" font-size="11" text-anchor="middle" transform="rotate(-90 16 ${(Y0+Y1)/2})">Presión absoluta (mbar)</text><text x="${(X0+X1)/2}" y="${Y0+32}" fill="currentColor" font-size="11" text-anchor="middle">Tiempo (min)</text>`;
+  const col={ok:'#38c172',hum:'#4ea1ff',fuga:'#e5484d'}[vSit]; let d='';
+  for(let t=0;t<=40.001;t+=0.25) d+=(d?'L':'M')+px(t).toFixed(1)+' '+py(VAC[vSit].f(t)).toFixed(1)+' ';
+  s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`;
+  gVac.innerHTML=s; vOut.innerHTML=VAC[vSit].txt;
+}
+document.querySelectorAll('#vSel button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#vSel button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); vSit=b.dataset.v; vac(); }));
+vac();
+
+/* ============================ manómetros ============================ */
+function man(){
+  const col=mR.value==='a'?1:2, A=+mA.value, B=+mB.value, H=+mH.value;
+  mAv.textContent=A; mBv.textContent=fmt(B); mHv.textContent=fmt(H);
+  gMan.innerHTML=`<svg viewBox="0 0 320 140" style="max-width:420px"><g transform="translate(25,0)">${gauge(B,10,'#4ea1ff','Baja')}</g><g transform="translate(175,0)">${gauge(H,30,'#e5484d','Alta')}</g></svg>`;
+  const te=tSat(B,col), tc=tSat(H,col), ap=tc-A;
+  let dx;
+  if(H-B<2) dx='Presiones casi iguales: el compresor está detenido o no comprime. Revisa si el embrague acopla o, en un compresor eléctrico, si el escáner informa que está funcionando.';
+  else if(te< -3 && ap<=30) dx='Baja muy baja con alta normal o baja: posible <b>restricción</b> (filtro deshidratador o válvula de expansión) o <b>falta importante de refrigerante</b>. Escarcha en un punto localizado de la línea de alta indica restricción; la masa recuperada confirma la falta de carga.';
+  else if(te< 0 && ap<15) dx='Las dos presiones bajas: posible <b>falta de refrigerante</b>. Compara con la masa recuperada y busca la fuga.';
+  else if(te>8 && ap<15) dx='Baja alta y alta baja: el <b>compresor no logra crear la diferencia de presión</b>.';
+  else if(ap>30) dx='Alta muy elevada: el <b>condensador no disipa</b> (electroventilador, aletas obstruidas) o hay <b>exceso de carga</b>. Revisa primero el flujo de aire por el condensador.';
+  else if(te>=-3 && te<=8 && ap>=15 && ap<=30) dx='Lecturas coherentes con un sistema que funciona bien. Confírmalo con el valor del fabricante y con la temperatura del aire en la salida central.';
+  else dx='Lecturas fuera del rango típico pero sin un patrón claro: repite la medición con el régimen y las condiciones del procedimiento, y consulta el manual.';
+  mOut.innerHTML=`<div class="chico">${mR.value==='a'?'R-134a':'R-1234yf'} · ambiente ${A} °C</div>
+   <div style="display:flex;gap:28px;flex-wrap:wrap;margin:4px 0"><div><div class="chico">Evaporación</div><div class="big" style="color:#4ea1ff">${te===null?'—':fmt(te)+' °C'}</div></div><div><div class="chico">Condensación</div><div class="big" style="color:#e5484d">${tc===null?'—':fmt(tc)+' °C'}</div></div><div><div class="chico">Condensación − ambiente</div><div class="big" style="color:var(--ink-2)">${tc===null?'—':fmt(ap)+' °C'}</div></div></div>
+   <div>${dx}</div><div class="chico" style="margin-top:6px">Referencia orientativa: evaporación entre −3 y 8 °C; condensación entre 15 y 30 °C sobre el ambiente.</div>`;
+}
+[mR,mA,mB,mH].forEach(i=>i.addEventListener('input',man)); mR.addEventListener('change',man); man();
+
+/* ============================ presostatos ============================ */
+let pTipo='tri';
+function pres(){
+  const p=+pP.value; pPv.textContent=fmt(p);
+  let g='';
+  if(pTipo==='tri'){
+    const comp=p>=2&&p<=30, vel2=p>=16;
+    const X0=40,X1=520,px=v=>X0+v/35*(X1-X0);
+    g+=`<path d="M${X0} 210 H${X1}" stroke="currentColor" stroke-width="1.5"/>`;
+    for(let v=0;v<=35;v+=5) g+=`<line x1="${px(v)}" y1="210" x2="${px(v)}" y2="216" stroke="currentColor"/><text x="${px(v)}" y="230" fill="currentColor" font-size="10" text-anchor="middle">${v}</text>`;
+    g+=`<text x="${(X0+X1)/2}" y="246" fill="currentColor" font-size="11" text-anchor="middle">Presión en la línea de alta (bar)</text>`;
+    g+=`<rect x="${px(0)}" y="170" width="${px(2)-px(0)}" height="30" fill="rgba(229,72,77,.25)"/><rect x="${px(2)}" y="170" width="${px(30)-px(2)}" height="30" fill="rgba(56,193,114,.2)"/><rect x="${px(30)}" y="170" width="${px(35)-px(30)}" height="30" fill="rgba(229,72,77,.25)"/><rect x="${px(16)}" y="150" width="${px(35)-px(16)}" height="14" fill="rgba(192,132,252,.3)"/>`;
+    g+=`<text x="${px(1)}" y="190" fill="#e5484d" font-size="9" text-anchor="middle">corta</text><text x="${px(16)}" y="190" fill="#38c172" font-size="10" text-anchor="middle">compresor permitido</text><text x="${px(32.5)}" y="190" fill="#e5484d" font-size="9" text-anchor="middle">corta</text><text x="${px(25.5)}" y="161" fill="#c084fc" font-size="9" text-anchor="middle">electroventilador velocidad alta</text>`;
+    g+=`<path d="M${px(p)} 140 V205" stroke="#4ea1ff" stroke-width="3"/><circle cx="${px(p)}" cy="140" r="6" fill="#4ea1ff"/>`;
+    const contacto=(x,y,cerrado,t,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x+60}" cy="${y}" r="4" fill="${c}"/><path d="M${x} ${y} L${x+58} ${cerrado?y:y-22}" stroke="${c}" stroke-width="3.5"/><text x="${x+80}" y="${y+4}" fill="currentColor" font-size="12" font-weight="700">${t}: <tspan fill="${c}">${cerrado?'cerrado':'abierto'}</tspan></text>`;
+    g+=contacto(60,45,comp,'Contacto del compresor (baja y alta)',comp?'#38c172':'#e5484d');
+    g+=contacto(60,105,vel2,'Contacto del electroventilador',vel2?'#c084fc':'#6f7d8c');
+    pOut.innerHTML = !comp ? (p<2?'<b>Contacto del compresor abierto por baja presión.</b> Falta refrigerante: el presostato protege al compresor, que se quedaría sin lubricación.':'<b>Contacto del compresor abierto por alta presión.</b> El refrigerante no logra condensar o hay exceso de carga: revisa el electroventilador y el condensador antes que el presostato.')
+      : (vel2?'<b>Compresor permitido y electroventilador en velocidad alta.</b> La presión de alta subió: el tercer contacto aumenta el flujo de aire por el condensador.':'<b>Compresor permitido.</b> La presión está dentro del rango de trabajo.');
+  } else {
+    const V=0.5+Math.min(p,35)/35*4.0;
+    const X0=70,X1=520,Y0=210,Y1=30, px=v=>X0+v/35*(X1-X0), py=v=>Y0-v/5*(Y0-Y1);
+    for(let v=0;v<=5;v++) g+=`<line x1="${X0}" y1="${py(v)}" x2="${X1}" y2="${py(v)}" stroke="#6f7d8c" stroke-width=".5" opacity=".4"/><text x="${X0-6}" y="${py(v)+4}" fill="currentColor" font-size="10" text-anchor="end">${v}</text>`;
+    for(let v=0;v<=35;v+=5) g+=`<text x="${px(v)}" y="${Y0+15}" fill="currentColor" font-size="10" text-anchor="middle">${v}</text>`;
+    g+=`<path d="M${X0} ${Y0} H${X1} M${X0} ${Y0} V${Y1}" stroke="currentColor" stroke-width="1.5"/><text x="20" y="${(Y0+Y1)/2}" fill="currentColor" font-size="11" text-anchor="middle" transform="rotate(-90 20 ${(Y0+Y1)/2})">Tensión de señal (V)</text><text x="${(X0+X1)/2}" y="${Y0+32}" fill="currentColor" font-size="11" text-anchor="middle">Presión en la línea de alta (bar)</text>`;
+    g+=`<path d="M${px(0)} ${py(0.5)} L${px(35)} ${py(4.5)}" stroke="#38c172" stroke-width="3"/><line x1="${X0}" y1="${py(5)}" x2="${X1}" y2="${py(5)}" stroke="#e3a008" stroke-dasharray="5 4"/><text x="${X1-4}" y="${py(5)-6}" fill="#e3a008" font-size="10" text-anchor="end">alimentación 5 V</text>`;
+    g+=`<circle cx="${px(p)}" cy="${py(V)}" r="7" fill="#4ea1ff"/><text x="${Math.min(px(p)+10,X1-60)}" y="${py(V)-10}" fill="#4ea1ff" font-size="12" font-weight="700">${fmt(V,2)} V</text>`;
+    pOut.innerHTML=`<div class="chico">${fmt(p)} bar</div><div class="big">${fmt(V,2)} V</div><div style="margin-top:6px">La computadora convierte esta tensión en presión y la muestra en el escáner. Una señal cercana a 0 V o a 5 V no corresponde a una presión real: indica un circuito abierto o un cortocircuito, y la computadora deja de autorizar el compresor.</div>`;
+  }
+  gPres.innerHTML=g;
+}
+pP.addEventListener('input',pres);
+document.querySelectorAll('#pSel button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#pSel button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); pTipo=b.dataset.p; pres(); }));
+pres();
+
+/* ============================ puntaje ============================ */
+let PTS=0, RS=0, TOT=0, NACT=0;
+function sumar(p){ PTS+=p; RS++; pt.textContent=PTS; rs.textContent=RS; }
+function clasificador(id,cats,items,max,regla,texto){
+  const el=document.getElementById(id);
+  items.forEach(it=>{
+    const d=document.createElement('div'); d.className='it';
+    d.innerHTML=`<span class="txt">${it[0]}</span><span class="bs">${cats.map((c,j)=>`<button type="button" data-j="${j}">${c}</button>`).join('')}</span><span class="sol"><b>${cats[it[1]]}.</b> ${it[2]}</span>`;
+    d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ if(el.dataset.hecho) return; d.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); d.dataset.sel=b.dataset.j; }));
+    el.appendChild(d);
+  });
+  TOT+=max; NACT++;
+  document.getElementById('b'+id[0].toUpperCase()+id.slice(1)).addEventListener('click',()=>{
+    if(el.dataset.hecho) return;
+    const filas=[...el.children], fb=document.querySelector(`[data-fb="${id}"]`);
+    if(filas.some(f=>f.dataset.sel===undefined)){ fb.className='fb ver m'; fb.querySelector('.lab').textContent='Atención'; fb.querySelector('.cont').textContent='Faltan casos por clasificar.'; return; }
+    el.dataset.hecho='1'; let bien=0;
+    filas.forEach((f,i)=>{ const ok=+f.dataset.sel===items[i][1]; f.classList.add(ok?'ok':'no'); if(ok) bien++; });
+    const p=regla(bien,items.length);
+    fb.className='fb ver '+(p===max?'b':'m');
+    fb.querySelector('.lab').textContent=`${bien} de ${items.length} correctas · ${p} de ${max} puntos`;
+    fb.querySelector('.cont').innerHTML=texto; sumar(p);
+  });
+}
+clasificador('cl1',['Correcto','Incorrecto'],[
+ ['Conectar las mangueras de la estación con gafas y guantes puestos',0,'El refrigerante líquido que escapa produce quemaduras por frío.'],
+ ['Soltar el refrigerante a la atmósfera para vaciar más rápido el sistema',1,'Se recupera siempre con la estación; liberarlo daña el ambiente.'],
+ ['Usar la estación de R-134a en un vehículo con R-1234yf, con adaptadores',1,'Cada refrigerante tiene su estación y sus acoples: mezclarlos contamina el refrigerante y el equipo.'],
+ ['Revisar en la etiqueta bajo el capó el refrigerante y la carga antes de conectar',0,'Es el primer paso de la actividad.'],
+ ['Intervenir el compresor eléctrico de un híbrido sin desconectar la alta tensión',1,'El compresor eléctrico se alimenta con alta tensión: primero el procedimiento de desconexión del fabricante.'],
+ ['Mantener cerrado el envase de aceite PAG',0,'Es higroscópico: absorbe humedad del aire.']
+],2,(b,n)=>b===n?2:(b>=4?1:0),'Estas reglas se evalúan en la rúbrica: aplicar los protocolos y normativas de seguridad es un criterio de la evaluación.');
+
+function ordenar(id,pasos,mezcla,max,regla,texto){
+  const el=document.getElementById(id); let ord=mezcla.slice();
+  const pinta=()=>{ el.innerHTML=''; ord.forEach((k,pos)=>{ const f=document.createElement('div'); f.className='fila'; f.dataset.k=k;
+    f.innerHTML=`<span class="pos">${pos+1}</span><span class="txt">${pasos[k]}</span><span class="mv"><button type="button" data-d="-1" aria-label="Subir">▲</button><button type="button" data-d="1" aria-label="Bajar">▼</button></span>`;
+    f.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ if(el.dataset.hecho) return; const j=pos+ +b.dataset.d; if(j<0||j>=ord.length) return; [ord[pos],ord[j]]=[ord[j],ord[pos]]; pinta(); }));
+    el.appendChild(f); }); };
+  pinta(); TOT+=max; NACT++;
+  document.getElementById('b'+id[0].toUpperCase()+id.slice(1)).addEventListener('click',()=>{
+    if(el.dataset.hecho) return; el.dataset.hecho='1';
+    let bien=0; [...el.children].forEach((f,i)=>{ const ok=+f.dataset.k===i; f.classList.add(ok?'ok':'no'); if(ok) bien++; });
+    const p=regla(bien,pasos.length), fb=document.querySelector(`[data-fb="${id}"]`);
+    fb.className='fb ver '+(p===max?'b':'m');
+    fb.querySelector('.lab').textContent=`${bien} de ${pasos.length} pasos en su lugar · ${p} de ${max} puntos`;
+    fb.querySelector('.cont').innerHTML=texto; sumar(p);
+  });
+}
+ordenar('ord1',[
+ 'Leer en la etiqueta y el manual el refrigerante, la carga y el aceite; revisar la estación',
+ 'Hacer funcionar el aire acondicionado unos minutos y detener el motor',
+ 'Conectar las mangueras de baja y alta con gafas y guantes',
+ 'Recuperar el refrigerante y registrar la masa y el aceite recuperados',
+ 'Hacer vacío y prueba de estanqueidad',
+ 'Cargar aceite, trazador y refrigerante por peso',
+ 'Comprobar funcionamiento: temperatura de salida y presiones de baja y alta'
+],[2,0,4,1,6,3,5],2,(b,n)=>b===n?2:(b>=5?1:0),'<b>Orden correcto:</b> 1 información y estación · 2 funcionamiento previo · 3 conexión · 4 recuperación · 5 vacío · 6 carga · 7 prueba de funcionamiento. El funcionamiento previo hace que el aceite que está en el circuito circule y se recupere con el refrigerante.');
+
+/* ============================ alternativas ============================ */
+document.querySelectorAll('.ops').forEach(g=>{ const d=document.createElement('div'); d.className='instr'; d.innerHTML='<b>Qué hacer</b><span>Selecciona una alternativa. Un intento; la justificación aparece al responder.</span>'; g.parentNode.insertBefore(d,g); });
+document.querySelectorAll('.ops').forEach(g=>{
+  TOT++; NACT++;
+  g.querySelectorAll('.op').forEach(b=>b.addEventListener('click',()=>{
+    if(g.dataset.hecho) return; g.dataset.hecho='1';
+    const ok=+g.dataset.ok, bien=ok===+b.dataset.i;
+    g.querySelectorAll('.op').forEach(x=>{ x.disabled=true; if(+x.dataset.i===ok) x.classList.add('ok'); else if(x===b) x.classList.add('no'); });
+    const fb=document.querySelector(`[data-fb="${g.dataset.ej}"]`);
+    fb.classList.add('ver',bien?'b':'m'); fb.querySelector('.lab').textContent=bien?'Correcto':'Revisemos';
+    sumar(bien?1:0);
+  }));
+});
+tot.textContent=TOT; nact.textContent=NACT;
+
+bTema.addEventListener('click',e=>{
+  const claro=document.documentElement.getAttribute('data-tema')==='claro';
+  document.documentElement.setAttribute('data-tema',claro?'oscuro':'claro');
+  e.target.textContent=claro?'Tema claro':'Tema oscuro';
+});
+addEventListener('scroll',()=>{ const h=document.documentElement; barra.style.width=Math.min(100,h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'; });
+
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

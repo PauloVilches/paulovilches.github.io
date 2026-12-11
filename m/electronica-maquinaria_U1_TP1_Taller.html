@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de circuitos · Electrónica Aplicada a Maquinaria Pesada</title>
+<style>
+:root{
+  --bg:#0d1117; --sup:#161c24; --sup2:#1f2731; --sup3:#2b3542;
+  --linea:#2f3945; --linea2:#41505f;
+  --tx:#e9eef4; --tx2:#9fb0c0; --tx3:#6d7f90;
+  --ok:#3ddc84; --okbg:#0f2a1c; --mal:#ff5c5c; --malbg:#2e1214;
+  --av:#ffb020; --avbg:#2c2109; --az:#4ea1ff;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--tx);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%}
+.wrap{max-width:720px; margin:0 auto; padding:0 16px 110px}
+
+.top{position:sticky; top:0; z-index:70; background:#0d1117f5; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--linea); padding:10px 16px}
+.top .fila{display:flex; align-items:center; gap:10px; max-width:720px; margin:0 auto}
+.top .id{font-weight:700; font-size:.85rem} .top .id span{color:var(--tx3); font-weight:500}
+.top .gr{margin-left:auto; font-size:.8rem; color:var(--tx2)}
+.barra{height:4px; background:var(--sup3); border-radius:3px; margin-top:8px; overflow:hidden; max-width:720px; margin-left:auto; margin-right:auto}
+.barra i{display:block; height:100%; width:0; background:var(--ok); transition:width .3s}
+
+h1{font-size:1.6rem; line-height:1.2; margin:0 0 8px; text-wrap:balance}
+h2{font-size:1.22rem; margin:0 0 6px; text-wrap:balance}
+h3{font-size:1rem; margin:18px 0 8px; color:var(--av)}
+p{margin:0 0 12px} p.sub{color:var(--tx2)}
+
+.tarj{background:var(--sup); border:1px solid var(--linea); border-radius:14px; padding:18px; margin:14px 0}
+.tarj.av{border-left:4px solid var(--av); background:var(--avbg)}
+.tarj.ok{border-left:4px solid var(--ok); background:var(--okbg)}
+.tarj p:last-child{margin-bottom:0}
+
+.btn{display:block; width:100%; background:var(--az); color:#06121f; border:0; border-radius:12px;
+  padding:16px; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; margin-top:12px}
+.btn:disabled{background:var(--sup3); color:var(--tx3); cursor:default}
+.btn.sec{background:transparent; color:var(--tx2); border:1px solid var(--linea2); font-weight:600; font-size:.95rem; padding:13px}
+.btn.ok{background:var(--ok); color:#04140b}
+
+.chk{display:flex; gap:13px; align-items:flex-start; background:var(--sup2); border:1px solid var(--linea);
+  border-radius:12px; padding:14px; margin-bottom:9px; cursor:pointer; transition:.15s}
+.chk:active{transform:scale(.995)}
+.chk.on{border-color:var(--ok); background:var(--okbg)}
+.chk .caja{flex:none; width:26px; height:26px; border-radius:7px; border:2px solid var(--linea2);
+  display:grid; place-items:center; font-weight:900; color:transparent; font-size:1rem}
+.chk.on .caja{background:var(--ok); border-color:var(--ok); color:#04140b}
+.chk .txt{flex:1}
+.chk .txt b{display:block}
+.chk .txt small{color:var(--tx2); font-size:.86rem; display:block; margin-top:2px}
+.chk.auto{cursor:default; opacity:.85} .chk.auto .caja{border-style:dashed}
+.chk.auto.on{opacity:1}
+
+.med{background:var(--sup); border:1px solid var(--linea); border-radius:12px; padding:14px; margin-bottom:10px}
+.med .nom{font-weight:700; margin-bottom:2px}
+.med .cri{font-size:.85rem; color:var(--tx2); margin-bottom:9px}
+.med .fila{display:flex; gap:9px; align-items:center}
+.med input{flex:1; min-width:0; background:var(--sup3); color:var(--tx); border:1px solid var(--linea2);
+  border-radius:10px; padding:13px; font:inherit; font-size:1.05rem}
+.med input:focus{outline:2px solid var(--az); outline-offset:1px}
+.med .uni{color:var(--tx2); font-weight:700; min-width:34px}
+.med .ver{margin-top:9px; padding:10px 12px; border-radius:9px; font-size:.9rem; display:none}
+.med .ver.si{display:block; background:var(--okbg); border-left:3px solid var(--ok)}
+.med .ver.no{display:block; background:var(--malbg); border-left:3px solid var(--mal)}
+.med .ver.info{display:block; background:var(--sup2); border-left:3px solid var(--az); color:var(--tx2)}
+
+textarea{width:100%; background:var(--sup3); color:var(--tx); border:1px solid var(--linea2);
+  border-radius:10px; padding:13px; font:inherit; font-size:1rem; min-height:80px; resize:vertical}
+input[type=text]{width:100%; background:var(--sup3); color:var(--tx); border:1px solid var(--linea2);
+  border-radius:10px; padding:13px; font:inherit; font-size:1rem}
+label.et{display:block; font-size:.8rem; color:var(--tx2); font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; margin:12px 0 5px}
+
+.bornes{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0}
+.borne{background:var(--sup3); border:1px solid var(--linea2); border-radius:8px; padding:7px 11px; font-size:.88rem}
+.borne b{color:var(--av); font-family:ui-monospace,monospace}
+
+.esqbox svg{display:block; width:100%; height:auto; background:#0a0e14; border:1px solid var(--linea); border-radius:10px; touch-action:manipulation}
+.esqbox .comp{fill:var(--sup2); stroke:var(--linea2); stroke-width:1.2}
+.esqbox .nom{fill:var(--tx2); font-size:9px; font-family:inherit}
+.esqbox text{pointer-events:none}
+.esqbox .lab{fill:var(--tx); font-size:9px; font-weight:700; font-family:ui-monospace,monospace}
+.esqbox .sym{stroke:var(--tx2); stroke-width:1.4; fill:none}
+.esqbox .term{fill:#0a0e14; stroke:var(--az); stroke-width:2; cursor:pointer}
+.esqbox .term.sel{stroke:var(--av); fill:var(--av)}
+.esqbox .term.hit{fill:transparent; stroke:none}
+.esqbox .w{stroke-width:3; stroke-linecap:round; fill:none}
+.esqbox .w.ok{stroke:var(--ok)} .esqbox .w.mal{stroke:var(--mal); stroke-dasharray:6 4}
+
+.ondas{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:10px 0}
+@media(min-width:520px){.ondas{grid-template-columns:1fr 1fr}}
+.onda{background:var(--sup2); border:2px solid var(--linea2); border-radius:10px; padding:8px; cursor:pointer; text-align:center}
+.onda:active{transform:scale(.98)}
+.onda svg{width:100%; height:56px; display:block}
+.onda .tt{font-size:.8rem; color:var(--tx2); margin-top:5px}
+.onda.sel{border-color:var(--az)}
+.onda.ok{border-color:var(--ok); background:var(--okbg)}
+.onda.mal{border-color:var(--mal); background:var(--malbg)}
+.onda path{fill:none; stroke:var(--az); stroke-width:2}
+.onda.ok path{stroke:var(--ok)} .onda.mal path{stroke:var(--mal)}
+
+.paso-tit{font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--av); margin-bottom:4px}
+.oculto{display:none}
+
+.resumen{background:var(--sup); border:1px solid var(--linea2); border-radius:12px; padding:16px; font-size:.92rem}
+.resumen .r{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--linea)}
+.resumen .r:last-child{border:0}
+.resumen .r span:first-child{color:var(--tx2)}
+.resumen .r span:last-child{font-weight:700; text-align:right; white-space:pre-line}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="fila">
+    <div class="id">Electrónica Aplicada a Maquinaria Pesada <span>· TP1 · protoboard</span></div>
+    <div class="gr" id="gr">—</div>
+  </div>
+  <div style="font-size:.72rem;opacity:.75;padding:2px 0 4px">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+  <div class="barra"><i id="bar"></i></div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ 1. SEGURIDAD ============ -->
+<section id="s-seg">
+  <div style="padding:26px 0 6px">
+    <div class="paso-tit">Antes de tocar el protoboard</div>
+    <h1>Seguridad</h1>
+    <p class="sub">Marca cada punto cuando lo hayas hecho de verdad. Sin esto no se abre la actividad.</p>
+  </div>
+
+  <div class="chk" data-seg><div class="caja">✓</div><div class="txt">
+    <b>Sin anillos, pulseras ni reloj</b>
+    <small>Un anillo entre un positivo y masa se calienta al rojo en segundos.</small></div></div>
+
+  <div class="chk" data-seg><div class="caja">✓</div><div class="txt">
+    <b>El transformador es uno solo y lo energiza únicamente el profesor</b>
+    <small>Hay un solo transformador 220/12V, en la mesa del profesor. Armas todo tu circuito en el mesón con los dos cables del transformador sueltos, y solo se conectan y se energizan allá, después de que él revisa. Nunca lo conectas tú a la red.</small></div></div>
+
+  <div class="chk" data-seg><div class="caja">✓</div><div class="txt">
+    <b>Multímetro recibido y en la escala correcta</b>
+    <small>Escala de tensión continua (V DC) para medir tensión. Nunca en escala de corriente para medir tensión: se quema el fusible del instrumento.</small></div></div>
+
+  <div class="chk" data-seg><div class="caja">✓</div><div class="txt">
+    <b>Osciloscopio con puntas identificadas y masa de la punta a negativo común</b>
+    <small>La masa de la punta del osciloscopio no se conecta a un punto cualquiera del circuito: va al negativo común de la fuente.</small></div></div>
+
+  <div class="chk" data-seg><div class="caja">✓</div><div class="txt">
+    <b>La batería de 12 V de la actividad 3 es aparte, y esa sí la energizas tú</b>
+    <small>El motor con el transistor no depende del transformador. Ahí arma primero con la fuente apagada, y enciende recién para probar.</small></div></div>
+
+  <label class="et">Grupo</label>
+  <input type="text" id="fGrupo" placeholder="ej. G1">
+  <label class="et">Integrantes</label>
+  <input type="text" id="fIntegrantes" placeholder="Nombres separados por coma">
+
+  <button class="btn" id="bSeg" disabled>Marca los 5 puntos para continuar</button>
+</section>
+
+<!-- ============ 2. ACTIVIDAD 1: MEDIA ONDA ============ -->
+<section id="s-a1" class="oculto">
+  <div style="padding:22px 0 4px">
+    <div class="paso-tit">Actividad 1 de 3</div>
+    <h1>Rectificador de media onda</h1>
+    <p class="sub">Un solo diodo. Deja pasar el semiciclo en que conduce y corta el otro a cero.</p>
+  </div>
+
+  <div class="tarj">
+    <h3 style="margin-top:0">Componentes</h3>
+    <div class="bornes">
+      <span class="borne"><b>T1</b> · transformador del profesor, 220/12 V (uno solo, compartido)</span>
+      <span class="borne"><b>D1</b> · diodo 1N4007</span>
+      <span class="borne"><b>R1</b> · resistor 1 kΩ</span>
+      <span class="borne"><b>D2</b> · diodo LED</span>
+    </div>
+    <div class="r14" style="margin:12px 0;padding:10px 14px;border-left:3px solid #4a90d9;background:rgba(74,144,217,.10);border-radius:6px;font-size:.95rem"><b>Hoja de datos (datasheet).</b> Cada componente tiene un documento del fabricante con sus valores máximos, la distribución de sus patas y sus curvas. Se busca escribiendo el código del componente seguido de «datasheet». La del diodo 1N4007 indica que soporta hasta 1000 V en inversa y 1,0 A en directa, con una caída de tensión de hasta 1,1 V al conducir: <a href="https://www.vishay.com/docs/88503/1n4001.pdf" target="_blank" rel="noopener">hoja de datos 1N4001 a 1N4007 (Vishay)</a>.</div>
+    <p class="sub" style="font-size:.9rem; margin-bottom:0">El diodo deja pasar corriente del ánodo al cátodo (el lado de la franja). Conéctalo con ese sentido: si lo inviertes, no conduce y el LED no enciende.</p>
+  </div>
+
+  <div class="tarj av">
+    <p style="margin:0"><b>Cómo se energiza:</b> arma todo en tu mesón con los dos cables del transformador sueltos. Recién en la mesa del profesor los conectas, él revisa y energiza, y ahí mismo mides. Nunca lo enchufas tú.</p>
+  </div>
+
+  <div class="tarj" id="a1esqTarj">
+    <h3 style="margin-top:0" id="a1esqTit">Conecta el esquema</h3>
+    <p class="sub" style="font-size:.9rem">Esto es el plan completo, tal como debe quedar — inclúyelo para practicar antes de ir a la mesa del profesor. Selecciona un borne y después otro: se dibuja el cable. <b style="color:var(--ok)">Verde</b> = correcto. <b style="color:var(--mal)">Rojo</b> = ese cable no va ahí.</p>
+    <div id="a1esq" class="esqbox"></div>
+    <p id="a1esqMsg" class="sub" style="font-size:.92rem; min-height:1.4em; margin:8px 0 0"></p>
+    <div style="display:flex; gap:8px">
+      <button class="btn sec" id="a1bQuita" style="margin-top:8px">Quitar último cable</button>
+      <button class="btn sec" id="a1bTodo" style="margin-top:8px">Borrar todo</button>
+    </div>
+  </div>
+
+  <h3>Haz esto, en este orden</h3>
+  <div id="a1pasos"></div>
+
+  <button class="btn" id="a1bSig" disabled>Marca los pasos para continuar</button>
+</section>
+
+<!-- ============ 3. ACTIVIDAD 2: ONDA COMPLETA ============ -->
+<section id="s-a2" class="oculto">
+  <div style="padding:22px 0 4px">
+    <div class="paso-tit">Actividad 2 de 3</div>
+    <h1>Puente rectificador</h1>
+    <p class="sub">Cuatro diodos. Aprovecha los dos semiciclos: la frecuencia de salida se duplica.</p>
+  </div>
+
+  <div class="tarj">
+    <h3 style="margin-top:0">Componentes</h3>
+    <div class="bornes">
+      <span class="borne"><b>T1</b> · transformador del profesor, 220/12 V (el mismo de la actividad 1)</span>
+      <span class="borne"><b>D1-D4</b> · cuatro diodos 1N4007</span>
+      <span class="borne"><b>R1</b> · resistor 1 kΩ</span>
+      <span class="borne"><b>D5</b> · diodo LED</span>
+    </div>
+    <p class="sub" style="font-size:.9rem; margin-bottom:0">Cada terminal de T1 alimenta un par de diodos: uno lo lleva al positivo del puente, el otro lo trae desde el negativo. Fíjate en el sentido de cada uno — no son los cuatro iguales.</p>
+  </div>
+
+  <div class="tarj av">
+    <p style="margin:0"><b>Mismo mecanismo que en la actividad 1:</b> arma todo en tu mesón con los cables de T1 sueltos, y ve a la mesa del profesor recién para conectarlos, que revise y energice.</p>
+  </div>
+
+  <div class="tarj" id="a2esqTarj">
+    <h3 style="margin-top:0" id="a2esqTit">Conecta el esquema</h3>
+    <p class="sub" style="font-size:.9rem">El plan completo. Mismo mecanismo: selecciona dos bornes para unirlos con un cable.</p>
+    <div id="a2esq" class="esqbox"></div>
+    <p id="a2esqMsg" class="sub" style="font-size:.92rem; min-height:1.4em; margin:8px 0 0"></p>
+    <div style="display:flex; gap:8px">
+      <button class="btn sec" id="a2bQuita" style="margin-top:8px">Quitar último cable</button>
+      <button class="btn sec" id="a2bTodo" style="margin-top:8px">Borrar todo</button>
+    </div>
+  </div>
+
+  <h3>Haz esto, en este orden</h3>
+  <div id="a2pasos"></div>
+
+  <button class="btn" id="a2bSig" disabled>Marca los pasos para continuar</button>
+  <button class="btn sec" id="a2bAtras">← Actividad anterior</button>
+</section>
+
+<!-- ============ 4. ACTIVIDAD 3: TRANSISTOR ============ -->
+<section id="s-a3" class="oculto">
+  <div style="padding:22px 0 4px">
+    <div class="paso-tit">Actividad 3 de 3</div>
+    <h1>Transistor BJT</h1>
+    <p class="sub">Primero se identifica el transistor con el multímetro en diodo. Después se arma el circuito que controla un motor.</p>
+  </div>
+
+  <div class="tarj av">
+    <p style="margin:0"><b>Cómo se mide:</b> el multímetro en escala de diodo muestra la caída de tensión de la unión cuando conduce (punta roja en el ánodo, negra en el cátodo) y marca <b>OL</b> cuando no conduce. En un NPN sano: B-E y B-C conducen solo en directa (≈0,45-0,85 V) y marcan OL en inversa. Entre C y E no hay una unión directa: debe marcar OL en los dos sentidos.</p>
+  </div>
+
+  <h3>3.1 · Mediciones en el transistor NPN</h3>
+  <div id="a3tabla"></div>
+
+  <div class="tarj">
+    <label class="et">3.2 · Si en inversa el instrumento marca un valor distinto de OL, ¿qué significa?</label>
+    <svg viewBox="0 0 520 200" style="width:100%;height:auto;display:block;margin:6px 0 12px" role="img" aria-label="Medición en inversa base-emisor de un NPN: el multímetro marca 0,45 en vez de OL"><circle cx="110" cy="100" r="27" fill="none" stroke="#4ea1ff" stroke-width="2"/><line x1="64" y1="100" x2="100" y2="100" stroke="#e9eef4" stroke-width="2.5"/><line x1="100" y1="84" x2="100" y2="116" stroke="#e9eef4" stroke-width="4"/><polyline points="100,92 124,76 124,50" fill="none" stroke="#e9eef4" stroke-width="2.5"/><polyline points="100,108 124,124 124,150" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M124.0,124.0 L112.9,122.6 L118.5,114.3 Z" fill="#e9eef4"/><text x="60" y="94" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="end" font-family="Segoe UI,system-ui,sans-serif">B</text><text x="132" y="60" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">C</text><text x="132" y="148" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">E</text><path d="M64,100 C40,150 120,170 292,160" fill="none" stroke="#d9d9d9" stroke-width="4"/><path d="M124,150 C130,185 220,190 300,176" fill="none" stroke="#e04848" stroke-width="4"/><text x="30" y="140" fill="#d9d9d9" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">negra</text><text x="150" y="166" fill="#ff5c5c" font-size="12" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">roja</text><rect x="290" y="20" width="200" height="164" rx="16" fill="#e0b423" stroke="#8a6d10" stroke-width="3"/><rect x="306" y="36" width="168" height="68" rx="6" fill="#b9c7a8" stroke="#4b5a3c" stroke-width="2"/><text x="466" y="88" fill="#1b2414" font-size="40" font-weight="800" text-anchor="end" font-family="ui-monospace,monospace">0,45</text><text x="312" y="52" fill="#1b2414" font-size="12" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">DIODO</text><text x="390" y="130" fill="#3a2f08" font-size="15" font-weight="800" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">escala →|</text><text x="390" y="154" fill="#3a2f08" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">negra en B · roja en E</text><text x="390" y="172" fill="#3a2f08" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">(B-E en inversa)</text></svg>
+    <p class="sub" style="font-size:.88rem">Ejemplo: en inversa B-E se esperaba OL y el multímetro marca 0,45 V.</p>
+    <textarea id="a3r32" placeholder="Tu respuesta"></textarea>
+  </div>
+
+  <h3>3.3 · Circuito de control de velocidad con NPN</h3>
+  <div class="tarj">
+    <div class="bornes">
+      <span class="borne"><b>Batería</b> · 12 V (la de tu mesón — esta la energizas tú)</span>
+      <span class="borne"><b>R1</b> · resistor 1 kΩ</span>
+      <span class="borne"><b>Pot</b> · potenciómetro 1-100 Ω</span>
+      <span class="borne"><b>T1</b> · transistor BJT NPN</span>
+      <span class="borne"><b>M</b> · motor de corriente continua</span>
+    </div>
+    <p class="sub" style="font-size:.9rem; margin-bottom:0">R1 y el potenciómetro forman un divisor que entrega corriente de base. El motor va en el colector: el potenciómetro va entre la base y masa y desvía parte de esa corriente. Mientras mayor es su resistencia, menos corriente desvía, más corriente entra a la base, más conduce el transistor y más rápido gira el motor.</p>
+  </div>
+
+  <div class="tarj" id="a3esqTarj">
+    <h3 style="margin-top:0">Conecta el esquema</h3>
+    <div id="a3esq" class="esqbox"></div>
+    <p id="a3esqMsg" class="sub" style="font-size:.92rem; min-height:1.4em; margin:8px 0 0"></p>
+    <div style="display:flex; gap:8px">
+      <button class="btn sec" id="a3bQuita" style="margin-top:8px">Quitar último cable</button>
+      <button class="btn sec" id="a3bTodo" style="margin-top:8px">Borrar todo</button>
+    </div>
+  </div>
+
+  <div class="chk auto" id="a3chkArmado"><div class="caja">✓</div><div class="txt">
+    <b>Circuito armado y probado</b><small>Se marca solo cuando el esquema queda en verde. Energiza y comprueba que el motor gira, y que cambia de velocidad al mover el potenciómetro.</small></div></div>
+  <div class="chk" id="a3chkProfe"><div class="caja">✓</div><div class="txt">
+    <b>Muéstrale al profesor el motor girando</b><small>Con el potenciómetro en dos posiciones distintas.</small></div></div>
+
+  <div class="tarj av" id="a3pnp">
+    <h3 style="margin-top:0">Antes de la 3.4 · el transistor PNP</h3>
+    <p style="font-size:.95rem">El PNP tiene las mismas tres patas, base, colector y emisor, pero sus capas van al revés: P-N-P en vez de N-P-N. En el símbolo se distinguen por la flecha del emisor, que marca el sentido de la corriente: en el NPN apunta hacia afuera y en el PNP apunta hacia la base.</p>
+    <svg viewBox="0 0 520 230" style="width:100%;height:auto;display:block;margin:10px 0" role="img" aria-label="Símbolos NPN y PNP con el sentido de las corrientes"><text x="140" y="24" fill="#ffb020" font-size="17" font-weight="800" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">NPN</text><circle cx="140" cy="110" r="27" fill="none" stroke="#4ea1ff" stroke-width="2"/><line x1="94" y1="110" x2="130" y2="110" stroke="#e9eef4" stroke-width="2.5"/><line x1="130" y1="94" x2="130" y2="126" stroke="#e9eef4" stroke-width="4"/><polyline points="130,102 154,86 154,60" fill="none" stroke="#e9eef4" stroke-width="2.5"/><polyline points="130,118 154,134 154,160" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M154.0,134.0 L142.9,132.6 L148.5,124.3 Z" fill="#e9eef4"/><text x="90" y="104" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="end" font-family="Segoe UI,system-ui,sans-serif">B</text><text x="162" y="70" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">C</text><text x="162" y="158" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">E</text><line x1="45" y1="110" x2="80" y2="110" stroke="#3ddc84" stroke-width="2.5"/><path d="M80.0,110.0 L71.0,114.5 L71.0,105.5 Z" fill="#3ddc84"/><text x="62" y="132" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">I B entra</text><line x1="180" y1="42" x2="180" y2="70" stroke="#3ddc84" stroke-width="2.5"/><path d="M180.0,70.0 L175.5,61.0 L184.5,61.0 Z" fill="#3ddc84"/><text x="188" y="58" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">I C entra</text><line x1="180" y1="150" x2="180" y2="178" stroke="#3ddc84" stroke-width="2.5"/><path d="M180.0,178.0 L175.5,169.0 L184.5,169.0 Z" fill="#3ddc84"/><text x="188" y="170" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">I E sale</text><text x="140" y="205" fill="#9fb0c0" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">base más positiva que el emisor</text><text x="140" y="222" fill="#9fb0c0" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">(unos 0,6 a 0,7 V)</text><text x="390" y="24" fill="#ffb020" font-size="17" font-weight="800" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">PNP</text><circle cx="390" cy="110" r="27" fill="none" stroke="#4ea1ff" stroke-width="2"/><line x1="344" y1="110" x2="380" y2="110" stroke="#e9eef4" stroke-width="2.5"/><line x1="380" y1="94" x2="380" y2="126" stroke="#e9eef4" stroke-width="4"/><polyline points="380,102 404,86 404,60" fill="none" stroke="#e9eef4" stroke-width="2.5"/><polyline points="380,118 404,134 404,160" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M383.0,120.0 L394.1,121.4 L388.5,129.7 Z" fill="#e9eef4"/><text x="340" y="104" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="end" font-family="Segoe UI,system-ui,sans-serif">B</text><text x="412" y="70" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">C</text><text x="412" y="158" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">E</text><line x1="330" y1="110" x2="295" y2="110" stroke="#3ddc84" stroke-width="2.5"/><path d="M295.0,110.0 L304.0,105.5 L304.0,114.5 Z" fill="#3ddc84"/><text x="312" y="132" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">I B sale</text><line x1="430" y1="70" x2="430" y2="42" stroke="#3ddc84" stroke-width="2.5"/><path d="M430.0,42.0 L434.5,51.0 L425.5,51.0 Z" fill="#3ddc84"/><text x="438" y="58" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">I C sale</text><line x1="430" y1="178" x2="430" y2="150" stroke="#3ddc84" stroke-width="2.5"/><path d="M430.0,150.0 L434.5,159.0 L425.5,159.0 Z" fill="#3ddc84"/><text x="438" y="170" fill="#3ddc84" font-size="12" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">I E entra</text><text x="390" y="205" fill="#9fb0c0" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">base más negativa que el emisor</text><text x="390" y="222" fill="#9fb0c0" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">(unos 0,6 a 0,7 V)</text></svg>
+    <p style="font-size:.95rem">Por eso en el PNP todo se invierte. En el NPN la base tiene que quedar más positiva que el emisor, la corriente de base entra por la base y la corriente principal entra por el colector y sale por el emisor. En el PNP la base tiene que quedar más negativa que el emisor, la corriente de base sale por la base y la corriente principal entra por el emisor y sale por el colector. Con el multímetro en escala de diodo, las uniones del PNP dan la lectura directa con la punta <b>negra</b> en la base.</p>
+  </div>
+  <div class="tarj">
+    <label class="et">3.4 · ¿Qué modificación es necesaria para usar un transistor PNP?</label>
+    <svg viewBox="0 0 520 260" style="width:100%;height:auto;display:block;margin:6px 0 12px" role="img" aria-label="Circuito de control de velocidad armado con NPN en la actividad 3.3"><path d="M30,30 H400" fill="none" stroke="#e9eef4" stroke-width="2.5"/><text x="30" y="22" fill="#ff5c5c" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">+12 V</text><path d="M30,236 H400" fill="none" stroke="#e9eef4" stroke-width="2.5"/><text x="30" y="254" fill="#9fb0c0" font-size="13" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">masa (−)</text><path d="M120,30 V52" fill="none" stroke="#e9eef4" stroke-width="2.5"/><rect x="110" y="52" width="20" height="46" rx="3" fill="none" stroke="#ffb020" stroke-width="2.5"/><text x="140" y="80" fill="#ffb020" font-size="13" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">R1 1 kΩ</text><path d="M120,98 V140 H214" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M120,140 V166" fill="none" stroke="#e9eef4" stroke-width="2.5"/><rect x="110" y="166" width="20" height="46" rx="3" fill="none" stroke="#ffb020" stroke-width="2.5"/><path d="M108.0,189.0 L108.1,188.9 L108.1,189.1 Z" fill="#ffb020"/><path d="M150,189 L134,189" stroke="#ffb020" stroke-width="2"/><path d="M132.0,189.0 L140.0,185.0 L140.0,193.0 Z" fill="#ffb020"/><text x="156" y="194" fill="#ffb020" font-size="13" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">Pot</text><path d="M120,212 V236" fill="none" stroke="#e9eef4" stroke-width="2.5"/><circle cx="120" cy="140" r="3.5" fill="#e9eef4"/><circle cx="260" cy="140" r="27" fill="none" stroke="#4ea1ff" stroke-width="2"/><line x1="214" y1="140" x2="250" y2="140" stroke="#e9eef4" stroke-width="2.5"/><line x1="250" y1="124" x2="250" y2="156" stroke="#e9eef4" stroke-width="4"/><polyline points="250,132 274,116 274,90" fill="none" stroke="#e9eef4" stroke-width="2.5"/><polyline points="250,148 274,164 274,190" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M274.0,164.0 L262.9,162.6 L268.5,154.3 Z" fill="#e9eef4"/><text x="210" y="134" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="end" font-family="Segoe UI,system-ui,sans-serif">B</text><text x="282" y="100" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">C</text><text x="282" y="188" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">E</text><path d="M274,90 V30" fill="none" stroke="#e9eef4" stroke-width="2.5"/><path d="M274,190 V236" fill="none" stroke="#e9eef4" stroke-width="2.5"/><circle cx="274" cy="62" r="17" fill="#1f2731" stroke="#e9eef4" stroke-width="2.5"/><text x="274" y="67" fill="#e9eef4" font-size="15" font-weight="800" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">M</text><rect x="268" y="40" width="12" height="4" fill="#1f2731"/><text x="300" y="62" fill="#9fb0c0" font-size="13" font-weight="500" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">motor</text><circle cx="120" cy="30" r="3.5" fill="#e9eef4"/><circle cx="274" cy="30" r="3.5" fill="#e9eef4"/><circle cx="120" cy="236" r="3.5" fill="#e9eef4"/><circle cx="274" cy="236" r="3.5" fill="#e9eef4"/><text x="320" y="150" fill="#4ea1ff" font-size="14" font-weight="700" text-anchor="start" font-family="Segoe UI,system-ui,sans-serif">T1 · NPN</text><rect x="400" y="96" width="110" height="96" rx="10" fill="none" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="5 4"/><text x="455" y="118" fill="#ffb020" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">¿y si T1</text><text x="455" y="136" fill="#ffb020" font-size="13" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">es un PNP?</text><text x="455" y="162" fill="#9fb0c0" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">revisa el recuadro</text><text x="455" y="178" fill="#9fb0c0" font-size="12" font-weight="500" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif">PNP de arriba</text></svg>
+    <p class="sub" style="font-size:.88rem">Este es el circuito que armaste en la 3.3, con NPN. Explica qué cambiarías y por qué.</p>
+    <textarea id="a3r34" placeholder="Tu respuesta"></textarea>
+  </div>
+
+  <div class="tarj av">
+    <h3 style="margin-top:0">Cómo medir cada corriente</h3>
+    <p class="sub" style="font-size:.9rem">El amperímetro se conecta <b>en serie</b>, nunca en paralelo como el voltímetro. Abre el cable en el punto marcado (círculo "A") e intercala ahí el multímetro en modo mA. Si lo conectas en paralelo, en modo corriente, fundes el fusible del instrumento o dañas el circuito.</p>
+    <div id="a3amp" class="esqbox"></div>
+  </div>
+
+  <h3>3.5 · Mediciones sobre el circuito armado</h3>
+  <div id="a3medList"></div>
+
+  <button class="btn" id="a3bSig" disabled>Marca lo pendiente para continuar</button>
+  <button class="btn sec" id="a3bAtras">← Actividad anterior</button>
+</section>
+
+<!-- ============ 5. RESUMEN ============ -->
+<section id="s-fin" class="oculto">
+  <div style="padding:22px 0 4px">
+    <div class="paso-tit">Listo</div>
+    <h1>Resumen para el informe técnico</h1>
+    <p class="sub">Cópialo y pégalo como base del IT1. Completa ahí las gráficas y la discusión.</p>
+  </div>
+  <div class="resumen" id="resumen"></div>
+  <button class="btn ok" id="bCopiar">Copiar resumen</button>
+  <button class="btn sec" id="bFinAtras">← Volver a las actividades</button>
+</section>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let etapa=0;
+const ETAPAS=['s-seg','s-a1','s-a2','s-a3','s-fin'];
+function ir(n){
+  ETAPAS.forEach(id=>$(id).classList.add('oculto'));
+  $(ETAPAS[n]).classList.remove('oculto');
+  etapa=n; $('bar').style.width=((n)/(ETAPAS.length-1)*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+const D={};
+function guarda(){ try{ localStorage.setItem('gmea23_tp1', JSON.stringify(D)); }catch(e){} }
+function carga(){ try{ const x=localStorage.getItem('gmea23_tp1'); if(x) Object.assign(D, JSON.parse(x)); }catch(e){} }
+carga();
+
+/* ---------- seguridad ---------- */
+document.querySelectorAll('[data-seg]').forEach(el=>el.addEventListener('click',()=>{
+  el.classList.toggle('on'); revSeg();
+}));
+function revSeg(){
+  const total=document.querySelectorAll('[data-seg]').length;
+  const n=document.querySelectorAll('[data-seg].on').length;
+  $('bSeg').disabled = n<total;
+  $('bSeg').textContent = n<total ? `Marca los ${total-n} puntos que faltan` : 'Comenzar →';
+}
+$('fGrupo').addEventListener('input',e=>{ D.grupo=e.target.value; $('gr').textContent=D.grupo||'—'; guarda(); });
+$('fIntegrantes').addEventListener('input',e=>{ D.integrantes=e.target.value; guarda(); });
+if(D.grupo){ $('fGrupo').value=D.grupo; $('gr').textContent=D.grupo; }
+if(D.integrantes) $('fIntegrantes').value=D.integrantes;
+$('bSeg').addEventListener('click',()=>{ ir(1); pintaA1(); });
+
+/* ================= motor de esquemas genérico ================= */
+function simbolo(c){
+  const {x,y,w,h}=c, cx=x+w/2, cy=y+h/2;
+  switch(c.sym){
+    case 'bat': return `<line class="sym" x1="${cx-14}" y1="${cy-6}" x2="${cx-14}" y2="${cy+6}"/><line class="sym" x1="${cx-6}" y1="${cy-12}" x2="${cx-6}" y2="${cy+12}"/><line class="sym" x1="${cx+2}" y1="${cy-6}" x2="${cx+2}" y2="${cy+6}"/><line class="sym" x1="${cx+10}" y1="${cy-12}" x2="${cx+10}" y2="${cy+12}"/><text class="lab" x="${cx-24}" y="${cy-9}">+</text><text class="lab" x="${cx+16}" y="${cy-9}">−</text>`;
+    case 'ac': return `<circle class="sym" cx="${cx}" cy="${cy}" r="15"/><path class="sym" d="M${cx-8},${cy} q4,-9 8,0 t8,0"/>`;
+    case 'diodo': { const body=`<line class="sym" x1="${x}" y1="${cy}" x2="${cx-8}" y2="${cy}"/><path class="sym" d="M${cx-8},${cy-9} L${cx-8},${cy+9} L${cx+8},${cy} Z"/><line class="sym" x1="${cx+8}" y1="${cy-9}" x2="${cx+8}" y2="${cy+9}"/><line class="sym" x1="${cx+8}" y1="${cy}" x2="${x+w}" y2="${cy}"/>`; return c.flip ? `<g transform="translate(${2*cx},0) scale(-1,1)">${body}</g>` : body; }
+    case 'led': { const body=simbolo({x,y,w,h,sym:'diodo'})+`<line class="sym" x1="${cx+11}" y1="${cy-11}" x2="${cx+18}" y2="${cy-18}"/><line class="sym" x1="${cx+15}" y1="${cy-18}" x2="${cx+18}" y2="${cy-18}"/><line class="sym" x1="${cx+18}" y1="${cy-18}" x2="${cx+18}" y2="${cy-15}"/><line class="sym" x1="${cx+16}" y1="${cy-6}" x2="${cx+23}" y2="${cy-13}"/><line class="sym" x1="${cx+20}" y1="${cy-13}" x2="${cx+23}" y2="${cy-13}"/><line class="sym" x1="${cx+23}" y1="${cy-13}" x2="${cx+23}" y2="${cy-10}"/>`; return c.flip ? `<g transform="translate(${2*cx},0) scale(-1,1)">${body}</g>` : body; }
+    case 'r': return `<line class="sym" x1="${x}" y1="${cy}" x2="${x+8}" y2="${cy}"/><path class="sym" d="M${x+8},${cy} l4,-8 l7,16 l7,-16 l7,16 l7,-16 l4,8"/><line class="sym" x1="${x+44}" y1="${cy}" x2="${x+w}" y2="${cy}"/>`;
+    case 'pot': return simbolo({x,y,w,h,sym:'r'})+`<line class="sym" x1="${cx-10}" y1="${cy+13}" x2="${cx+12}" y2="${cy-13}"/><line class="sym" x1="${cx+8}" y1="${cy-13}" x2="${cx+12}" y2="${cy-13}"/><line class="sym" x1="${cx+12}" y1="${cy-13}" x2="${cx+12}" y2="${cy-9}"/>`;
+    case 'cap': return `<line class="sym" x1="${x}" y1="${cy}" x2="${cx-4}" y2="${cy}"/><line class="sym" x1="${cx-4}" y1="${cy-13}" x2="${cx-4}" y2="${cy+13}"/><line class="sym" x1="${cx+4}" y1="${cy-13}" x2="${cx+4}" y2="${cy+13}"/><line class="sym" x1="${cx+4}" y1="${cy}" x2="${x+w}" y2="${cy}"/><text class="lab" x="${cx-14}" y="${cy-15}">+</text>`;
+    case 'motor': return `<circle class="sym" cx="${cx}" cy="${cy}" r="15"/><text class="lab" x="${cx}" y="${cy+4}" text-anchor="middle">M</text>`;
+    case 'transistor': return `<circle class="sym" cx="${cx}" cy="${cy}" r="17"/><line class="sym" x1="${cx-6}" y1="${cy-11}" x2="${cx-6}" y2="${cy+11}"/><line class="sym" x1="${x}" y1="${cy}" x2="${cx-6}" y2="${cy}"/><line class="sym" x1="${cx-6}" y1="${cy-5}" x2="${cx+9}" y2="${cy-14}"/><line class="sym" x1="${cx+9}" y1="${cy-14}" x2="${cx+9}" y2="${y}"/><line class="sym" x1="${cx-6}" y1="${cy+5}" x2="${cx+9}" y2="${cy+14}"/><line class="sym" x1="${cx+9}" y1="${cy+14}" x2="${cx+9}" y2="${y+h}"/><line class="sym" x1="${cx+2}" y1="${cy+9}" x2="${cx+9}" y2="${cy+14}"/><line class="sym" x1="${cx+2}" y1="${cy+9}" x2="${cx+6}" y2="${cy+16}"/><text class="lab" x="${x-2}" y="${cy+3}" text-anchor="end" style="font-size:8px">B</text><text class="lab" x="${cx+9}" y="${y-3}" text-anchor="middle" style="font-size:8px">C</text><text class="lab" x="${cx+9}" y="${y+h+9}" text-anchor="middle" style="font-size:8px">E</text>`;
+    case 'masa': return `<line class="sym" x1="${x+10}" y1="${y+7}" x2="${x+w-10}" y2="${y+7}"/>` + [0,1,2,3,4,5,6,7].map(i=>`<line class="sym" x1="${x+14+i*10}" y1="${y+7}" x2="${x+10+i*10}" y2="${y+14}"/>`).join('');
+  }
+  return '';
+}
+function crearMotor(prefix){
+  const M={};
+  M.state=null;
+  M.armar=function(spec){
+    M.C=spec.C; M.T=spec.T; M.selT=null;
+    const {C,T}=M;
+    const nomPos=(k)=> k.sym==='masa' ? `<text class="nom" x="${k.x+k.w/2}" y="${k.y+k.h+11}" text-anchor="middle">${k.nom}</text>` : `<text class="nom" x="${k.x+4}" y="${k.y+11}">${k.nom}</text>`;
+    const labPos=(t)=>{
+      const o=10; let x=t.x, y=t.y+3.5, an='middle';
+      if(t.pos==='arr'){ y=t.y-6; } if(t.pos==='aba'){ y=t.y+15; }
+      if(t.pos==='izq'){ x=t.x-o; an='end'; } if(t.pos==='der'){ x=t.x+o; an='start'; }
+      return t.lab?`<text class="lab" x="${x}" y="${y}" text-anchor="${an}">${t.lab}</text>`:'';
+    };
+    $(prefix+'esq').innerHTML=`<svg viewBox="0 0 ${spec.vb||360} ${spec.vbh||336}" xmlns="http://www.w3.org/2000/svg">
+      ${C.map(k=>`<rect class="comp" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="5"/>${simbolo(k)}${nomPos(k)}`).join('')}
+      <g id="${prefix}esqW"></g>
+      ${T.map(t=>`<circle class="term" data-t="${t.id}" cx="${t.x}" cy="${t.y}" r="5"/>${labPos(t)}<circle class="term hit" data-t="${t.id}" cx="${t.x}" cy="${t.y}" r="13"/>`).join('')}
+    </svg>`;
+    $(prefix+'esq').querySelectorAll('.term').forEach(el=>el.addEventListener('click',()=>M.toca(el.dataset.t)));
+    M.pinta();
+    $(prefix+'esqMsg').textContent='';
+  };
+  M.tById=id=>M.T.find(t=>t.id===id);
+  M.netDe=(id,nets)=>nets.findIndex(n=>n.includes(id));
+  M.nombre=t=>`${t.lab?'el '+t.lab+' de ':''}${t.comp}`;
+  M.toca=function(id){
+    if(M.selT===null){ M.selT=id; M.marca(); $(prefix+'esqMsg').textContent='Ahora selecciona el otro extremo del cable.'; return; }
+    if(M.selT===id){ M.selT=null; M.marca(); $(prefix+'esqMsg').textContent=''; return; }
+    const par=[M.selT,id]; M.selT=null; M.marca();
+    const key=prefix+'cables';
+    D[key]=D[key]||[];
+    const ya=D[key].some(w=>(w[0]===par[0]&&w[1]===par[1])||(w[0]===par[1]&&w[1]===par[0]));
+    if(ya){ $(prefix+'esqMsg').textContent='Ese cable ya está puesto.'; return; }
+    D[key].push(par); guarda();
+    if(M.onChange) M.onChange(); else M.pinta();
+  };
+  M.marca=function(){ document.querySelectorAll(`#${prefix}esq .term:not(.hit)`).forEach(el=>el.classList.toggle('sel',el.dataset.t===M.selT)); };
+  M.pinta=function(nets, onDone){
+    const key=prefix+'cables';
+    const cables=D[key]||[];
+    const useNets = nets || M.netsActuales || [];
+    let malos=0;
+    $(prefix+'esqW').innerHTML=cables.map(([a,b])=>{
+      const A=M.tById(a), B=M.tById(b); const ok=M.netDe(a,useNets)===M.netDe(b,useNets)&&M.netDe(a,useNets)!==-1; if(!ok) malos++;
+      return `<line class="w ${ok?'ok':'mal'}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+    }).join('');
+    if(onDone) onDone(cables, malos, useNets);
+  };
+  return M;
+}
+function chequeaCompleto(M, nets, cables){
+  const uf={}; const f=x=>{ while(uf[x]!==undefined&&uf[x]!==x) x=uf[x]; return x; };
+  const u=(a,b)=>{ a=f(a); b=f(b); if(a!==b) uf[a]=b; };
+  M.T.forEach(t=>uf[t.id]=t.id);
+  let malos=0;
+  cables.forEach(([a,b])=>{ const na=M.netDe(a,nets), nb=M.netDe(b,nets); if(na===nb&&na!==-1) u(a,b); else malos++; });
+  const completo = nets.every(n=>n.every(x=>f(x)===f(n[0])));
+  return {completo, malos};
+}
+
+/* ================= ACTIVIDAD 1: media onda ================= */
+const M1=crearMotor('a1');
+function specA1(){
+  const C=[], T=[], N1=[], N2=[];
+  C.push({id:'t1',nom:'T1 (mesa profe)',x:30,y:130,w:80,h:60,sym:'ac'});
+  T.push({id:'t1a',comp:'la fuente T1',lab:'~',x:110,y:140,pos:'arr'});
+  T.push({id:'t1b',comp:'la fuente T1',lab:'~',x:110,y:180,pos:'aba'});
+  C.push({id:'d1',nom:'Diodo D1',x:150,y:80,w:70,h:36,sym:'diodo'});
+  T.push({id:'d1a',comp:'D1 (ánodo)',lab:'a',x:150,y:98,pos:'izq'});
+  T.push({id:'d1k',comp:'D1 (cátodo)',lab:'k',x:220,y:98,pos:'der'});
+  C.push({id:'r1',nom:'Resistor R1',x:150,y:150,w:70,h:36,sym:'r'});
+  T.push({id:'r1a',comp:'R1',lab:'',x:150,y:168,pos:'izq'});
+  T.push({id:'r1b',comp:'R1',lab:'',x:220,y:168,pos:'der'});
+  C.push({id:'d2',nom:'LED D2',x:150,y:210,w:70,h:36,sym:'led'});
+  T.push({id:'d2a',comp:'D2 (ánodo)',lab:'a',x:150,y:228,pos:'izq'});
+  T.push({id:'d2k',comp:'D2 (cátodo)',lab:'k',x:220,y:228,pos:'der'});
+  N1.push(['t1a','d1a']); N1.push(['d1k','r1a']); N1.push(['r1b','d2a']); N1.push(['d2k','t1b']);
+  N2.push(['t1a','d1a']);
+  if(D.a1cap){
+    C.push({id:'c1',nom:'Capacitor C1 · 10 µF',x:260,y:145,w:60,h:46,sym:'cap'});
+    T.push({id:'c1p',comp:'C1 (+)',lab:'+',x:260,y:168,pos:'izq'});
+    T.push({id:'c1n',comp:'C1 (−)',lab:'−',x:320,y:168,pos:'der'});
+    N1[1]=['d1k','r1a','c1p']; N1[3]=['d2k','t1b','c1n'];
+  }
+  return {C,T,vb:360,vbh:280,netBase:N1};
+}
+function pintaA1(cambioCap){
+  const spec=specA1();
+  M1.armar(spec);
+  M1.netsActuales=spec.netBase;
+  const chk=()=>{
+    M1.pinta(spec.netBase);
+    const cables=D.a1cables||[];
+    const r=chequeaCompleto(M1, spec.netBase, cables);
+    const ult=cables[cables.length-1];
+    if(ult && M1.netDe(ult[0],spec.netBase)!==M1.netDe(ult[1],spec.netBase)){
+      const A=M1.tById(ult[0]);
+      $('a1esqMsg').innerHTML=`<span style="color:var(--mal)">Ese cable no va ahí.</span> Quítalo con el botón de abajo.`;
+    } else if(r.completo && r.malos===0){
+      $('a1esqMsg').innerHTML=`<span style="color:var(--ok)">Esquema correcto.</span> Ármalo así en tu mesón, con los dos cables de T1 sueltos hasta la mesa del profesor.`;
+    } else {
+      $('a1esqMsg').textContent = r.malos ? 'Quita los cables rojos antes de seguir.' : 'Sigue conectando.';
+    }
+    const antes=D.a1p0;
+    D.a1p0 = r.completo && r.malos===0;
+    if(antes!==D.a1p0){ guarda(); pintaA1pasos(); revA1(); }
+  };
+  chk();
+  M1.onChange=chk;
+  $('a1bQuita').onclick=()=>{ (D.a1cables||[]).pop(); guarda(); chk(); };
+  $('a1bTodo').onclick=()=>{ D.a1cables=[]; guarda(); chk(); };
+  $('a1esqTit').textContent = D.a1cap ? 'Conecta el esquema (con C1)' : 'Conecta el esquema';
+}
+const A1_PASOS=[
+  {t:"Conecta el esquema de arriba hasta que todos los cables queden verdes", auto:true, key:'a1p0'},
+  {t:"Ajusta el osciloscopio con la señal de calibración del equipo, y registra lo que ves en la pantalla", key:'a1p1'},
+  {t:"Arma el circuito en tu mesón. Deja sueltos los dos cables del transformador: esos se conectan recién en la mesa del profesor", key:'a1p2'},
+  {t:"Lleva el protoboard a la mesa del profesor, conecta ahí los dos cables de T1 y espera a que revise la conexión", key:'a1p3'},
+  {t:"Con el profesor energizando, comprueba que el LED enciende y mide ahí mismo", key:'a1p4'},
+];
+function pintaA1pasos(){
+  $('a1pasos').innerHTML = A1_PASOS.map((p,i)=>{
+    const on=!!D[p.key];
+    return `<div class="chk${on?' on':''}${p.auto?' auto':''}" data-k="${p.key}"><div class="caja">✓</div><div class="txt"><b>${p.t}</b>${p.auto?'<small>Se marca solo cuando el esquema queda bien.</small>':''}</div></div>`;
+  }).join('') + a1OndasHTML();
+  $('a1pasos').querySelectorAll('.chk:not(.auto)').forEach(el=>el.addEventListener('click',()=>{
+    const k=el.dataset.k; D[k]=!D[k]; el.classList.toggle('on',D[k]); guarda(); revA1();
+  }));
+  pintaOndasA1(); revA1();
+}
+function ondaSVG(tipo){
+  const W=90,H=40,mid=H/2;
+  let d='';
+  if(tipo==='sinAC') d=`M0,${mid} C10,${mid-16} 20,${mid-16} ${W*0.25},${mid} C${W*0.4},${mid+16} ${W*0.5},${mid+16} ${W*0.5},${mid} C${W*0.6},${mid-16} ${W*0.7},${mid-16} ${W*0.75},${mid} C${W*0.85},${mid+16} ${W*0.95},${mid+16} ${W},${mid}`;
+  else if(tipo==='mediaOnda') d=`M0,${mid} C${W*0.08},${mid-16} ${W*0.16},${mid-16} ${W*0.25},${mid} L${W*0.5},${mid} C${W*0.58},${mid-16} ${W*0.66},${mid-16} ${W*0.75},${mid} L${W},${mid}`;
+  else if(tipo==='mediaOndaFiltrada') d=`M0,${mid-2} C${W*0.08},${mid-17} ${W*0.16},${mid-17} ${W*0.25},${mid-2} L${W*0.32},${H-3} L${W*0.5},${mid-2} C${W*0.58},${mid-17} ${W*0.66},${mid-17} ${W*0.75},${mid-2} L${W*0.82},${H-3} L${W},${mid-2}`;
+  else if(tipo==='ondaCompleta') d=`M0,${mid} C${W*0.08},${mid-16} ${W*0.17},${mid-16} ${W*0.25},${mid} C${W*0.33},${mid-16} ${W*0.42},${mid-16} ${W*0.5},${mid} C${W*0.58},${mid-16} ${W*0.67},${mid-16} ${W*0.75},${mid} C${W*0.83},${mid-16} ${W*0.92},${mid-16} ${W},${mid}`;
+  else if(tipo==='ondaCompletaFiltrada') d=`M0,${mid-3} C${W*0.06},${mid-17} ${W*0.11},${mid-17} ${W*0.17},${mid-3} L${W*0.2},${mid+6} C${W*0.26},${mid-14} ${W*0.31},${mid-14} ${W*0.37},${mid-3} L${W*0.4},${mid+6} C${W*0.46},${mid-14} ${W*0.51},${mid-14} ${W*0.57},${mid-3} L${W*0.6},${mid+6} C${W*0.66},${mid-14} ${W*0.71},${mid-14} ${W*0.77},${mid-3} L${W*0.8},${mid+6} C${W*0.86},${mid-14} ${W*0.91},${mid-14} ${W},${mid-3}`;
+  else if(tipo==='plana') d=`M0,${mid} L${W},${mid}`;
+  return `<svg viewBox="0 0 ${W} ${H}"><line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="var(--linea2)" stroke-width=".6"/><path d="${d}"/></svg>`;
+}
+const ONDAS={
+  sinAC:'senoidal completa', mediaOnda:'solo semiciclos positivos, el resto en cero',
+  mediaOndaFiltrada:'pulsos con rizado, sin bajar a cero', ondaCompleta:'todo hacia arriba, el doble de pulsos',
+  ondaCompletaFiltrada:'pulsos con poco rizado, el doble de rápido', plana:'línea recta'
+};
+const ONDA_EX={
+ a1q4:{mediaOnda:['Ese punto está antes del diodo: ahí todavía no hay nada que corte un semiciclo. El secundario de T1 entrega alterna, con semiciclo positivo y negativo.','esquema de esta actividad (T1 va directo al ánodo de D1) y guía «Del protoboard al puente rectificador», bloque 03: la traza azul punteada es la alterna de entrada.'],ondaCompleta:['Para dejar todos los semiciclos hacia arriba hace falta un puente de cuatro diodos, y en este punto todavía no hay ningún diodo. Lo que ves es la alterna del transformador.','esquema de esta actividad y guía «Del protoboard al puente rectificador», bloque 03: la traza azul punteada es la alterna de entrada.']},
+ a1q5:{sinAC:['Después de D1 la señal ya pasó por el diodo, que conduce solo del ánodo al cátodo: el semiciclo negativo queda bloqueado y la salida se queda en cero esa mitad del tiempo.','nota de «Componentes» de esta actividad (el diodo deja pasar del ánodo al cátodo) y guía «Del protoboard al puente rectificador», bloque 03 con «Sin C».'],ondaCompleta:['Con un solo diodo se aprovecha un solo semiciclo. Para dar vuelta el semiciclo negativo hace falta el puente de cuatro diodos de la actividad 2.','subtítulo de esta actividad («Un solo diodo…») y guía «Del protoboard al puente rectificador», bloque 03 con «Sin C».']},
+ a1q6:{mediaOnda:['Esa es la forma sin capacitor. Con C1 instalado, el capacitor se carga en el peak y se descarga sobre la carga mientras el diodo no conduce: la señal ya no baja a cero.','guía «Del protoboard al puente rectificador», bloque 03: selecciona 10 µF y lee la nota «Lo que la pantalla te está diciendo».'],plana:['El capacitor no deja una línea recta: entre un pulso y el siguiente se descarga sobre la carga y la tensión baja. Esa ondulación es el rizado, y con 10 µF se nota bastante.','guía «Del protoboard al puente rectificador», bloque 03: selecciona 10 µF y mira «Rizado p-p».']},
+ a2q2:{mediaOnda:['En el puente conduce una pareja de diodos en cada semiciclo, así que la carga recibe pulsos en los dos semiciclos, sin tramos en cero. Si en el taller ves esta forma a la salida de un puente, una pareja no está conduciendo: un diodo abierto o montado al revés.','subtítulo de esta actividad y guía «Del protoboard al puente rectificador», bloque 04: selecciona «Semiciclo positivo» y «Semiciclo negativo».'],sinAC:['La salida del puente no cambia de signo: la corriente atraviesa la carga siempre en el mismo sentido. La senoidal completa la verías en los bornes de T1, antes del puente.','guía «Del protoboard al puente rectificador», bloque 04, nota «La clave está en la salida».']},
+ a2q3:{ondaCompleta:['Esa es la forma sin C1. Con el capacitor instalado la tensión ya no baja a cero entre pulsos: se descarga solo una parte.','guía «Del protoboard al puente rectificador», bloque 04, «La salida del puente»: selecciona 10 µF.'],plana:['Queda rizado: el capacitor se descarga sobre la carga entre pulsos. En el puente es menor que en la media onda porque los pulsos llegan el doble de seguido, pero no desaparece.','guía «Del protoboard al puente rectificador», bloque 04, «La salida del puente»: selecciona 10 µF y compara «Rizado p-p» con el del bloque 03.']}
+};
+function msgOnda(id,o){ const x=ONDA_EX[id]&&ONDA_EX[id][o]; return x?'<b>No es esa.</b> '+x[0]+' <b>Repasa:</b> '+x[1]:'<b>No es esa.</b> Vuelve a mirar el punto exacto donde estás midiendo.'; }
+function preguntaOnda(id, opciones, correcta, leyenda){
+  const guardado=D[id];
+  return `<div class="tarj"><p class="sub" style="margin-bottom:8px">${leyenda}</p>
+  <div class="ondas" data-q="${id}">${opciones.map(o=>`<div class="onda${guardado===o?(guardado===correcta?' ok':' mal sel'):''}" data-o="${o}">${ondaSVG(o)}<div class="tt">${ONDAS[o]}</div></div>`).join('')}</div>
+  <p class="sub" id="${id}msg" style="margin:8px 0 0; font-size:.88rem">${guardado&&guardado!==correcta?msgOnda(id,guardado):''}</p></div>`;
+}
+function a1OndasHTML(){
+  return preguntaOnda('a1q4', ['sinAC','mediaOnda','ondaCompleta'], 'sinAC', '1.4 · Con el osciloscopio directo en la salida de la fuente T1 (antes del diodo), ¿qué forma tiene la señal?')
+       + preguntaOnda('a1q5', ['sinAC','mediaOnda','ondaCompleta'], 'mediaOnda', '1.5 · Ahora mide después del diodo D1 (antes del LED). ¿Qué forma tiene?')
+       + preguntaOnda('a1q6', ['mediaOnda','mediaOndaFiltrada','plana'], 'mediaOndaFiltrada', '1.6 · Con el capacitor C1 instalado, ¿qué forma tiene la señal en el mismo punto?');
+}
+function pintaOndasA1(){
+  document.querySelectorAll('#a1pasos .ondas').forEach(cont=>{
+    const id=cont.dataset.q;
+    cont.querySelectorAll('.onda').forEach(el=>el.addEventListener('click',()=>{
+      const o=el.dataset.o; D[id]=o; guarda();
+      const correcta = id==='a1q4'?'sinAC': id==='a1q5'?'mediaOnda':'mediaOndaFiltrada';
+      cont.querySelectorAll('.onda').forEach(x=>x.classList.remove('ok','mal','sel'));
+      el.classList.add(o===correcta?'ok':'mal', 'sel');
+      $(id+'msg').innerHTML = o===correcta ? '' : msgOnda(id,o);
+      revA1();
+    }));
+  });
+}
+function revA1(){
+  const pasosOk = A1_PASOS.every(p=>!!D[p.key]);
+  const ondasOk = D.a1q4==='sinAC' && D.a1q5==='mediaOnda' && D.a1q6==='mediaOndaFiltrada';
+  const b=$('a1bSig');
+  if(!D.a1p0){ b.disabled=true; b.textContent = D.a1cap ? 'Conecta también el capacitor C1' : 'Primero deja el esquema en verde'; return; }
+  if(!D.a1cap && pasosOk){
+    D.a1cap=true; guarda(); pintaA1(); pintaA1pasos();
+    return;
+  }
+  b.disabled = !(pasosOk && ondasOk);
+  b.textContent = (pasosOk && ondasOk) ? 'Pasar a la actividad 2 →' : (pasosOk ? 'Responde las tres lecturas del osciloscopio' : 'Marca los pasos para continuar');
+}
+$('a1bSig').addEventListener('click',()=>{ if(D.a1p0 && A1_PASOS.every(p=>!!D[p.key]) && D.a1q4==='sinAC' && D.a1q5==='mediaOnda' && D.a1q6==='mediaOndaFiltrada'){ ir(2); pintaA2(); } });
+if(D.a1cap===undefined) D.a1cap=false;
+
+/* ================= ACTIVIDAD 2: puente rectificador ================= */
+const M2=crearMotor('a2');
+function specA2(){
+  const C=[], T=[], N=[];
+  C.push({id:'t2',nom:'T1 (mesa profe)',x:10,y:120,w:70,h:100,sym:'ac'});
+  T.push({id:'t2a',comp:'la fuente T1',lab:'~',x:80,y:140,pos:'arr'});
+  T.push({id:'t2b',comp:'la fuente T1',lab:'~',x:80,y:200,pos:'aba'});
+  C.push({id:'d1',nom:'D1',x:150,y:35,w:62,h:30,sym:'diodo'});
+  T.push({id:'d1a',comp:'D1 (ánodo)',lab:'a',x:150,y:50,pos:'izq'});
+  T.push({id:'d1k',comp:'D1 (cátodo)',lab:'k',x:212,y:50,pos:'der'});
+  C.push({id:'d2',nom:'D2',x:150,y:85,w:62,h:30,sym:'diodo'});
+  T.push({id:'d2a',comp:'D2 (ánodo)',lab:'a',x:150,y:100,pos:'izq'});
+  T.push({id:'d2k',comp:'D2 (cátodo)',lab:'k',x:212,y:100,pos:'der'});
+  C.push({id:'d3',nom:'D3',x:150,y:255,w:62,h:30,sym:'diodo',flip:true});
+  T.push({id:'d3k',comp:'D3 (cátodo)',lab:'k',x:150,y:270,pos:'izq'});
+  T.push({id:'d3a',comp:'D3 (ánodo)',lab:'a',x:212,y:270,pos:'der'});
+  C.push({id:'d4',nom:'D4',x:150,y:305,w:62,h:30,sym:'diodo',flip:true});
+  T.push({id:'d4k',comp:'D4 (cátodo)',lab:'k',x:150,y:320,pos:'izq'});
+  T.push({id:'d4a',comp:'D4 (ánodo)',lab:'a',x:212,y:320,pos:'der'});
+  C.push({id:'r1',nom:'R1',x:290,y:35,w:66,h:32,sym:'r'});
+  T.push({id:'r1a',comp:'R1',lab:'',x:290,y:51,pos:'izq'});
+  T.push({id:'r1b',comp:'R1',lab:'',x:356,y:51,pos:'der'});
+  C.push({id:'d5',nom:'LED D5',x:290,y:305,w:66,h:32,sym:'led',flip:true});
+  T.push({id:'d5k',comp:'D5 (cátodo)',lab:'k',x:290,y:321,pos:'izq'});
+  T.push({id:'d5a',comp:'D5 (ánodo)',lab:'a',x:356,y:321,pos:'der'});
+  const Na=['t2a','d1a','d3k'], Nb=['t2b','d2a','d4k'], Nc=['d1k','d2k','r1a'], Nd=['d3a','d4a','d5k'], Ne=['r1b','d5a'];
+  N.push(Na,Nb,Nc,Nd,Ne);
+  if(D.a2cap){
+    C.push({id:'c1',nom:'Capacitor C1 · 10 µF',x:280,y:150,w:58,h:46,sym:'cap'});
+    T.push({id:'c1p',comp:'C1 (+)',lab:'+',x:280,y:173,pos:'izq'});
+    T.push({id:'c1n',comp:'C1 (−)',lab:'−',x:338,y:173,pos:'der'});
+    Nc.push('c1p'); Nd.push('c1n');
+  }
+  return {C,T,vb:430,vbh:360,netBase:N};
+}
+function pintaA2(){
+  const spec=specA2();
+  M2.armar(spec);
+  M2.netsActuales=spec.netBase;
+  const chk=()=>{
+    M2.pinta(spec.netBase);
+    const cables=D.a2cables||[];
+    const r=chequeaCompleto(M2, spec.netBase, cables);
+    const ult=cables[cables.length-1];
+    if(ult && M2.netDe(ult[0],spec.netBase)!==M2.netDe(ult[1],spec.netBase)){
+      $('a2esqMsg').innerHTML=`<span style="color:var(--mal)">Ese cable no va ahí.</span> Quítalo con el botón de abajo.`;
+    } else if(r.completo && r.malos===0){
+      $('a2esqMsg').innerHTML=`<span style="color:var(--ok)">Esquema correcto.</span> Ármalo así en tu mesón, con los dos cables de T1 sueltos hasta la mesa del profesor.`;
+    } else {
+      $('a2esqMsg').textContent = r.malos ? 'Quita los cables rojos antes de seguir.' : 'Sigue conectando.';
+    }
+    const antes=D.a2p0;
+    D.a2p0 = r.completo && r.malos===0;
+    if(antes!==D.a2p0){ guarda(); pintaA2pasos(); revA2(); }
+  };
+  chk();
+  M2.onChange=chk;
+  $('a2bQuita').onclick=()=>{ (D.a2cables||[]).pop(); guarda(); chk(); };
+  $('a2bTodo').onclick=()=>{ D.a2cables=[]; guarda(); chk(); };
+  $('a2esqTit').textContent = D.a2cap ? 'Conecta el esquema (con C1)' : 'Conecta el esquema';
+}
+const A2_PASOS=[
+  {t:"Conecta el esquema de arriba hasta que todos los cables queden verdes", auto:true, key:'a2p0'},
+  {t:"Arma el circuito en tu mesón. Deja sueltos los dos cables de T1: se conectan recién en la mesa del profesor", key:'a2p1'},
+  {t:"Lleva el protoboard a la mesa del profesor, conecta ahí los dos cables de T1 y espera a que revise la conexión", key:'a2p2'},
+  {t:"Con el profesor energizando, comprueba que el LED enciende y mide ahí mismo", key:'a2p3'},
+];
+function pintaA2pasos(){
+  $('a2pasos').innerHTML = A2_PASOS.map(p=>{
+    const on=!!D[p.key];
+    return `<div class="chk${on?' on':''}${p.auto?' auto':''}" data-k="${p.key}"><div class="caja">✓</div><div class="txt"><b>${p.t}</b>${p.auto?'<small>Se marca solo cuando el esquema queda bien.</small>':''}</div></div>`;
+  }).join('')
+  + preguntaOnda('a2q2', ['ondaCompleta','mediaOnda','sinAC'], 'ondaCompleta', '2.2 · Con el circuito armado (sin C1), ¿qué forma tiene la señal a la salida del puente?')
+  + (D.a2cap ? preguntaOnda('a2q3', ['ondaCompleta','ondaCompletaFiltrada','plana'], 'ondaCompletaFiltrada', '2.3 · Con el capacitor C1 instalado, ¿qué forma tiene ahora?') : '')
+  + (D.a2cap ? `<div class="tarj"><label class="et">2.4 · Al reemplazar C1 por uno de mayor valor, ¿qué cambia en la señal de salida?</label><textarea id="a2r24" placeholder="Tu respuesta">${D.a2r24||''}</textarea></div>` : '');
+  $('a2pasos').querySelectorAll('.chk:not(.auto)').forEach(el=>el.addEventListener('click',()=>{
+    const k=el.dataset.k; D[k]=!D[k]; el.classList.toggle('on',D[k]); guarda(); revA2();
+  }));
+  pintaOndasA2();
+  if(D.a2cap){ $('a2r24').addEventListener('input',e=>{ D.a2r24=e.target.value; guarda(); revA2(); }); }
+  revA2();
+}
+function pintaOndasA2(){
+  document.querySelectorAll('#a2pasos .ondas').forEach(cont=>{
+    const id=cont.dataset.q;
+    const correcta = id==='a2q2' ? 'ondaCompleta' : 'ondaCompletaFiltrada';
+    cont.querySelectorAll('.onda').forEach(el=>el.addEventListener('click',()=>{
+      const o=el.dataset.o; D[id]=o; guarda();
+      cont.querySelectorAll('.onda').forEach(x=>x.classList.remove('ok','mal','sel'));
+      el.classList.add(o===correcta?'ok':'mal','sel');
+      $(id+'msg').innerHTML = o===correcta ? '' : msgOnda(id,o);
+      revA2();
+    }));
+  });
+}
+function revA2(){
+  const b=$('a2bSig');
+  if(!D.a2p0){ b.disabled=true; b.textContent = D.a2cap ? 'Conecta también el capacitor C1' : 'Primero deja el esquema en verde'; return; }
+  const pasosOk = A2_PASOS.every(p=>!!D[p.key]);
+  if(!D.a2cap){
+    if(pasosOk && D.a2q2==='ondaCompleta'){ D.a2cap=true; guarda(); pintaA2(); pintaA2pasos(); return; }
+    b.disabled=true; b.textContent = pasosOk ? 'Responde la lectura del osciloscopio' : 'Marca los pasos para continuar';
+    return;
+  }
+  const listo = pasosOk && D.a2q3==='ondaCompletaFiltrada' && (D.a2r24||'').trim().length>3;
+  b.disabled=!listo;
+  b.textContent = listo ? 'Pasar a la actividad 3 →' : 'Completa la lectura con C1 y la pregunta 2.4';
+}
+$('a2bSig').addEventListener('click',()=>{ if(!$('a2bSig').disabled){ ir(3); pintaA3(); } });
+$('a2bAtras').addEventListener('click',()=>{ ir(1); pintaA1(); pintaA1pasos(); });
+if(D.a2cap===undefined) D.a2cap=false;
+
+/* ================= ACTIVIDAD 3: transistor ================= */
+const A3_TABLA=[
+  {id:'be_d', fila:'Directa', col:'B-E', tipo:'v'}, {id:'bc_d', fila:'Directa', col:'B-C', tipo:'v'}, {id:'ce_d', fila:'Directa', col:'C-E', tipo:'ol'},
+  {id:'be_i', fila:'Inversa', col:'B-E', tipo:'ol'}, {id:'bc_i', fila:'Inversa', col:'B-C', tipo:'ol'}, {id:'ce_i', fila:'Inversa', col:'C-E', tipo:'ol'},
+];
+function pintaA3tabla(){
+  $('a3tabla').innerHTML = A3_TABLA.map(m=>`
+    <div class="med">
+      <div class="nom">${m.fila} · ${m.col}</div>
+      <div class="cri">${m.tipo==='v' ? 'Se espera un valor de caída directa, en volts' : 'Se espera OL (sin conducción)'}</div>
+      <div class="fila"><input type="text" inputmode="text" id="m3_${m.id}" placeholder="${m.tipo==='v'?'ej. 0,62':'OL'}"><span class="uni">${m.tipo==='v'?'V':''}</span></div>
+      <div class="ver" id="v3_${m.id}"></div>
+    </div>`).join('');
+  A3_TABLA.forEach(m=>{
+    const el=$('m3_'+m.id);
+    if(D['m3_'+m.id]!==undefined) el.value=D['m3_'+m.id];
+    el.addEventListener('input',e=>{ D['m3_'+m.id]=e.target.value; guarda(); revM3(m); revA3(); });
+    revM3(m);
+  });
+}
+function revM3(m){
+  const raw=(D['m3_'+m.id]||'').trim();
+  const v=$('v3_'+m.id);
+  if(!raw){ v.className='ver'; v.textContent=''; return; }
+  const norm=raw.toUpperCase().replace(',','.');
+  if(m.tipo==='ol'){
+    const esOL = norm==='OL' || norm==='1' || norm.startsWith('>');
+    v.className='ver '+(esOL?'si':'no');
+    v.textContent = esOL ? 'Coincide con una unión sana en ese sentido.' : 'Revisa: en ese sentido debería marcar OL. Si no marca OL, puede haber fuga en la unión — o mediste con la punta invertida.';
+  } else {
+    const n=parseFloat(norm);
+    if(isNaN(n)){ v.className='ver no'; v.textContent='Escribe un número, o OL si no hay lectura.'; return; }
+    const ok = n>=0.25 && n<=1.0;
+    v.className='ver '+(ok?'si':'no');
+    v.textContent = ok ? 'Rango típico de una unión de silicio en directa.' : 'Fuera del rango típico (0,25-1,0 V) de una unión de silicio en directa — revisa la conexión de las puntas.';
+  }
+}
+function revA3(){
+  const tablaOk = A3_TABLA.every(m=>(D['m3_'+m.id]||'').trim().length>0);
+  chequeaA3btn(tablaOk);
+}
+
+const M3=crearMotor('a3');
+function specA3(){
+  const C=[], T=[], N=[];
+  C.push({id:'bat',nom:'Batería 12V',x:20,y:150,w:70,h:50,sym:'bat'});
+  T.push({id:'batp',comp:'la batería','lab':'+',x:36,y:150,pos:'arr'});
+  T.push({id:'batn',comp:'la batería',lab:'−',x:84,y:150,pos:'der'});
+  C.push({id:'r1',nom:'R1 · 1 kΩ',x:130,y:55,w:64,h:32,sym:'r'});
+  T.push({id:'r1a',comp:'R1',lab:'',x:130,y:71,pos:'izq'});
+  T.push({id:'r1b',comp:'R1',lab:'',x:194,y:71,pos:'der'});
+  C.push({id:'pot',nom:'Pot · 1-100 Ω',x:130,y:210,w:64,h:34,sym:'pot'});
+  T.push({id:'pota',comp:'el potenciómetro',lab:'',x:130,y:227,pos:'izq'});
+  T.push({id:'potb',comp:'el potenciómetro',lab:'',x:194,y:227,pos:'der'});
+  C.push({id:'tr',nom:'T1 · NPN',x:230,y:120,w:70,h:70,sym:'transistor'});
+  T.push({id:'tB',comp:'la base',lab:'B',x:224,y:155,pos:'izq'});
+  T.push({id:'tC',comp:'el colector',lab:'C',x:269,y:120,pos:'arr'});
+  T.push({id:'tE',comp:'el emisor',lab:'E',x:269,y:190,pos:'aba'});
+  C.push({id:'m',nom:'Motor M',x:330,y:70,w:56,h:56,sym:'motor'});
+  T.push({id:'ma',comp:'el motor',lab:'',x:330,y:98,pos:'izq'});
+  T.push({id:'mb',comp:'el motor',lab:'',x:358,y:126,pos:'aba'});
+  N.push(['batp','r1a','ma']);
+  N.push(['r1b','pota','tB']);
+  N.push(['potb','batn','tE']);
+  N.push(['mb','tC']);
+  return {C,T,vb:420,vbh:280,netBase:N};
+}
+function pintaA3esq(){
+  const spec=specA3();
+  M3.armar(spec);
+  M3.netsActuales=spec.netBase;
+  const chk=()=>{
+    M3.pinta(spec.netBase);
+    const cables=D.a3cables||[];
+    const r=chequeaCompleto(M3, spec.netBase, cables);
+    const ult=cables[cables.length-1];
+    if(ult && M3.netDe(ult[0],spec.netBase)!==M3.netDe(ult[1],spec.netBase)){
+      $('a3esqMsg').innerHTML=`<span style="color:var(--mal)">Ese cable no va ahí.</span> Quítalo con el botón de abajo.`;
+    } else if(r.completo && r.malos===0){
+      $('a3esqMsg').innerHTML=`<span style="color:var(--ok)">Esquema correcto.</span> Ármalo así en el protoboard, con la fuente apagada.`;
+    } else {
+      $('a3esqMsg').textContent = r.malos ? 'Quita los cables rojos antes de seguir.' : 'Sigue conectando.';
+    }
+    const antes=D.a3p0;
+    D.a3p0 = r.completo && r.malos===0;
+    const cajaArmado=$('a3chkArmado');
+    if(D.a3p0!==antes || cajaArmado.classList.contains('on')!==D.a3p0){
+      cajaArmado.classList.toggle('on', D.a3p0);
+      guarda(); revA3btnSig();
+    }
+  };
+  chk();
+  M3.onChange=chk;
+  $('a3bQuita').onclick=()=>{ (D.a3cables||[]).pop(); guarda(); chk(); };
+  $('a3bTodo').onclick=()=>{ D.a3cables=[]; guarda(); chk(); };
+}
+function pintaA3Amp(){
+  const spec=specA3();
+  const T=spec.T, C=spec.C;
+  const tById=id=>T.find(t=>t.id===id);
+  const cables=[['batp','r1a'],['batp','ma'],['r1b','pota'],['pota','tB'],['potb','batn'],['potb','tE'],['mb','tC']];
+  const cortes={'pota-tB':'IB','mb-tC':'IC','potb-tE':'IE'};
+  const key=(a,b)=>a+'-'+b;
+  const nomPos=(k)=>`<text class="nom" x="${k.x+4}" y="${k.y+11}">${k.nom}</text>`;
+  const wires=cables.map(([a,b])=>{
+    const A=tById(a), B=tById(b);
+    const corte=cortes[key(a,b)]||cortes[key(b,a)];
+    if(!corte) return `<line class="w ok" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+    const mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+    const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len, gap=16;
+    const p1x=mx-ux*gap, p1y=my-uy*gap, p2x=mx+ux*gap, p2y=my+uy*gap;
+    return `<line class="w ok" x1="${A.x}" y1="${A.y}" x2="${p1x}" y2="${p1y}"/><line class="w ok" x1="${p2x}" y1="${p2y}" x2="${B.x}" y2="${B.y}"/><circle cx="${mx}" cy="${my}" r="13" fill="var(--avbg)" stroke="var(--av)" stroke-width="2"/><text x="${mx}" y="${my+4}" text-anchor="middle" style="font-size:11px; font-weight:700; fill:var(--av)">A</text><text x="${mx}" y="${my-18}" text-anchor="middle" style="font-size:10px; font-weight:700; fill:var(--av)">${corte}</text>`;
+  }).join('');
+  $('a3amp').innerHTML=`<svg viewBox="0 0 ${spec.vb} ${spec.vbh}" xmlns="http://www.w3.org/2000/svg">
+    ${C.map(k=>`<rect class="comp" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="5"/>${simbolo(k)}${nomPos(k)}`).join('')}
+    ${wires}
+    ${T.map(t=>`<circle class="term" cx="${t.x}" cy="${t.y}" r="4"/>`).join('')}
+  </svg>`;
+}
+$('a3chkProfe').addEventListener('click',()=>{ D.a3profe=!D.a3profe; $('a3chkProfe').classList.toggle('on',D.a3profe); guarda(); revA3btnSig(); });
+if(D.a3profe) $('a3chkProfe').classList.add('on');
+$('a3r32').addEventListener('input',e=>{ D.a3r32=e.target.value; guarda(); revA3btnSig(); });
+$('a3r34').addEventListener('input',e=>{ D.a3r34=e.target.value; guarda(); revA3btnSig(); });
+if(D.a3r32) $('a3r32').value=D.a3r32;
+if(D.a3r34) $('a3r34').value=D.a3r34;
+
+const A3_MED=[
+  {id:'ib', n:'Corriente de base (IB)', u:'mA'},
+  {id:'ic', n:'Corriente de colector (IC)', u:'mA'},
+  {id:'ie', n:'Corriente de emisor (IE)', u:'mA'},
+  {id:'hfe', n:'Ganancia (hFE = IC / IB)', u:''},
+];
+function pintaA3med(){
+  $('a3medList').innerHTML = A3_MED.map(m=>`
+    <div class="med">
+      <div class="nom">${m.n}</div>
+      <div class="fila"><input type="number" step="0.01" inputmode="decimal" id="m3b_${m.id}" placeholder="valor medido"><span class="uni">${m.u}</span></div>
+    </div>`).join('');
+  A3_MED.forEach(m=>{
+    const el=$('m3b_'+m.id);
+    if(D['m3b_'+m.id]!==undefined) el.value=D['m3b_'+m.id];
+    el.addEventListener('input',e=>{ D['m3b_'+m.id]=e.target.value; guarda(); revA3btnSig(); });
+  });
+}
+function chequeaA3btn(){ revA3btnSig(); }
+function revA3btnSig(){
+  const tablaOk = A3_TABLA.every(m=>(D['m3_'+m.id]||'').trim().length>0);
+  const r32Ok = (D.a3r32||'').trim().length>3;
+  const armadoOk = !!D.a3p0;
+  const profeOk = !!D.a3profe;
+  const r34Ok = (D.a3r34||'').trim().length>3;
+  const medOk = A3_MED.every(m=>(D['m3b_'+m.id]||'').toString().trim().length>0);
+  const b=$('a3bSig');
+  const listo = tablaOk && r32Ok && armadoOk && profeOk && r34Ok && medOk;
+  b.disabled=!listo;
+  if(!tablaOk) b.textContent='Completa la tabla 3.1';
+  else if(!r32Ok) b.textContent='Responde la pregunta 3.2';
+  else if(!armadoOk) b.textContent='Deja el esquema del motor en verde';
+  else if(!profeOk) b.textContent='Muéstrale el motor al profesor';
+  else if(!r34Ok) b.textContent='Responde la pregunta 3.4';
+  else if(!medOk) b.textContent='Completa las mediciones 3.5';
+  else b.textContent='Terminar y ver el resumen →';
+}
+function pintaA3(){ pintaA3tabla(); pintaA3esq(); pintaA3Amp(); pintaA3med(); revA3btnSig(); }
+$('a3bSig').addEventListener('click',()=>{ if(!$('a3bSig').disabled){ ir(4); pintaResumen(); } });
+$('a3bAtras').addEventListener('click',()=>{ ir(2); pintaA2(); pintaA2pasos(); });
+
+/* ================= RESUMEN ================= */
+function f(x){ return (x===undefined||x===null||x==='') ? '—' : x; }
+function pintaResumen(){
+  const filas=[
+    ['Grupo', f(D.grupo)], ['Integrantes', f(D.integrantes)],
+    ['1.4 · salida de T1 (antes del diodo)', f(D.a1q4 && ONDAS[D.a1q4])],
+    ['1.5 · salida de D1 (sin C1)', f(D.a1q5 && ONDAS[D.a1q5])],
+    ['1.6 · salida con C1', f(D.a1q6 && ONDAS[D.a1q6])],
+    ['2.2 · salida del puente (sin C1)', f(D.a2q2 && ONDAS[D.a2q2])],
+    ['2.3 · salida del puente (con C1)', f(D.a2q3 && ONDAS[D.a2q3])],
+    ['2.4 · capacitor de mayor valor', f(D.a2r24)],
+    ['3.1 · B-E directa', f(D.m3_be_d)+' V'], ['3.1 · B-C directa', f(D.m3_bc_d)+' V'], ['3.1 · C-E directa', f(D.m3_ce_d)],
+    ['3.1 · B-E inversa', f(D.m3_be_i)], ['3.1 · B-C inversa', f(D.m3_bc_i)], ['3.1 · C-E inversa', f(D.m3_ce_i)],
+    ['3.2 · lectura distinta de OL en inversa', f(D.a3r32)],
+    ['3.4 · modificación para PNP', f(D.a3r34)],
+    ['3.5 · corriente de base (IB)', f(D.m3b_ib)+' mA'], ['3.5 · corriente de colector (IC)', f(D.m3b_ic)+' mA'],
+    ['3.5 · corriente de emisor (IE)', f(D.m3b_ie)+' mA'], ['3.5 · ganancia hFE', f(D.m3b_hfe)],
+  ];
+  $('resumen').innerHTML=filas.map(([a,b])=>`<div class="r"><span>${a}</span><span>${b}</span></div>`).join('');
+  D.texto = filas.map(([a,b])=>a+': '+b).join('\n');
+}
+$('bCopiar').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(D.texto||''); $('bCopiar').textContent='Copiado ✓'; setTimeout(()=>$('bCopiar').textContent='Copiar resumen',1500); }catch(e){}
+});
+$('bFinAtras').addEventListener('click',()=>{ ir(3); pintaA3(); });
+</script>
+</body>
+</html>

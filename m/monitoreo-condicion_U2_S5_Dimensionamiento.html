@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Simulador A-Scan · técnicas de dimensionamiento por ultrasonido · Monitoreo de Condición en Maquinaria II">
+<title>Simulador A-Scan · U2 S5</title>
+<style>
+:root{
+  --panel:#15181c; --panel-2:#1d2126; --panel-3:#262b32;
+  --borde:#33393f; --borde-2:#454c54;
+  --rotulo:#8b949e; --texto:#e6eaef;
+  --pantalla:#0a1410; --trazo:#3dfa8c; --gate:#ffb020; --alarma:#ff4d4d; --azul:#4ea1ff; --ok:#3dfa8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0b0d10; color:var(--texto);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; font-size:16px; line-height:1.55}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px; margin:0 auto; padding:0 18px 80px}
+
+/* ---------- barra de progreso ---------- */
+.top{position:sticky; top:0; z-index:60; background:#0b0d10f2; backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borde); padding:9px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.top .id{font-weight:700; font-size:.88rem} .top .id span{color:var(--rotulo); font-weight:500}
+.top .sp{flex:1}
+.pasos-dots{display:flex; gap:5px; align-items:center}
+.dot{width:22px; height:5px; border-radius:3px; background:var(--panel-3); transition:.25s}
+.dot.hecho{background:var(--ok)} .dot.actual{background:var(--gate); width:34px}
+.cnt{font-size:.78rem; color:var(--rotulo); font-weight:700; letter-spacing:.05em}
+.bt{background:var(--azul); color:#08131f; border:1px solid var(--azul); border-radius:8px;
+  padding:9px 17px; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; transition:.14s}
+.bt:hover{filter:brightness(1.12)}
+.bt:disabled{opacity:.4; cursor:default; filter:none}
+.bt.sec{background:transparent; color:var(--rotulo); border-color:var(--borde-2); font-weight:600}
+.bt.sec:hover{border-color:var(--azul); color:var(--texto)}
+.bt.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+
+/* ---------- portada ---------- */
+.portada{min-height:auto; padding:52px 0 30px; text-align:center}
+.portada .eyebrow{color:var(--gate); font-size:.74rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+.portada h1{font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.12; margin:.35em auto .3em; max-width:16ch; text-wrap:balance}
+.portada p{color:var(--rotulo); max-width:52ch; margin:0 auto 26px; font-size:1.05rem}
+.portada .cuanto{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px}
+.portada .cuanto div{background:var(--panel-2); border:1px solid var(--borde); border-radius:99px; padding:6px 15px; font-size:.84rem; color:var(--rotulo)}
+.portada .cuanto b{color:var(--texto)}
+.bt.grande{font-size:1.02rem; padding:14px 34px; border-radius:10px}
+
+/* ---------- tarjeta de misión ---------- */
+.mision{background:linear-gradient(180deg,#20262e,#191d22); border:1px solid var(--borde-2);
+  border-left:4px solid var(--gate); border-radius:12px; padding:18px 22px; margin:0 0 14px;
+  box-shadow:0 10px 30px #0007}
+.mision .paso-n{font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gate)}
+.mision h2{font-size:1.24rem; margin:5px 0 6px; line-height:1.3; text-wrap:balance}
+.mision p{margin:0; color:var(--rotulo); font-size:.96rem}
+.mision .accion{margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.mision .estado{font-size:.88rem; font-weight:700; color:var(--rotulo)}
+.mision .estado.listo{color:var(--ok)}
+.mision.resuelta{border-left-color:var(--ok)}
+.mision .hallazgo{display:none; margin-top:13px; padding:13px 15px; background:#0e2a1c;
+  border-radius:9px; border-left:3px solid var(--ok); font-size:.94rem}
+.mision .hallazgo.ver{display:block}
+.mision .hallazgo b{color:var(--ok)}
+.bNoEnt{margin-top:11px; background:transparent; border:1px dashed var(--borde-2); color:var(--rotulo);
+  border-radius:8px; padding:7px 13px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer}
+.bNoEnt:hover{border-color:var(--gate); color:var(--gate)}
+.masSimple{display:none; margin-top:11px; padding:12px 14px; background:#241c0a; border-left:3px solid var(--gate);
+  border-radius:8px; font-size:.92rem; color:#f0e4c8}
+.masSimple.ver{display:block}
+.masSimple b{color:var(--gate)}
+
+/* ---------- equipo ---------- */
+.equipo{background:linear-gradient(180deg,var(--panel-2),var(--panel)); border:1px solid var(--borde-2);
+  border-radius:14px; padding:15px; box-shadow:0 16px 36px #0008, inset 0 1px 0 #ffffff0d; margin-bottom:16px}
+.equipo-cab{display:flex; align-items:center; gap:10px; margin-bottom:11px; flex-wrap:wrap}
+.marca{font-weight:800; letter-spacing:.13em; font-size:.7rem; color:var(--rotulo); text-transform:uppercase}
+.led{width:9px; height:9px; border-radius:50%; background:#2a3a30; border:1px solid #000; flex:none}
+.led.on{background:var(--alarma); box-shadow:0 0 10px var(--alarma)}
+.led-rot{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.pantalla-caja{background:#000; border-radius:10px; padding:7px; box-shadow:inset 0 0 24px #000, 0 0 0 1px var(--borde)}
+canvas{display:block; width:100%; height:auto; border-radius:6px; background:var(--pantalla); touch-action:none}
+#cv{cursor:crosshair}
+
+.lecturas{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin-top:9px}
+.lect{background:var(--pantalla); border:1px solid var(--borde); border-radius:8px; padding:7px 10px; transition:.25s}
+.lect .r{font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700}
+.lect .v{font-size:1.14rem; font-weight:700; color:var(--trazo); margin-top:1px}
+.lect .v small{font-size:.68rem; opacity:.6; font-weight:600}
+.lect.alarma .v{color:var(--alarma)}
+.lect.mirar{border-color:var(--gate); box-shadow:0 0 0 2px #ffb02033}
+
+.controles{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:13px;
+  margin-top:13px; padding-top:13px; border-top:1px solid var(--borde)}
+.ctl{transition:.3s; border-radius:9px; padding:6px 8px; margin:-6px -8px}
+body.guiado .ctl{opacity:.30}
+body.guiado .ctl.foco{opacity:1; background:#ffb0200f; box-shadow:0 0 0 1.5px var(--gate)}
+body.libre .ctl{opacity:1}
+.ctl .r{font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:var(--rotulo); font-weight:700;
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; gap:8px}
+.ctl .r .val{color:var(--texto); font-size:.84rem; letter-spacing:0; text-transform:none}
+.ctl.foco .r{color:var(--gate)}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
+  background:var(--panel-3); outline:none; border:1px solid var(--borde)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab; box-shadow:0 2px 5px #000a}
+input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%;
+  background:linear-gradient(180deg,#5d666f,#333a41); border:1px solid #000; cursor:grab}
+.ctl.foco input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#ffc95e,#e09000); border-color:#000}
+select{width:100%; background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 10px; font:inherit; font-size:.88rem}
+.ctl.foco select{border-color:var(--gate)}
+.sw{display:flex; gap:6px}
+.sw button{flex:1; background:var(--panel-3); color:var(--rotulo); border:1px solid var(--borde-2);
+  border-radius:7px; padding:8px 6px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.sw button.on{background:var(--azul); border-color:var(--azul); color:#08131f}
+.ctl.foco .sw button{border-color:var(--gate)}
+.sw button.on.g{background:var(--gate); border-color:var(--gate); color:#1a1000}
+input[type=number]{background:var(--panel-3); color:var(--texto); border:1px solid var(--borde-2);
+  border-radius:7px; padding:9px 11px; font:inherit; font-size:.95rem; max-width:160px}
+
+/* ---------- bloqueo ---------- */
+.bloqueado{position:relative; border:1px dashed var(--borde-2); border-radius:12px; padding:26px 20px;
+  text-align:center; color:var(--rotulo); background:#12151900; margin:16px 0}
+.bloqueado b{color:var(--texto)}
+.oculto{display:none}
+
+/* ---------- reto ---------- */
+.reto{background:var(--panel-2); border:1px solid var(--borde-2); border-radius:12px; padding:17px 19px}
+.reto-cab{display:flex; align-items:center; gap:11px; flex-wrap:wrap; margin-bottom:11px}
+.reto-cab .n{background:var(--gate); color:#1a1000; font-weight:800; border-radius:6px; padding:3px 9px; font-size:.76rem; letter-spacing:.05em}
+.reto-cab .m{color:var(--rotulo); font-size:.86rem} .reto-cab .m b{color:var(--texto)}
+.resp{display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; align-items:center}
+.veredicto{margin-top:11px; padding:12px 14px; border-radius:9px; font-size:.93rem; display:none}
+.veredicto.ver{display:block}
+.veredicto.ok{background:#0e2a1c; border-left:3px solid var(--ok)}
+.veredicto.no{background:#2c1214; border-left:3px solid var(--alarma)}
+.veredicto .calc{font-size:.86rem; color:var(--rotulo); margin-top:6px}
+.pista{color:var(--rotulo); font-size:.85rem; margin:9px 0 0} .pista b{color:var(--gate)}
+
+/* ---------- secciones de consulta ---------- */
+section{margin:46px 0 0; scroll-margin-top:66px}
+h2.sec{font-size:1.42rem; margin:0 0 8px; display:flex; gap:11px; align-items:baseline; flex-wrap:wrap}
+h2.sec .n{color:var(--gate); font-size:.76rem; font-weight:800; letter-spacing:.1em; border:1px solid var(--borde-2);
+  background:var(--panel-2); border-radius:6px; padding:3px 9px}
+p.intro{color:var(--rotulo); max-width:68ch; margin:.2em 0 16px}
+.card{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:17px 19px; margin:13px 0}
+.card.aviso{border-left:3px solid var(--gate)}
+.card.bien{border-left:3px solid var(--ok)}
+.card p:first-child{margin-top:0} .card p:last-child{margin-bottom:0}
+.scans{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0}
+.scan{background:var(--panel-2); border:1px solid var(--borde); border-radius:12px; padding:15px}
+.scan h4{margin:0; font-size:1rem; color:var(--trazo)}
+.scan .que{font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; color:var(--rotulo); font-weight:700; margin:2px 0 9px}
+.scan svg{width:100%; height:92px; background:var(--pantalla); border:1px solid var(--borde); border-radius:7px; margin-bottom:10px}
+.scan p{margin:0; color:var(--rotulo); font-size:.89rem}
+.scan .uso{margin-top:8px; padding-top:8px; border-top:1px solid var(--borde); font-size:.84rem}
+.scan .uso b{color:var(--gate)}
+.tabla-wrap{overflow-x:auto; margin:15px 0}
+table{width:100%; border-collapse:collapse; font-size:.91rem; min-width:460px}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--borde)}
+th{color:var(--rotulo); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em}
+td{color:var(--rotulo)} td b{color:var(--texto)}
+.doc{display:none; background:#231b08; border-left:3px solid var(--gate); border-radius:9px;
+  padding:12px 15px; margin:13px 0; font-size:.89rem; color:#e8dcc0}
+body.docente .doc{display:block}
+.doc b{color:var(--gate)}
+footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; color:#5c646d; font-size:.8rem}
+
+.g{border-bottom:1.5px dotted var(--gate); cursor:pointer; color:inherit; font-weight:inherit}
+.g:hover{background:#ffb0201a}
+#burbuja{position:absolute; z-index:200; max-width:330px; background:#2a3038; color:var(--texto);
+  border:1px solid var(--gate); border-radius:10px; padding:12px 14px; font-size:.88rem; line-height:1.5;
+  box-shadow:0 12px 30px #000a; display:none}
+#burbuja.ver{display:block}
+#burbuja .t{color:var(--gate); font-weight:800; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px}
+#burbuja .x{position:absolute; top:6px; right:9px; color:var(--rotulo); cursor:pointer; font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
+</head>
+<body class="portadaActiva">
+
+<div class="top">
+  <div class="id"><span>· U2 · Semana 5</span></div>
+  <div class="sp"></div>
+  <div class="pasos-dots" id="dots"></div>
+  <span class="cnt" id="cnt">0 / 8</span>
+  <button class="bt sec" id="bDoc">Docente</button>
+</div>
+
+<div class="wrap">
+
+<!-- ============ PORTADA ============ -->
+<div class="portada" id="portada">
+  <div class="eyebrow">Unidad 2 · Monitoreo por ultrasonido</div>
+  <h1>Vas a operar un detector de fallas</h1>
+  <p>No hay materia que leer primero. Te voy a ir diciendo qué control mover, uno a la vez, y tú miras qué le pasa a la pantalla. Ocho pasos.</p>
+  <div class="cuanto">
+    <div>⏱ <b>25 min</b></div>
+    <div>🎛 <b>8 pasos guiados</b></div>
+    <div>📐 <b>5 piezas para medir</b></div>
+  </div>
+  <button class="bt grande" id="bEmpezar">Encender el equipo</button>
+</div>
+
+<!-- ============ MISIÓN + EQUIPO ============ -->
+<div id="tour" class="oculto">
+
+  <div class="mision" id="mision">
+    <div class="paso-n" id="mPaso">Paso 1 de 8</div>
+    <h2 id="mTit">—</h2>
+    <p id="mTxt">—</p>
+    <div class="accion">
+      <span class="estado" id="mEstado">Esperando…</span>
+      <div style="flex:1"></div>
+      <button class="bt" id="bSig" disabled>Siguiente →</button>
+    </div>
+    <div class="hallazgo" id="mHall"></div>
+  </div>
+
+  <div class="equipo">
+    <div class="equipo-cab">
+      <span class="marca">Detector de fallas por ultrasonido · <span class="g" data-g="pulso-eco">pulso-eco</span></span>
+      <div style="flex:1"></div>
+      <span class="led" id="led"></span><span class="led-rot" id="ledRot">alarma</span>
+    </div>
+    <div class="pantalla-caja">
+      <canvas id="cv" width="1000" height="360" aria-label="Pantalla A-Scan del detector de fallas"></canvas>
+    </div>
+    <div class="lecturas">
+      <div class="lect" id="kC"><div class="r"><span class="g" data-g="velocidad">Velocidad c</span></div><div class="v mono" id="lC">5920<small> m/s</small></div></div>
+      <div class="lect" id="kT"><div class="r"><span class="g" data-g="tiempo-vuelo">Tiempo de vuelo</span></div><div class="v mono" id="lT">–</div></div>
+      <div class="lect" id="kD"><div class="r">Espesor</div><div class="v mono" id="lD">–</div></div>
+      <div class="lect" id="kL"><div class="r"><span class="g" data-g="longitud-onda">Longitud de onda λ</span></div><div class="v mono" id="lL">–</div></div>
+      <div class="lect" id="kA"><div class="r"><span class="g" data-g="compuerta">Compuerta</span></div><div class="v mono" id="lA">libre</div></div>
+    </div>
+
+    <div class="controles">
+      <div class="ctl" id="wMat">
+        <div class="r"><span>Material</span></div>
+        <select id="cMat">
+          <option value="5920">Acero — longitudinal · 5920 m/s</option>
+          <option value="3240">Acero — transversal · 3240 m/s</option>
+          <option value="6320">Aluminio · 6320 m/s</option>
+          <option value="4700">Cobre · 4700 m/s</option>
+          <option value="2730">Acrílico · 2730 m/s</option>
+        </select>
+      </div>
+      <div class="ctl" id="wEsp">
+        <div class="r"><span>Espesor</span><span class="val mono" id="vEsp">40 mm</span></div>
+        <input type="range" id="cEsp" min="5" max="90" step="1" value="40">
+      </div>
+      <div class="ctl" id="wFre">
+        <div class="r"><span>Frecuencia</span><span class="val mono" id="vFre">5,0 MHz</span></div>
+        <input type="range" id="cFre" min="1" max="10" step="0.5" value="5">
+      </div>
+      <div class="ctl" id="wGan">
+        <div class="r"><span><span class="g" data-g="ganancia">Ganancia</span></span><span class="val mono" id="vGan">40 dB</span></div>
+        <input type="range" id="cGan" min="10" max="80" step="1" value="40">
+      </div>
+      <div class="ctl" id="wDis">
+        <div class="r"><span><span class="g" data-g="discontinuidad">Discontinuidad</span></span><span class="val mono" id="vDis">sin falla</span></div>
+        <input type="range" id="cDis" min="0" max="88" step="1" value="0">
+      </div>
+      <div class="ctl" id="wGate">
+        <div class="r"><span>Compuerta (gate)</span></div>
+        <div class="sw"><button id="bGate" class="g">Activar</button></div>
+      </div>
+      <div class="ctl" id="wUmb" style="display:none">
+        <div class="r"><span>Umbral</span><span class="val mono" id="vUmb">40 %</span></div>
+        <input type="range" id="cUmb" min="10" max="90" step="1" value="40">
+      </div>
+      <div class="ctl" id="wVis" style="display:none">
+        <div class="r"><span>Vista</span></div>
+        <div class="sw"><button id="bDist" class="on">mm</button><button id="bTime">µs</button></div>
+      </div>
+    </div>
+    <p class="pista" id="pistaGate" style="display:none">Con la compuerta activa, <b>arrástrala sobre la pantalla</b> con el dedo o el mouse.</p>
+  </div>
+</div>
+
+<!-- ============ RETO ============ -->
+<div id="zonaReto" class="oculto">
+  <section id="reto" style="margin-top:34px">
+    <h2 class="sec"><span class="n">AHORA TÚ</span> Cinco piezas para medir</h2>
+<div class="nmc"><button type="button" class="nmcB">No me quedó claro · explícamelo más simple</button><div class="nmcT" hidden><b>Dicho más simple:</b> Piensa en gritar en una quebrada y contar los segundos hasta que vuelve el eco. El eco no te dice la distancia: te la da el reloj, y la calculas porque sabes a qué velocidad viaja el sonido. El equipo de ultrasonido hace lo mismo con el espesor. La ganancia es como subir el volumen de la radio: sube la canción y también la estática. Y la compuerta es como la alarma de la puerta de una tienda: vigila solo ese tramo y suena sola cuando algo pasa la línea.</div></div>
+
+    <p class="intro">Acá la pantalla está en microsegundos, no en milímetros: el equipo no te regala el espesor. Lo calculas tú, pieza por pieza. Tolerancia ±0,5 mm.</p>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:9px">Cómo se hace, en cada pieza</div>
+      <ol style="margin:0;padding-left:20px;line-height:1.75;color:var(--rotulo);font-size:.95rem">
+        <li><b>Arrastra el cursor sobre la pantalla</b> con el dedo o el mouse. El tiempo aparece en naranjo, arriba del cursor, en µs.</li>
+        <li><b>Párate en el eco de fondo: es el último que ves.</b> El primero, en t = 0, es el de entrada. Si en el medio aparece otro, ese es una discontinuidad interna, no el fondo.</li>
+        <li><b>Calcula el espesor</b> con el tiempo de ese eco y la velocidad del material, que está en la cabecera de la pieza.</li>
+        <li><b>Escribe el resultado en milímetros</b> y comprueba.</li>
+      </ol>
+      <div class="calc mono" style="margin-top:12px">d [mm] = c [m/s] × t [µs] / 2000</div>
+      <div style="color:var(--rotulo);font-size:.88rem;margin-top:8px">Se divide por 2 porque el pulso recorre el espesor dos veces, ida y vuelta, y por 1000 más para pasar de metros a milímetros con el tiempo en microsegundos. Ejemplo: acero a 5920 m/s con un eco de fondo en 10,14 µs → 5920 × 10,14 / 2000 = 30,0 mm.</div>
+    </div>
+    <div class="reto">
+      <div class="reto-cab">
+        <span class="n" id="rN">PIEZA 1 / 5</span>
+        <span class="m">Material: <b id="rMat">acero</b> · c = <b class="mono" id="rC">5920</b> m/s</span>
+        <div style="flex:1"></div>
+        <span class="m">Correctas: <b id="rScore">0</b>/5</span>
+      </div>
+      <div class="pantalla-caja"><canvas id="cvR" width="1000" height="230" aria-label="Pantalla A-Scan del reto, escala en microsegundos"></canvas></div>
+      <p class="pista">Eco de fondo = el último. Lee su tiempo y aplica <b>d = c × t / 2000</b> (c en m/s, t en µs, d en mm).</p>
+      <div class="resp">
+        <input type="number" id="rIn" step="0.1" placeholder="espesor en mm" class="mono" aria-label="Espesor en milímetros">
+        <button class="bt" id="rOk">Comprobar</button>
+        <button class="bt sec" id="rNext" style="display:none">Siguiente pieza →</button>
+      </div>
+      <div class="veredicto" id="rV"></div>
+    </div>
+    <div class="doc"><b>Nota docente:</b> el error clásico es entregar el recorrido completo sin dividir por dos; la retroalimentación lo detecta y lo nombra. En las piezas 3 y 5 hay además una discontinuidad interna, para que tengan que distinguir cuál eco es el del fondo.</div>
+  </section>
+</div>
+
+<!-- ============ CONSULTA (se abre al final) ============ -->
+<div id="zonaRef" class="oculto">
+
+<section>
+  <h2 class="sec"><span class="n">01</span> Qué hay detrás de ese trazo</h2>
+  <p class="intro">Seis bloques. Cada control que moviste actúa sobre uno de ellos.</p>
+  <div id="pasos"></div>
+  <div class="card aviso">
+    <p><b>El material del curso está desactualizado en un punto.</b> Describe el sistema de representación como un tubo de rayos catódicos (TRC), con placas de deflexión y "pincel electrónico": arquitectura analógica de los años 80 y 90.</p>
+    <p>El DFD10 del laboratorio, y cualquier equipo de terreno, es digital: el eco se convierte a números y se dibuja en LCD. La cadena emisión → recepción → amplificación no cambió; el último bloque sí.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">02</span> A-Scan, B-Scan y C-Scan</h2>
+  <p class="intro">El mismo eco dibujado de tres maneras. Cambia qué representa cada eje, y por eso cambia qué pregunta puedes responder.</p>
+  <div class="scans">
+    <div class="scan">
+      <h4>A-Scan</h4><div class="que">Amplitud contra tiempo</div>
+      <svg viewBox="0 0 250 92" role="img" aria-label="Trazo A-Scan con eco de entrada, de falla y de fondo">
+        <line x1="16" y1="76" x2="238" y2="76" stroke="#454c54"/>
+        <polyline points="16,76 24,16 32,76 112,76 120,44 128,76 202,76 210,24 218,76 238,76" fill="none" stroke="#3dfa8c" stroke-width="2"/>
+        <text x="20" y="12" fill="#8b949e" font-size="8">entrada</text>
+        <text x="96" y="40" fill="#ffb020" font-size="8">falla</text>
+        <text x="188" y="20" fill="#8b949e" font-size="8">fondo</text>
+      </svg>
+      <p>Un punto de la pieza, visto en profundidad. Es el que acabas de usar.</p>
+      <div class="uso"><b>Para medir.</b> Espesor y profundidad exactos.</div>
+    </div>
+    <div class="scan">
+      <h4>B-Scan</h4><div class="que">Sección transversal</div>
+      <svg viewBox="0 0 250 92" role="img" aria-label="Vista B-Scan: corte lateral con superficie, fondo y discontinuidad">
+        <line x1="14" y1="20" x2="236" y2="20" stroke="#3dfa8c" stroke-width="3"/>
+        <line x1="14" y1="72" x2="236" y2="72" stroke="#3dfa8c" stroke-width="3"/>
+        <ellipse cx="118" cy="46" rx="30" ry="6" fill="#ffb020"/>
+        <text x="16" y="34" fill="#8b949e" font-size="8">superficie</text>
+        <text x="92" y="40" fill="#ffb020" font-size="8">falla</text>
+      </svg>
+      <p>Una línea de barrido vista de canto: a qué profundidad está y cuánto se extiende.</p>
+      <div class="uso"><b>Para perfilar.</b> Corrosión, pérdida de espesor.</div>
+    </div>
+    <div class="scan">
+      <h4>C-Scan</h4><div class="que">Vista en planta</div>
+      <svg viewBox="0 0 250 92" role="img" aria-label="Mapa C-Scan en vista superior con manchas según amplitud">
+        <rect x="14" y="10" width="222" height="70" fill="none" stroke="#454c54"/>
+        <ellipse cx="88" cy="42" rx="32" ry="19" fill="#ff4d4d" opacity=".7"/>
+        <ellipse cx="88" cy="42" rx="16" ry="9" fill="#ffb020"/>
+        <ellipse cx="172" cy="58" rx="21" ry="12" fill="#3dfa8c" opacity=".55"/>
+        <text x="60" y="78" fill="#8b949e" font-size="8">zona con pérdida</text>
+      </svg>
+      <p>La superficie completa desde arriba. El color codifica amplitud o profundidad.</p>
+      <div class="uso"><b>Para mapear.</b> Qué área está comprometida.</div>
+    </div>
+  </div>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Si te piden…</th><th>Modo</th><th>Por qué ese</th></tr></thead>
+    <tbody>
+      <tr><td><b>Espesor remanente en un punto</b></td><td><b>A-Scan</b></td><td>Único con tiempo de vuelo directo para d = c·t/2</td></tr>
+      <tr><td><b>Profundidad y largo de la falla</b></td><td><b>B-Scan</b></td><td>Muestra ambas en el mismo corte</td></tr>
+      <tr><td><b>Qué zona del estanque está corroída</b></td><td><b>C-Scan</b></td><td>Mapea el área; A y B cubren un punto o una línea</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card aviso"><p style="margin:0">En el recurso institucional aparecen como <b>"A Scam", "B Scam" y "C Scam"</b>. Es <b>Scan</b>, de <i>scanning</i>, barrido.</p></div>
+</section>
+
+<section>
+  <h2 class="sec"><span class="n">03</span> Lo que se lleva de esta sesión</h2>
+  <div class="card bien">
+    <p><b>El equipo mide tiempo y amplitud.</b> Espesor y profundidad son cálculo, no lectura.</p>
+    <p><b>La ganancia amplifica lo que volvió</b>, señal y ruido por igual.</p>
+    <p><b>El cristal devuelve entre 0,001 V y 1 V.</b> Sin amplificador no hay nada que dibujar.</p>
+    <p><b>La compuerta vigila un tramo</b> con un umbral y dispara la alarma sola.</p>
+    <p style="margin-bottom:0"><b>A-Scan para medir, B-Scan para el corte, C-Scan para el mapa.</b></p>
+  </div>
+  <div class="doc"><b>Puente a la sesión siguiente:</b> el simulador deja ver que la amplitud del eco depende de la ganancia y de la distancia, no solo del tamaño del reflector. Ese es el problema que resuelven las curvas DAC y el método DGS.</div>
+</section>
+</div>
+
+<div class="bloqueado" id="cerrojo">🔒 <b>La ficha de consulta se abre al terminar los 8 pasos.</b><br>Ahí quedan los apuntes para repasar después.</div>
+
+<div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Monitoreo de Condición en Maquinaria II · Unidad 2, Semana 5<br>
+  Simulación docente: modelo simplificado de pulso-eco (atenuación exponencial, sin campo cercano ni divergencia de haz).
+</footer>
+</div>
+
+<script>
+"use strict";
+const GLOS={
+ "palpador":["Palpador","El elemento que apoyas sobre la pieza. Adentro tiene un cristal que vibra y manda el pulso de sonido, y que después recibe el eco de vuelta. Emite y escucha con la misma pieza."],
+ "tiempo-vuelo":["Tiempo de vuelo","Lo que demora el pulso en ir hasta el fondo de la pieza y volver al palpador. Se mide en microsegundos: millonésimas de segundo."],
+ "eco-fondo":["Eco de fondo","El rebote que devuelve la cara opuesta de la pieza, la que no estás tocando. Es el último eco de la pantalla y el que sirve para medir el espesor."],
+ "ganancia":["Ganancia","El control que amplifica lo que volvió, como el volumen de una radio. No cambia la pieza ni el defecto: cambia cuánto se agranda la señal recibida. Se mide en decibeles."],
+ "compuerta":["Compuerta o gate","Un tramo de la pantalla que le marcas al equipo para que lo vigile, con una altura mínima. Si aparece un eco ahí adentro por sobre esa altura, el equipo suena o enciende una luz sin que tengas que estar mirando."],
+ "longitud-onda":["Longitud de onda (lambda)","El largo de un ciclo completo de la onda dentro del material, en milímetros. Importa porque marca el tamaño mínimo de defecto que el equipo puede distinguir: más o menos la mitad de ese largo."],
+ "velocidad":["Velocidad de propagación (c)","La rapidez con que el sonido atraviesa ese material. Cada material tiene la suya: acero 5920 m/s, aluminio 6320, acrílico 2730. El equipo la necesita para convertir tiempo en milímetros."],
+ "pulso-eco":["Pulso-eco","La forma de trabajo más común: el mismo palpador manda el pulso y después escucha el rebote. Por eso el sonido recorre dos veces el espesor, ida y vuelta, y hay que dividir por dos."],
+ "discontinuidad":["Discontinuidad","Cualquier cosa dentro del material que no debería estar: una grieta, un poro, una inclusión. Se le dice así, y no defecto, hasta que se evalúa contra la norma y se decide si es rechazable."]
+};
+(function(){
+  const bur=document.getElementById('burbuja');
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('.g');
+    if(t){
+      const d=GLOS[t.dataset.g]; if(!d) return;
+      document.getElementById('bt').textContent=d[0];
+      document.getElementById('bd').textContent=d[1];
+      bur.classList.add('ver');
+      const r=t.getBoundingClientRect();
+      const w=Math.min(330, window.innerWidth-24);
+      bur.style.width=w+'px';
+      let x=r.left+window.scrollX;
+      if(x+w>window.innerWidth-12) x=window.innerWidth-w-12;
+      bur.style.left=Math.max(12,x)+'px';
+      bur.style.top=(r.bottom+window.scrollY+8)+'px';
+      e.stopPropagation();
+    } else if(!e.target.closest('#burbuja') || e.target.id==='bx'){ bur.classList.remove('ver'); }
+  });
+})();
+const $ = id => document.getElementById(id);
+const S = { c:5920, esp:40, fre:5, gan:40, dis:0, modo:'dist', gate:false, gx:0.30, gw:0.20, umb:40, alarma:false };
+
+/* =============== DIBUJO =============== */
+const cv=$('cv'), cx=cv.getContext('2d');
+const dpr = () => Math.min(window.devicePixelRatio||1, 2);
+function ajusta(c,rel){ const r=c.getBoundingClientRect(), k=dpr();
+  c.width=Math.round(r.width*k); c.height=Math.round(rel*r.width*k); return k; }
+
+function ecos(){
+  const rango=S.esp*1.35, L=[{x:0,a:1,t:'entrada'}];
+  if(S.dis>0 && S.dis<S.esp) L.push({x:S.dis/rango, a:0.62*Math.exp(-0.009*S.dis), t:'falla'});
+  for(let n=1;n<=3;n++){ const d=S.esp*n; if(d/rango>1) break; L.push({x:d/rango, a:0.85*Math.exp(-0.013*d), t:'fondo'+n}); }
+  return {L, rango};
+}
+const gdb = g => Math.pow(10,(g-40)/26);
+
+function pinta(){
+  const k=ajusta(cv,0.36), W=cv.width, H=cv.height;
+  const mL=44*k, mR=14*k, mT=13*k, mB=28*k, pw=W-mL-mR, ph=H-mT-mB, base=mT+ph;
+  cx.clearRect(0,0,W,H); cx.fillStyle='#0a1410'; cx.fillRect(0,0,W,H);
+  const {L,rango}=ecos(), G=gdb(S.gan);
+
+  cx.lineWidth=1*k; cx.strokeStyle='#12291d'; cx.font=`${10*k}px ui-monospace,monospace`; cx.fillStyle='#3f6b55'; cx.textAlign='center';
+  for(let i=0;i<=10;i++){ const x=mL+pw*i/10;
+    cx.beginPath(); cx.moveTo(x,mT); cx.lineTo(x,base); cx.stroke();
+    const dMM=rango*i/10;
+    cx.fillText(S.modo==='dist'? dMM.toFixed(0) : (2*dMM/1000/S.c*1e6).toFixed(1).replace('.',','), x, base+17*k); }
+  cx.textAlign='right';
+  for(let i=0;i<=5;i++){ const y=base-ph*i/5; cx.beginPath(); cx.moveTo(mL,y); cx.lineTo(mL+pw,y); cx.stroke();
+    cx.fillText((i*20)+'%', mL-6*k, y+3.5*k); }
+  cx.textAlign='center'; cx.fillStyle='#5f8a74';
+  cx.fillText(S.modo==='dist'?'profundidad (mm)':'tiempo de vuelo (µs)', mL+pw/2, base+27*k);
+
+  if(S.gate){ const gx0=mL+pw*S.gx, gw=pw*S.gw, gy=base-ph*(S.umb/100);
+    cx.fillStyle='rgba(255,176,32,.10)'; cx.fillRect(gx0,mT,gw,ph);
+    cx.strokeStyle='#ffb020'; cx.lineWidth=2*k; cx.beginPath(); cx.moveTo(gx0,gy); cx.lineTo(gx0+gw,gy); cx.stroke();
+    cx.lineWidth=1*k; cx.setLineDash([4*k,4*k]);
+    cx.beginPath(); cx.moveTo(gx0,mT); cx.lineTo(gx0,base); cx.moveTo(gx0+gw,mT); cx.lineTo(gx0+gw,base); cx.stroke(); cx.setLineDash([]); }
+
+  const alto = a => Math.min(1,a*G);
+  cx.strokeStyle='#3dfa8c'; cx.lineWidth=2*k; cx.beginPath(); cx.moveTo(mL,base);
+  const N=620; let disparo=false;
+  for(let i=0;i<=N;i++){ const t=i/N; let y=0;
+    for(const e of L){ const d=(t-e.x)*N/9; y=Math.max(y, alto(e.a)*Math.exp(-d*d)); }
+    y=Math.min(1, y + Math.min(0.16,0.0045*G)*Math.abs(Math.sin(i*12.9898)*43758.5453%1));
+    cx.lineTo(mL+pw*t, base-ph*y);
+    if(S.gate && t>=S.gx && t<=S.gx+S.gw && y*100>=S.umb) disparo=true; }
+  cx.lineTo(mL+pw,base); cx.stroke();
+
+  cx.font=`700 ${10.5*k}px system-ui,sans-serif`; cx.textAlign='center';
+  for(const e of L){ if(e.x>1) continue;
+    const rot = e.t==='entrada'?'entrada' : e.t==='falla'?'discontinuidad' : (e.t==='fondo1'?'fondo':'');
+    if(!rot) continue;
+    const px=Math.min(Math.max(mL+pw*e.x, mL+34*k), mL+pw-34*k), py=Math.max(base-ph*alto(e.a)-8*k, mT+11*k);
+    cx.fillStyle = e.t==='falla'?'#ffb020':'#8fe8b8'; cx.fillText(rot,px,py); }
+
+  S.alarma=disparo;
+  $('led').classList.toggle('on',disparo); $('kA').classList.toggle('alarma',disparo);
+  $('lA').textContent = !S.gate?'libre':(disparo?'ALARMA':'sin eco');
+  $('ledRot').textContent = disparo?'ALARMA':'alarma';
+}
+function lecturas(){
+  const t=2*(S.esp/1000)/S.c*1e6, lam=S.c/(S.fre*1e6)*1000;
+  $('lC').innerHTML=S.c+'<small> m/s</small>';
+  $('lT').innerHTML=t.toFixed(2).replace('.',',')+'<small> µs</small>';
+  $('lD').innerHTML=S.esp.toFixed(0)+'<small> mm</small>';
+  $('lL').innerHTML=lam.toFixed(2).replace('.',',')+'<small> mm</small>';
+  $('vEsp').textContent=S.esp+' mm';
+  $('vFre').textContent=S.fre.toFixed(1).replace('.',',')+' MHz';
+  $('vGan').textContent=S.gan+' dB';
+  $('vDis').textContent=S.dis===0?'sin falla':('a '+S.dis+' mm');
+  $('vUmb').textContent=S.umb+' %';
+}
+function render(){ lecturas(); pinta(); chequea(); }
+
+$('cMat').addEventListener('change',e=>{S.c=+e.target.value; render();});
+$('cEsp').addEventListener('input',e=>{S.esp=+e.target.value; if(S.dis>=S.esp){S.dis=Math.max(0,S.esp-2); $('cDis').value=S.dis;} render();});
+$('cFre').addEventListener('input',e=>{S.fre=+e.target.value; render();});
+$('cGan').addEventListener('input',e=>{S.gan=+e.target.value; render();});
+$('cDis').addEventListener('input',e=>{S.dis=+e.target.value; render();});
+$('cUmb').addEventListener('input',e=>{S.umb=+e.target.value; render();});
+$('bDist').addEventListener('click',()=>{S.modo='dist'; $('bDist').classList.add('on'); $('bTime').classList.remove('on'); render();});
+$('bTime').addEventListener('click',()=>{S.modo='time'; $('bTime').classList.add('on'); $('bDist').classList.remove('on'); render();});
+$('bGate').addEventListener('click',e=>{
+  S.gate=!S.gate; e.target.classList.toggle('on',S.gate); e.target.textContent=S.gate?'Desactivar':'Activar';
+  $('wUmb').style.display=S.gate?'':'none'; $('pistaGate').style.display=S.gate?'':'none'; render();});
+
+let arr=false;
+function posN(ev){ const r=cv.getBoundingClientRect();
+  const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  return Math.min(1,Math.max(0,(x-44)/(r.width-58))); }
+function mueve(ev){ if(!S.gate||!arr) return; ev.preventDefault(); S.gx=Math.min(1-S.gw,Math.max(0,posN(ev)-S.gw/2)); render(); }
+cv.addEventListener('mousedown',e=>{if(S.gate){arr=true;mueve(e);}});
+cv.addEventListener('touchstart',e=>{if(S.gate){arr=true;mueve(e);}},{passive:false});
+addEventListener('mousemove',mueve); addEventListener('touchmove',mueve,{passive:false});
+addEventListener('mouseup',()=>arr=false); addEventListener('touchend',()=>arr=false);
+
+/* =============== TOUR GUIADO =============== */
+const TOUR = [
+ { tit:"Mira la pantalla, nada más",
+   txt:"Dos picos: el de la izquierda es el pulso al entrar a la pieza, el de la derecha es el eco que devolvió la cara del fondo. Entre medio, nada — la pieza está sana.",
+   foco:null, listo:()=>true, auto:true,
+   hall:"<b>Primero, qué está pasando.</b> El <span class=\"g\" data-g=\"palpador\">palpador</span> se apoya sobre el metal y manda hacia adentro un golpe de sonido muy corto, tan agudo que no lo escuchas. Ese sonido viaja por el metal, choca con la cara del fondo, <b>rebota y vuelve</b> al mismo palpador. A ese rebote se le llama eco.<br><br>La pantalla dibuja lo que volvió: <b>cada pico verde es un rebote</b>. El de la izquierda es el momento en que el pulso entró; el de la derecha es el que devolvió el fondo de la pieza.<br><br>El espesor de 40 mm que ves abajo <b>no lo midió con una huincha</b>: lo calculó con lo que demoró ese viaje.",
+   simple:"Un murciélago chilla, el chillido rebota en la pared y le vuelve. Por lo que demora en volver, el murciélago sabe a qué distancia está la pared.<br><br>El equipo hace exactamente eso, pero dentro del metal y con sonido que no oyes. El pico verde es el chillido que volvió." },
+
+ { tit:"Sube el ESPESOR hasta pasar los 70 mm",
+   txt:"En el deslizador «Espesor», arrastra a la derecha hasta pasar los 70 mm. Mira qué hace el eco del fondo.",
+   foco:'wEsp', mirar:'kT', listo:()=>S.esp>=70,
+   hall:"<b>El <span class=\"g\" data-g=\"eco-fondo\">eco de fondo</span> se corrió a la derecha</b> y el <span class=\"g\" data-g=\"tiempo-vuelo\">tiempo de vuelo</span> subió. Pieza más gruesa, el pulso demora más en ir y volver.<br><br>Escrito como fórmula: <b>t = 2d / c</b>. La <b>t</b> es el tiempo que demora, la <b>d</b> es el espesor, la <b>c</b> es la velocidad del sonido en ese material. El <b>2</b> está porque el sonido recorre el espesor dos veces: va y vuelve.",
+   simple:"Si caminas hasta el portón y vuelves, y demoraste 60 pasos en total, el portón no está a 60 pasos: está a 30. Recorriste el camino dos veces.<br><br>El sonido hace lo mismo dentro de la pieza. Por eso se divide por dos." },
+
+ { tit:"Cambia el MATERIAL a acrílico",
+   txt:"No toques el espesor. En el desplegable «Material», elige «Acrílico · 2730 m/s».",
+   foco:'wMat', mirar:'kT', listo:()=>S.c===2730,
+   hall:"<b>Misma pieza, eco mucho más lejos.</b> En acrílico la onda viaja a 2730 m/s y en acero a 5920: casi la mitad de rápido, así que demora casi el doble. Por eso, antes de medir, hay que decirle al equipo en qué material está trabajando." },
+
+ { tit:"Vuelve a acero y sube la GANANCIA sobre 70 dB",
+   txt:"Primero, en «Material», vuelve a «Acero — longitudinal · 5920 m/s». Después arrastra el deslizador «Ganancia» hasta pasar los 70 dB.",
+   foco:'wGan', listo:()=>S.c===5920 && S.gan>=70,
+   hall:"<b>Apareció pasto verde en toda la línea de abajo.</b> No son fallas nuevas: es ruido que siempre estuvo ahí, ahora amplificado.<br><br>La <span class=\"g\" data-g=\"ganancia\">ganancia</span> funciona como el volumen de una radio: si lo subes mucho escuchas la canción más fuerte, pero también todo el ruido de fondo. No cambia la pieza, cambia cuánto agrandas lo que volvió. Ganancia de más significa indicaciones falsas en el informe.",
+   simple:"Sube el volumen de una radio mal sintonizada. Escuchas la canción más fuerte, sí, pero también escuchas más fuerte todo el ruido.<br><br>Eso no significa que aparecieron instrumentos nuevos en la canción. Con los ecos es igual." },
+
+ { tit:"Baja la ganancia a 40 y mete una DISCONTINUIDAD",
+   txt:"Deja el deslizador «Ganancia» cerca de 40 dB y después arrastra el de «Discontinuidad» hasta unos 25 mm.",
+   foco:'wDis', listo:()=>S.gan<=50 && S.dis>=18,
+   hall:"<b>Ese pico del medio es la <span class=\"g\" data-g=\"discontinuidad\">discontinuidad</span>.</b> Fíjate dónde quedó: siempre <i>antes</i> del <span class=\"g\" data-g=\"eco-fondo\">eco de fondo</span>, porque está más cerca de la superficie donde apoyaste el palpador.<br><br>Si confundes uno con otro, el espesor que informas queda mal.",
+   simple:"Vas caminando por un pasillo y hay una silla en el medio. Chocas primero con la silla y después con la pared del fondo — nunca al revés.<br><br>El eco de la falla siempre llega antes que el del fondo, por la misma razón." },
+
+ { tit:"Activa la COMPUERTA y arrástrala sobre la falla",
+   txt:"En el control «Compuerta (gate)», selecciona el botón «Activar». Después arrastra la zona amarilla sobre la pantalla hasta que cubra el pico del medio.",
+   foco:'wGate', mirar:'kA', listo:()=>S.gate && (S.alarma || (S.dis>0 && S.dis/(S.esp*1.35)>=S.gx && S.dis/(S.esp*1.35)<=S.gx+S.gw)),
+   hall:"<b>Se encendió la alarma.</b> La <span class=\"g\" data-g=\"compuerta\">compuerta</span> es un tramo de la pantalla que le marcaste al equipo para que lo vigile, con una altura mínima. Si aparece un eco ahí dentro que pase esa altura, el equipo avisa solo.<br><br>Sirve para barrer una pieza larga sin tener la vista pegada a la pantalla todo el rato.",
+   simple:"Es el sensor de retroceso del auto. Tú le fijas a partir de qué distancia quieres que empiece a pitear, y después manejas mirando al frente: si aparece algo, suena.<br><br>La compuerta es eso, pero dentro de la pieza." },
+
+ { tit:"Sube la FRECUENCIA a 10 MHz",
+   txt:"Arrastra el deslizador «Frecuencia» al máximo y mira el recuadro de longitud de onda λ.",
+   foco:'wFre', mirar:'kL', listo:()=>S.fre>=9,
+   hall:"<b>La <span class=\"g\" data-g=\"longitud-onda\">longitud de onda</span> bajó a la mitad o menos.</b> Esa letra griega, λ, es el largo de un ciclo de la onda dentro del metal, medido en milímetros.<br><br>La fórmula es <b>λ = c / f</b>: la velocidad del material dividida por la frecuencia del <span class=\"g\" data-g=\"palpador\">palpador</span>. Más frecuencia, onda más corta.<br><br>¿Y para qué sirve saberlo? Una onda no puede detectar algo mucho más chico que ella misma. Con onda corta ves defectos más chicos, pero llegas menos profundo. Ese es el canje que haces cada vez que eliges un palpador." },
+
+ { tit:"Último: baja la frecuencia a 2 MHz",
+   txt:"Para cerrar, arrastra el deslizador «Frecuencia» hacia abajo hasta 2 MHz y compara λ con lo que tenías recién.",
+   foco:'wFre', mirar:'kL', listo:()=>S.fre<=2.5,
+   hall:"<b>Al revés: la onda se hizo larga.</b> Con 2 MHz en acero son unos 3 mm de largo de onda, y la regla práctica dice que no vas a distinguir un defecto más chico que la mitad de eso: 1,5 mm.<br><br>Traducido al taller: si andas buscando una grieta fina, un palpador de baja frecuencia no te sirve por más que subas la <span class=\"g\" data-g=\"ganancia\">ganancia</span>." }
+];
+
+let P = 0, tourVivo = false;
+const dots = $('dots');
+TOUR.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+
+function pintaDots(){
+  [...dots.children].forEach((d,i)=>{ d.className='dot'+(i<P?' hecho':i===P?' actual':''); });
+  $('cnt').textContent = `${Math.min(P,TOUR.length)} / ${TOUR.length}`;
+}
+function cargaPaso(){
+  const t=TOUR[P];
+  $('mPaso').textContent=`Paso ${P+1} de ${TOUR.length}`;
+  $('mTit').textContent=t.tit; $('mTxt').textContent=t.txt;
+  $('mHall').className='hallazgo'; $('mHall').innerHTML='';
+  $('mision').classList.remove('resuelta');
+  $('bSig').disabled=true; $('bSig').textContent = P===TOUR.length-1 ? 'Terminar →' : 'Siguiente →';
+  $('mEstado').className='estado'; $('mEstado').textContent = t.auto ? '' : 'Mueve el control marcado…';
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  if(t.foco) $('#'+t.foco ? t.foco : '') && $(t.foco).classList.add('foco');
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  if(t.mirar) $(t.mirar).classList.add('mirar');
+  pintaDots();
+  if(t.auto) setTimeout(()=>marcaListo(), 900);
+}
+let hecho=false;
+function marcaListo(){
+  if(hecho) return; hecho=true;
+  const t=TOUR[P];
+  $('mEstado').className='estado listo'; $('mEstado').textContent='✓ Listo';
+  $('mision').classList.add('resuelta');
+  let html=t.hall;
+  if(t.simple){
+    html += '<button class="bNoEnt" id="bNoEnt">No me quedó claro · explícamelo más simple</button>'
+          + '<div class="masSimple" id="masSimple"><b>Dicho de otra manera:</b><br>'+t.simple+'</div>';
+  }
+  $('mHall').className='hallazgo ver'; $('mHall').innerHTML=html;
+  const bn=$('bNoEnt');
+  if(bn) bn.addEventListener('click',()=>{ $('masSimple').classList.add('ver'); bn.style.display='none'; });
+  $('bSig').disabled=false;
+}
+function chequea(){ if(tourVivo && !hecho && TOUR[P].listo()) marcaListo(); }
+
+$('bSig').addEventListener('click',()=>{
+  if(P<TOUR.length-1){ P++; hecho=false; cargaPaso(); $('mision').scrollIntoView({behavior:'smooth',block:'center'}); }
+  else finTour();
+});
+function finTour(){
+  tourVivo=false; P=TOUR.length; pintaDots();
+  document.body.classList.remove('guiado'); document.body.classList.add('libre');
+  document.querySelectorAll('.ctl').forEach(c=>c.classList.remove('foco'));
+  document.querySelectorAll('.lect').forEach(l=>l.classList.remove('mirar'));
+  $('wVis').style.display='';
+  $('mision').innerHTML = `<div class="paso-n">Recorrido completo</div>
+    <h2>Equipo liberado</h2>
+    <p>Los controles quedaron sueltos: vuelve cuando quieras a mover ganancia, frecuencia, compuerta y vista para probar qué pasa.</p>
+    <p>Abajo te esperan cinco piezas para medir de verdad, cada una con su propio trazo — los controles de acá arriba no las afectan. Las instrucciones van junto a la pantalla de cada pieza. Más abajo queda abierta la ficha de consulta, con la cadena del equipo, los tres modos de barrido y el resumen de la sesión.</p>`;
+  $('zonaReto').classList.remove('oculto');
+  $('zonaRef').classList.remove('oculto');
+  $('cerrojo').style.display='none';
+  pintaR();
+  $('zonaReto').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('bEmpezar').addEventListener('click',()=>{
+  $('portada').classList.add('oculto');
+  $('tour').classList.remove('oculto');
+  document.body.classList.remove('portadaActiva'); document.body.classList.add('guiado');
+  tourVivo=true; P=0; hecho=false; cargaPaso(); render();
+  $('mision').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* =============== CADENA (ficha) =============== */
+const PASOS=[
+ ['Sistema de sincronismo','Es el reloj del equipo: decide cuándo se emite cada pulso y arranca la base de tiempo al mismo instante. Sin esa sincronización no se podría convertir tiempo en distancia.','—'],
+ ['Generador de alta frecuencia','Descarga un impulso de varios cientos de volts y duración de nanosegundos. La mayor parte va al cristal; una fracción va al amplificador como marca de arranque.','—'],
+ ['Cristal piezoeléctrico','El impulso lo deforma, vibra y emite el pulso acústico. Cuando el eco vuelve, el mismo cristal entrega una tensión eléctrica de 0,001 V a 1 V. Emite y recibe: por eso se llama pulso-eco.','Frecuencia'],
+ ['Amplificador','Levanta esa tensión hasta un nivel utilizable. Acá actúa la ganancia: no cambia el material ni la falla, cambia cuánto se amplifica lo que volvió — señal y ruido juntos.','Ganancia'],
+ ['Monitores o compuertas','Vigilan un tramo de la base de tiempo con un umbral. Si entra un eco por sobre el umbral, disparan alarma sonora, luminosa o un relé.','Compuerta'],
+ ['Sistema de representación','Dibuja el resultado en A, B o C-Scan. En equipos actuales se digitaliza el eco y se muestra en LCD.','Vista']
+];
+$('pasos').innerHTML = PASOS.map(([t,c,ctl],i)=>`
+  <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:15px;align-items:start">
+    <div style="width:30px;height:30px;border-radius:50%;background:#1d7a48;color:#04140b;display:grid;place-items:center;font-weight:800;font-size:.9rem">${i+1}</div>
+    <div><div style="font-weight:700;margin-bottom:3px">${t}</div>
+    <div style="color:var(--rotulo);font-size:.93rem">${c}</div>
+    ${ctl!=='—'?`<div style="margin-top:7px;font-size:.76rem;color:var(--gate);font-weight:700">Control del simulador: ${ctl}</div>`:''}</div>
+  </div>`).join('');
+
+/* =============== RETO =============== */
+const MATS=[['acero',5920],['aluminio',6320],['cobre',4700],['acrílico',2730],['acero',5920]];
+const cvR=$('cvR'), cr=cvR.getContext('2d');
+let R={i:0,d:0,c:0,mat:'',falla:0,cur:null,resuelto:false,score:0};
+
+function nuevoReto(){
+  const [m,c]=MATS[R.i]; R.mat=m; R.c=c;
+  R.d=Math.round((12+Math.random()*58)*2)/2;
+  R.falla=(R.i===2||R.i===4)? Math.round(R.d*(0.30+Math.random()*0.28)*2)/2 : 0;
+  R.cur=null; R.resuelto=false;
+  $('rN').textContent=`PIEZA ${R.i+1} / 5`; $('rMat').textContent=m; $('rC').textContent=c;
+  $('rIn').value=''; $('rIn').disabled=false; $('rV').className='veredicto'; $('rNext').style.display='none';
+  pintaR();
+}
+const tMax = () => 2*(R.d/1000)/R.c*1e6*1.4;
+function pintaR(){
+  const k=ajusta(cvR,0.23), W=cvR.width, H=cvR.height;
+  /* Si la zona todavía no tiene ancho medible, el canvas queda en 0x0 y la pantalla
+     sale en blanco y sin poder recibir el arrastre. Reintenta al siguiente cuadro. */
+  if(!W || !H){ if(!$('zonaReto').classList.contains('oculto')) requestAnimationFrame(pintaR); return; }
+  const mL=42*k,mR=14*k,mT=11*k,mB=26*k, pw=W-mL-mR, ph=H-mT-mB, base=mT+ph;
+  cr.clearRect(0,0,W,H); cr.fillStyle='#0a1410'; cr.fillRect(0,0,W,H);
+  const TM=tMax(), tF=2*(R.d/1000)/R.c*1e6;
+  cr.lineWidth=1*k; cr.strokeStyle='#12291d'; cr.font=`${10*k}px ui-monospace,monospace`; cr.fillStyle='#3f6b55'; cr.textAlign='center';
+  /* En pantalla angosta los rótulos del eje se encabalgan; se rotula uno por medio. */
+  const pasoRot = (W/k) < 460 ? 2 : 1;
+  for(let i=0;i<=10;i++){ const x=mL+pw*i/10; cr.beginPath(); cr.moveTo(x,mT); cr.lineTo(x,base); cr.stroke();
+    if(i%pasoRot===0) cr.fillText((TM*i/10).toFixed(1).replace('.',','),x,base+16*k); }
+  for(let i=0;i<=4;i++){ const y=base-ph*i/4; cr.beginPath(); cr.moveTo(mL,y); cr.lineTo(mL+pw,y); cr.stroke(); }
+  cr.fillStyle='#5f8a74'; cr.fillText('tiempo de vuelo (µs)', mL+pw/2, base+26*k);
+
+  const E=[{x:0,a:1},{x:tF/TM,a:.8},{x:2*tF/TM,a:.34}];
+  if(R.falla>0){ const tf=2*(R.falla/1000)/R.c*1e6; E.push({x:tf/TM,a:.45}); }
+  cr.strokeStyle='#3dfa8c'; cr.lineWidth=2*k; cr.beginPath(); cr.moveTo(mL,base);
+  const N=560;
+  for(let i=0;i<=N;i++){ const t=i/N; let y=0;
+    for(const e of E){ if(e.x>1) continue; const d=(t-e.x)*N/8; y=Math.max(y,e.a*Math.exp(-d*d)); }
+    y=Math.min(1,y+0.02*Math.abs(Math.sin(i*7.13)*1471.9%1));
+    cr.lineTo(mL+pw*t, base-ph*y); }
+  cr.lineTo(mL+pw,base); cr.stroke();
+
+  if(R.cur!==null){ const x=mL+pw*R.cur;
+    cr.strokeStyle='#ffb020'; cr.lineWidth=1.5*k; cr.setLineDash([5*k,4*k]);
+    cr.beginPath(); cr.moveTo(x,mT); cr.lineTo(x,base); cr.stroke(); cr.setLineDash([]);
+    cr.fillStyle='#ffb020'; cr.font=`700 ${11.5*k}px ui-monospace,monospace`;
+    cr.textAlign=R.cur>0.82?'right':'left';
+    cr.fillText((TM*R.cur).toFixed(2).replace('.',',')+' µs', x+(R.cur>0.82?-7*k:7*k), mT+14*k); }
+}
+let arrR=false;
+function curN(ev){ const r=cvR.getBoundingClientRect();
+  const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  return Math.min(1,Math.max(0,(x-42)/(r.width-56))); }
+function mueveR(ev){ if(!arrR) return; ev.preventDefault(); R.cur=curN(ev); pintaR(); }
+cvR.addEventListener('mousedown',e=>{arrR=true;mueveR(e);});
+cvR.addEventListener('touchstart',e=>{arrR=true;mueveR(e);},{passive:false});
+addEventListener('mousemove',mueveR); addEventListener('touchmove',mueveR,{passive:false});
+addEventListener('mouseup',()=>arrR=false); addEventListener('touchend',()=>arrR=false);
+
+$('rOk').addEventListener('click',()=>{
+  if(R.resuelto) return;
+  const v=parseFloat(String($('rIn').value).replace(',','.')); if(isNaN(v)) return;
+  const t=2*(R.d/1000)/R.c*1e6, ver=$('rV');
+  const bien=Math.abs(v-R.d)<=0.5, dobles=Math.abs(v-2*R.d)<=1.0,
+        eraFalla=R.falla>0 && Math.abs(v-R.falla)<=1.0;
+  ver.className='veredicto ver '+(bien?'ok':'no');
+  if(bien){ R.score++; $('rScore').textContent=R.score;
+    ver.innerHTML=`<b>Correcto: ${R.d.toFixed(1).replace('.',',')} mm.</b>
+      <div class="calc mono">t = ${t.toFixed(2).replace('.',',')} µs → d = c × t / 2000 = ${R.c} × ${t.toFixed(2).replace('.',',')} / 2000 = ${R.d.toFixed(1).replace('.',',')} mm</div>`;
+  } else if(eraFalla){
+    ver.innerHTML=`<b>Ese es el eco de la discontinuidad, no el del fondo.</b> Esta pieza tiene una falla interna a ${R.falla.toFixed(1).replace('.',',')} mm. El eco de fondo es el <b>último</b>: el que devuelve la cara opuesta.
+      <div class="calc mono">falla → ${R.falla.toFixed(1).replace('.',',')} mm · fondo → t = ${t.toFixed(2).replace('.',',')} µs → d = ${R.c} × ${t.toFixed(2).replace('.',',')} / 2000 = ${R.d.toFixed(1).replace('.',',')} mm</div>`;
+  } else if(dobles){
+    ver.innerHTML=`<b>Ese es el recorrido completo, no el espesor.</b> El pulso va y vuelve: hay que dividir por dos.
+      <div class="calc mono">c × t / 1000 = ${(2*R.d).toFixed(1).replace('.',',')} mm es la ida y vuelta → espesor = la mitad = ${R.d.toFixed(1).replace('.',',')} mm</div>`;
+  } else {
+    ver.innerHTML=`<b>No es.</b> El espesor era ${R.d.toFixed(1).replace('.',',')} mm.
+      <div class="calc mono">El eco de fondo está en t = ${t.toFixed(2).replace('.',',')} µs → d = ${R.c} × ${t.toFixed(2).replace('.',',')} / 2000 = ${R.d.toFixed(1).replace('.',',')} mm</div>`;
+  }
+  R.resuelto=true; $('rIn').disabled=true;
+  $('rNext').style.display = R.i<4?'':'none';
+  if(R.i===4) ver.innerHTML+=`<div class="calc"><b style="color:var(--texto)">Serie terminada: ${R.score} de 5 correctas.</b></div>`;
+});
+$('rNext').addEventListener('click',()=>{ if(R.i<4){R.i++; nuevoReto(); $('reto').scrollIntoView({behavior:'smooth',block:'start'});} });
+$('rIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('rOk').click(); });
+
+$('bDoc').addEventListener('click',e=>{
+  document.body.classList.toggle('docente');
+  e.target.textContent = document.body.classList.contains('docente')?'Estudiante':'Docente';
+});
+addEventListener('resize',()=>{ if(!$('tour').classList.contains('oculto')) render(); if(!$('zonaReto').classList.contains('oculto')) pintaR(); });
+pintaDots(); nuevoReto();
+</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nmcB');if(!b)return;var t=b.nextElementSibling;t.hidden=!t.hidden;b.textContent=t.hidden?'No me quedó claro · explícamelo más simple':'Ocultar la explicación simple';});</script>
+</body>
+</html>

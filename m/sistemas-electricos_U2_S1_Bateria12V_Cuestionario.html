@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Cuestionario formativo sobre la batería de 12 V de plomo-ácido">
+<title>Cuestionario batería 12 V · U2</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--borde:#2a2f3a;--tx:#e8e6df;--tx2:#a6a49c;--ok:#48c774;--mal:#ff5c5c;--warn:#f4b942;--acc:#5aa9ff;--rotulo:#f4b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2rem 0 .3rem}
+.sub{color:var(--tx2);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:14px;margin:12px 0}
+.card h2{font-size:1.1rem;margin:0 0 8px;color:var(--acc)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.bt{background:#232835;color:var(--tx);border:1px solid var(--borde);border-radius:9px;padding:12px 14px;font-weight:700;font-size:1rem;cursor:pointer;width:100%;text-align:left;margin:6px 0}
+.bt.prim{background:var(--acc);color:#08131f;border-color:var(--acc);text-align:center}
+.bt[disabled]{cursor:default}
+.bt.okb{background:var(--ok);color:#08131f;border-color:var(--ok)}
+.bt.malb{background:var(--mal);color:#fff;border-color:var(--mal)}
+.bt.apag{opacity:.4}
+input[type=text]{width:100%;font-size:1.1rem;padding:10px 12px;border-radius:8px;border:1px solid var(--borde);background:#0c0e12;color:var(--tx)}
+input[type=text]:focus{outline:2px solid var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.top .n{font-weight:700;color:var(--rotulo)}
+.barra{height:6px;background:#0c0e12;border-radius:4px;overflow:hidden;margin:8px 0 2px}
+.barra i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.enun{font-size:1.08rem;font-weight:600;margin:6px 0 10px}
+.dato{background:#1c2130;border-left:3px solid var(--rotulo);padding:8px 12px;border-radius:8px;margin:0 0 10px;font-family:ui-monospace,monospace}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px}
+.fb.ok{background:#10251a;border-left:3px solid var(--ok)}
+.fb.mal{background:#241516;border-left:3px solid var(--mal)}
+.fb .ref{color:var(--tx2);font-size:.88rem;display:block;margin-top:6px}
+.res{font-size:2.6rem;font-weight:800;font-family:ui-monospace,monospace;color:#7CFC9A;margin:4px 0}
+.fila{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--borde);padding:7px 0}
+.fila span:last-child{font-weight:700}
+.nota{color:var(--tx2);font-size:.88rem;margin:8px 0 0}
+.fig{background:#0c0e12;border:1px solid var(--borde);border-radius:10px;padding:8px;margin:0 0 10px}
+.fig svg{display:block;width:100%;height:auto;max-height:300px}
+.oculto{display:none}
+footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid var(--borde);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Cuestionario: batería de 12 V</h1>
+<p class="sub">Unidad 2 · Sobre el interactivo «Batería de 12 V: por dentro y con el multímetro»</p>
+
+<!-- INICIO -->
+<div class="card" id="inicio">
+  <h2>Antes de empezar</h2>
+  <p style="margin:0 0 10px">Son 10 preguntas. Cada una tiene una sola respuesta correcta y se responde una vez: al elegir, ves de inmediato si está bien y por qué. Ten a mano el interactivo de la batería por si quieres revisar la sección que se indica.</p>
+  <label for="nom"><b>Nombre y apellido</b></label>
+  <input type="text" id="nom" autocomplete="name" placeholder="Ej.: Juan Pérez Soto">
+  <p id="nomAv" style="color:var(--mal);font-weight:700;margin:6px 0 0;min-height:1.2em"></p>
+  <p class="nota" id="sinJs" style="color:var(--warn)">Si este aviso no desaparece, el visor bloqueó el programa del cuestionario: ábrelo con Chrome o Edge.</p>
+  <button class="bt prim" id="bIni">Empezar</button>
+</div>
+
+<!-- PREGUNTA -->
+<div class="card oculto" id="zona">
+  <div class="top"><span class="n" id="qN"></span><span id="qPts" style="color:var(--tx2)"></span></div>
+  <div class="barra"><i id="qBar"></i></div>
+  <div class="enun" id="qTx"></div>
+  <div class="fig oculto" id="qFig"></div>
+  <div class="dato oculto" id="qDato"></div>
+  <div id="qOps"></div>
+  <div class="fb oculto" id="qFb"></div>
+  <button class="bt prim oculto" id="bSig">Siguiente →</button>
+</div>
+
+<!-- RESULTADO -->
+<div class="card oculto" id="fin">
+  <h2>Resultado</h2>
+  <div class="fila"><span>Estudiante</span><span id="rNom"></span></div>
+  <div class="fila"><span>Fecha y hora</span><span id="rFecha" class="mono"></span></div>
+  <div class="fila"><span>Respuestas correctas</span><span id="rPts" class="mono"></span></div>
+  <div class="res" id="rGrande"></div>
+  <p style="margin:6px 0" id="rMsj"></p>
+  <div id="rRev"></div>
+  <button class="bt prim" id="bRepaso">Repasar las que fallé</button>
+  <button class="bt prim" id="bCopia">Copiar resultado para AAI</button>
+  <p class="nota" id="copiaMsj"></p>
+  <p class="nota">El resultado que vale es el de la primera vuelta. El repaso es para aprender: no cambia el resultado. Pega el resultado en la actividad de AAI que indique el profesor, o muéstrale esta pantalla.</p>
+  <button class="bt" id="bOtra" style="text-align:center">Volver a intentarlo desde el principio</button>
+</div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Sistemas Eléctricos del Automóvil · Unidad 2 · Cuestionario formativo, sin nota.<br>
+  Valores tomados del interactivo «Batería de 12 V por dentro»: batería de plomo-ácido de electrolito líquido, tabla a 26,7 °C. Ante diferencia, manda el manual del fabricante.
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* c = índice de la correcta en el arreglo original; las opciones se barajan al mostrar */
+const P=[
+ {tx:'Una batería de 12 V de electrolito líquido, cargada al 100 % y en reposo, ¿qué tensión marca entre sus bornes?',
+  op:['12,65 V','12,00 V','13,80 V','14,40 V'], c:0, sec:'01 y 03',
+  fb:'Son seis celdas en serie de unos 2,1 V cada una: 6 × 2,1 V ≈ 12,65 V. Los valores entre 13 y 15 V corresponden al sistema de carga con el motor en marcha, no a la batería en reposo.'},
+ {tx:'Mides una batería en reposo, con el contacto apagado y el motor detenido. ¿Qué estado de carga tiene?', dato:'Tensión en reposo: 12,24 V',
+  op:['50 %','100 %','75 %','25 %'], c:0, sec:'03',
+  fb:'Según la tabla: 12,65 V = 100 %, 12,45 V = 75 %, 12,24 V = 50 %, 12,06 V = 25 %. Con 12,24 V la batería está a la mitad y conviene cargarla.'},
+ {tx:'Cuando la batería se descarga, ¿qué pasa en las placas y en el electrolito?',
+  op:['Las dos placas se transforman en sulfato de plomo y el electrolito queda con más agua y menos ácido: baja la densidad','La placa positiva se transforma en plomo esponjoso y sube la densidad del electrolito','El ácido se evapora por los tapones y por eso baja el nivel','Las placas no cambian; solo baja la tensión'], c:0, sec:'02',
+  fb:'Al descargar, el ácido del electrolito se va a las dos placas y las convierte en sulfato de plomo (PbSO₄). Queda más agua y menos ácido: por eso la densidad baja de 1,265 (cargada) a 1,120 (descargada).'},
+ {tx:'Si la batería se deja descargada mucho tiempo, el sulfato de plomo se endurece en las placas y ya no vuelve completo al cargar. ¿Cómo se llama esto y qué consecuencia tiene?',
+  op:['Sulfatación: la batería pierde capacidad','Carga superficial: marca más tensión de la que tiene','Sobrecarga: se forma hidrógeno y oxígeno','Autodescarga: se descarga sola con el contacto apagado'], c:0, sec:'02',
+  fb:'Es la sulfatación. El sulfato endurecido ya no participa en la reacción, así que la batería, aunque se cargue, guarda menos energía que cuando era nueva.'},
+ {tx:'Una batería ya está llena y el cargador sigue entregando corriente. ¿Qué ocurre y qué cuidado exige?',
+  op:['Se descompone el agua del electrolito en hidrógeno y oxígeno, una mezcla explosiva: nada de chispas ni llama cerca, y se pierde agua','La batería sigue guardando carga sobre el 100 %','Se forma más sulfato de plomo en las placas','No pasa nada: el exceso de corriente vuelve al cargador'], c:0, sec:'02 y 05',
+  fb:'En sobrecarga la energía ya no puede ir a las placas y descompone el agua: hidrógeno en la placa negativa y oxígeno en la positiva. Por eso no se acercan chispas ni llama a una batería que se estuvo cargando.'},
+ {tx:'Un auto recién llegado de la carretera se apagó hace dos minutos. Mides la batería en reposo. ¿Qué haces con esa lectura?', dato:'Tensión en reposo: 12,92 V',
+  op:['Dejar reposar la batería y volver a medir: es carga superficial','Concluir que la batería está sobre el 100 % y en perfecto estado','Concluir que el alternador está sobrecargando','Cambiar la batería'], c:0, sec:'03 y 04 (caso Accent)',
+  fb:'12,92 V supera los 12,65 V de una batería llena: la tabla no llega ahí. La batería viene de estar cargando y tiene carga superficial. Con esa lectura no se puede saber su estado real; se deja en reposo y se vuelve a medir.'},
+ {tx:'¿Qué es la CCA que viene impresa en la etiqueta de la batería?',
+  op:['La corriente que la batería entrega a −18 °C durante 30 s sin bajar de 7,2 V','La capacidad en amperes-hora a 26,7 °C','La tensión mínima que debe tener al arrancar','La corriente máxima que acepta el cargador'], c:0, sec:'03',
+  fb:'CCA es la corriente de arranque en frío: lo que entrega a −18 °C durante 30 s sin bajar de 7,2 V. En invierno importa porque la reacción química se hace más lenta justo cuando el motor, con el aceite espeso, pide más corriente para girar.'},
+ {tx:'Un auto arranca lento las mañanas frías. Las lecturas son las de abajo. ¿Cuál es el paso correcto?', dato:'Reposo 12,58 V · mínimo al arrancar 8,90 V · motor en marcha 14,00 V',
+  op:['Hacer la prueba de carga con probador: mitad de la CCA durante 15 s, debe mantenerse sobre 9,6 V','Cambiar la batería, porque bajó de 9,6 V al arrancar','Revisar el sistema de carga, porque 14,00 V está fuera de rango','Cargar la batería, porque está al 50 %'], c:0, sec:'03 y 04 (caso Sail)',
+  fb:'La batería está casi llena (12,58 V) y el sistema de carga responde (14,00 V, dentro de 13–15 V). Que caiga a 8,90 V al arrancar indica que la batería perdió capacidad o que el circuito de arranque pide más intensidad de corriente eléctrica de lo normal. Una mala conexión no explica esta lectura: limitaría la corriente, y la tensión en los bornes bajaría menos. Eso se confirma con la prueba de carga, no se decide con el arranque.'},
+ {tx:'Con el motor en marcha, la luz de batería del tablero está encendida. ¿Qué concluyes de estas lecturas?', dato:'Reposo 12,62 V · motor en marcha 12,35 V',
+  op:['Hay que revisar el sistema de carga: con el motor en marcha la tensión debería subir, en general sobre 13 V','La batería está descargada y hay que cambiarla','Todo está en rango','Es carga superficial: dejar reposar y volver a medir'], c:0, sec:'04 (caso Yaris)',
+  fb:'La batería está bien cargada en reposo, pero con el motor en marcha marca menos que en reposo. Si el alternador estuviera cargando, la tensión subiría al rango del fabricante, en general entre 13 y 15 V. La batería se está descargando con el motor andando.'},
+ {tx:'Un vehículo tiene un consumo de 30 mA con el contacto apagado y queda estacionado dos semanas (336 h). ¿Cuánta carga saca de la batería?',
+  op:['≈ 10 Ah','≈ 1 Ah','≈ 30 Ah','≈ 100 Ah'], c:0, sec:'07, pregunta 3',
+  fb:'0,030 A × 336 h ≈ 10 Ah. En una batería de 60 Ah que estaba al 50 % (30 Ah), quedan unos 20 Ah. Por eso un vehículo detenido dos semanas puede no arrancar.'}
+];
+
+
+/* Figuras de las preguntas 2, 6, 8 y 9 (índices 1, 5, 7, 8) */
+function mmSvg(lect, estado){
+  return `<svg viewBox="0 0 360 196" role="img" aria-label="Multímetro en V DC conectado a la batería, marca ${lect} V">
+  <rect x="14" y="92" width="150" height="86" rx="8" fill="#1d222b" stroke="#4a5160" stroke-width="2"/>
+  <text x="89" y="146" text-anchor="middle" fill="#6b7280" font-size="20" font-weight="700">12 V</text>
+  <rect x="30" y="72" width="40" height="22" rx="4" fill="#c9a227"/><text x="50" y="89" text-anchor="middle" fill="#111" font-size="18" font-weight="800">+</text>
+  <rect x="108" y="72" width="40" height="22" rx="4" fill="#9aa0a6"/><text x="128" y="90" text-anchor="middle" fill="#111" font-size="20" font-weight="800">−</text>
+  <text x="89" y="172" text-anchor="middle" fill="#a6a49c" font-size="12">${estado}</text>
+  <rect x="200" y="10" width="146" height="172" rx="14" fill="#e0b423" stroke="#8a6d10" stroke-width="2"/>
+  <rect x="212" y="22" width="122" height="58" rx="5" fill="#b9c7a8" stroke="#4b5a3c" stroke-width="2"/>
+  <text x="218" y="36" fill="#1b2414" font-size="10" font-family="monospace" font-weight="700">V DC</text>
+  <text x="328" y="72" text-anchor="end" fill="#1b2414" font-size="30" font-family="monospace" font-weight="700">${lect}</text>
+  <circle cx="273" cy="122" r="24" fill="#2b2b2b" stroke="#111" stroke-width="2"/>
+  <line x1="273" y1="122" x2="266" y2="101" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round"/>
+  <text x="244" y="104" text-anchor="end" fill="#111" font-size="12" font-weight="800">V⎓</text>
+  <circle cx="240" cy="166" r="6" fill="#111"/><circle cx="306" cy="166" r="6" fill="#c21d1d"/>
+  <text x="240" y="156" text-anchor="middle" fill="#3a2f08" font-size="10">COM</text><text x="306" y="156" text-anchor="middle" fill="#3a2f08" font-size="10">V</text>
+  <path d="M306 166 V190 H182 V50 H50 V72" fill="none" stroke="#e04848" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M240 166 V184 H190 V60 H128 V72" fill="none" stroke="#d9d9d9" stroke-width="3.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+function grafArranque(){
+  const X=t=>50+t*28, Y=v=>200-(v-8)*24;   /* 0–10 s ; 8–15 V */
+  let g='';
+  for(let v=8;v<=15;v++) g+=`<line x1="50" y1="${Y(v)}" x2="330" y2="${Y(v)}" stroke="#2a2f3a"/><text x="44" y="${Y(v)+4}" text-anchor="end" fill="#a6a49c" font-size="11" font-family="monospace">${v}</text>`;
+  for(let t=0;t<=10;t+=2) g+=`<text x="${X(t)}" y="218" text-anchor="middle" fill="#a6a49c" font-size="11" font-family="monospace">${t}</text>`;
+  const p=`M${X(0)} ${Y(12.58)} H${X(2)} L${X(2.2)} ${Y(8.9)} L${X(2.6)} ${Y(9.5)} L${X(3)} ${Y(9.0)} L${X(3.4)} ${Y(9.6)} L${X(3.8)} ${Y(9.1)} L${X(4.4)} ${Y(13.4)} L${X(5.2)} ${Y(14.0)} H${X(10)}`;
+  return `<svg viewBox="0 0 340 250" role="img" aria-label="Gráfico de tensión en bornes de la batería durante el arranque">
+  ${g}<line x1="50" y1="${Y(8)}" x2="50" y2="${Y(15)}" stroke="#a6a49c"/><line x1="50" y1="${Y(8)}" x2="330" y2="${Y(8)}" stroke="#a6a49c"/>
+  <line x1="50" y1="${Y(9.6)}" x2="330" y2="${Y(9.6)}" stroke="#f4b942" stroke-dasharray="5 4"/><text x="328" y="${Y(9.6)-5}" text-anchor="end" fill="#f4b942" font-size="11">9,6 V</text>
+  <path d="${p}" fill="none" stroke="#7CFC9A" stroke-width="2.5"/>
+  <circle cx="${X(2.2)}" cy="${Y(8.9)}" r="4" fill="#ff5c5c"/>
+  <text x="${X(0.2)}" y="${Y(12.58)-8}" fill="#e8e6df" font-size="11">reposo 12,58</text>
+  <text x="${X(2.2)+8}" y="${Y(8.9)+14}" fill="#ff8080" font-size="11">mínimo 8,90</text>
+  <text x="${X(7.5)}" y="${Y(14)-8}" text-anchor="middle" fill="#e8e6df" font-size="11">en marcha 14,00</text>
+  <text x="${X(3)}" y="${Y(11.4)}" text-anchor="middle" fill="#a6a49c" font-size="10">arranque</text>
+  <text x="14" y="${Y(11.5)}" fill="#a6a49c" font-size="11" transform="rotate(-90 14 ${Y(11.5)})" text-anchor="middle">tensión (V)</text>
+  <text x="190" y="240" text-anchor="middle" fill="#a6a49c" font-size="11">tiempo (s) · forma esquemática</text>
+  </svg>`;
+}
+function dosLecturas(){
+  const lcd=(x,tit,val)=>`<rect x="${x}" y="30" width="150" height="80" rx="10" fill="#e0b423" stroke="#8a6d10" stroke-width="2"/>
+   <rect x="${x+10}" y="40" width="130" height="50" rx="5" fill="#b9c7a8" stroke="#4b5a3c" stroke-width="2"/>
+   <text x="${x+16}" y="53" fill="#1b2414" font-size="10" font-family="monospace" font-weight="700">V DC</text>
+   <text x="${x+134}" y="83" text-anchor="end" fill="#1b2414" font-size="28" font-family="monospace" font-weight="700">${val}</text>
+   <text x="${x+75}" y="20" text-anchor="middle" fill="#e8e6df" font-size="12" font-weight="700">${tit}</text>
+   <text x="${x+75}" y="126" text-anchor="middle" fill="#a6a49c" font-size="11">bornes de la batería</text>`;
+  return `<svg viewBox="0 0 340 140" role="img" aria-label="Dos lecturas del multímetro: reposo 12,62 V y motor en marcha 12,35 V">
+  ${lcd(10,'Llave OFF · reposo','12,62')}${lcd(180,'Motor en marcha','12,35')}</svg>`;
+}
+const FIG={1:()=>mmSvg('12,24','llave OFF · motor detenido'),5:()=>mmSvg('12,92','apagado hace dos minutos'),7:grafArranque,8:dosLecturas};
+
+let orden=[], i=0, pts=0, errores=[], nombre='', lista=[], repaso=false, pendientes=[], fechaTxt='';
+function baraja(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+
+$('sinJs').remove();
+$('nom').addEventListener('keydown',e=>{ if(e.key==='Enter') $('bIni').click(); });
+$('nom').addEventListener('input',()=>{ $('nomAv').textContent=''; $('nom').style.borderColor=''; });
+$('bIni').onclick=()=>{
+  nombre=$('nom').value.trim().replace(/\s+/g,' ');
+  if(nombre.split(' ').length<2){ $('nomAv').textContent='Falta el apellido: escribe nombre y al menos un apellido, separados por un espacio.'; $('nom').style.borderColor='var(--mal)'; $('nom').focus(); return; }
+  $('inicio').classList.add('oculto'); $('fin').classList.add('oculto'); $('zona').classList.remove('oculto');
+  empieza();
+};
+function empieza(){ lista=P.map((_,k)=>k); repaso=false; i=0; pts=0; errores=[]; muestra(); }
+
+function muestra(){
+  const p=P[lista[i]];
+  $('qN').textContent= repaso?`Repaso ${i+1} de ${lista.length} · pregunta ${lista[i]+1}`:`Pregunta ${i+1} de ${P.length}`;
+  $('qPts').textContent= repaso?'':(i?`Correctas: ${pts} de ${i}`:'');
+  $('qBar').style.width=(i/lista.length*100)+'%';
+  $('qTx').textContent=p.tx;
+  const fg=$('qFig'); if(FIG[lista[i]]){fg.innerHTML=FIG[lista[i]]();fg.classList.remove('oculto');} else {fg.innerHTML='';fg.classList.add('oculto');}
+  const d=$('qDato'); if(p.dato){d.textContent=p.dato;d.classList.remove('oculto');} else d.classList.add('oculto');
+  $('qFb').className='fb oculto'; $('bSig').classList.add('oculto');
+  const box=$('qOps'); box.innerHTML='';
+  orden=baraja(p.op.map((_,k)=>k));
+  orden.forEach(k=>{ const b=document.createElement('button'); b.className='bt'; b.textContent=p.op[k]; b.dataset.k=k; b.onclick=()=>responde(k); box.appendChild(b); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function responde(k){
+  const q=lista[i], p=P[q], ok=k===p.c;
+  if(!repaso){ if(ok) pts++; else errores.push(q); } else if(!ok) pendientes.push(q);
+  [...$('qOps').children].forEach(b=>{ b.disabled=true; const kk=+b.dataset.k;
+    if(kk===p.c) b.classList.add('okb'); else if(kk===k) b.classList.add('malb'); else b.classList.add('apag'); });
+  const f=$('qFb'); f.className='fb '+(ok?'ok':'mal');
+  f.innerHTML=(ok?'<b>Correcto.</b> ':`<b>No. Era: «${p.op[p.c]}».</b> `)+p.fb+`<span class="ref">Interactivo de la batería, sección ${p.sec}.</span>`;
+  const s=$('bSig'); s.textContent= i<lista.length-1?'Siguiente →':(repaso?'Volver al resultado':'Ver resultado'); s.classList.remove('oculto');
+  if(!repaso) $('qPts').textContent=`Correctas: ${pts} de ${i+1}`;
+  s.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+$('bSig').onclick=()=>{ if(i<lista.length-1){ i++; muestra(); } else fin(); };
+
+function fin(){
+  $('zona').classList.add('oculto'); $('fin').classList.remove('oculto');
+  const d=new Date(), z=n=>String(n).padStart(2,'0');
+  if(!repaso) fechaTxt=`${z(d.getDate())}-${z(d.getMonth()+1)}-${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;
+  $('rNom').textContent=nombre;
+  $('rFecha').textContent=fechaTxt;
+  if(repaso){ $('copiaMsj').textContent= pendientes.length?`En el repaso aún fallaste: ${pendientes.map(e=>e+1).join(', ')}. Revisa esas secciones del interactivo.`:'En el repaso respondiste bien todas las que habías fallado.'; } else $('copiaMsj').textContent='';
+  $('bRepaso').style.display=errores.length?'':'none';
+  $('rPts').textContent=`${pts} de ${P.length}`;
+  $('rGrande').textContent=`${pts}/${P.length}`;
+  $('rMsj').textContent= pts===P.length?'Todas correctas.': pts>=6?'Revisa las preguntas que fallaste en el interactivo.':'Vuelve a recorrer el interactivo de la batería antes de intentarlo otra vez.';
+  $('rRev').innerHTML= errores.length? '<b>Para repasar:</b>'+errores.map(e=>`<div class="fila"><span>Pregunta ${e+1}</span><span>sección ${P[e].sec}</span></div>`).join('') : '';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('bOtra').onclick=()=>{ $('fin').classList.add('oculto'); $('zona').classList.remove('oculto'); empieza(); };
+$('bRepaso').onclick=()=>{ $('fin').classList.add('oculto'); $('zona').classList.remove('oculto'); lista=baraja(errores); repaso=true; pendientes=[]; i=0; muestra(); };
+$('bCopia').onclick=async()=>{
+  const t=`Cuestionario batería 12 V · ${nombre} · ${fechaTxt} · ${pts}/${P.length}`+(errores.length?` · falló: ${errores.map(e=>e+1).join(', ')}`:'');
+  try{ await navigator.clipboard.writeText(t); $('copiaMsj').textContent='Copiado: '+t; }
+  catch(e){ $('copiaMsj').textContent='No se pudo copiar automáticamente. Copia este texto: '+t; }
+};
+</script>
+</body>
+</html>

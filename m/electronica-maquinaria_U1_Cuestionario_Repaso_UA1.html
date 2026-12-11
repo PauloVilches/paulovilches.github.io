@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
+<meta name="description" content="Repaso de la Unidad 1: semiconductores, rectificación y transistor">
+<title>Repaso Unidad 1</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--borde:#2a2f3a;--tx:#e8e6df;--tx2:#a6a49c;--ok:#48c774;--mal:#ff5c5c;--acc:#5aa9ff;--rotulo:#f4b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}
+.sub{color:var(--tx2);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:14px;margin:12px 0}
+.card h2{font-size:1.1rem;margin:0 0 8px;color:var(--acc)}
+.card h2 .n{color:var(--rotulo);margin-right:6px}
+.barra{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.95);border-bottom:1px solid var(--borde);padding:8px 16px;display:flex;gap:12px;align-items:center;font-weight:700}
+.barra .pr{flex:1;height:8px;background:#232835;border-radius:99px;overflow:hidden}
+.barra .pr i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.preg{background:#1c2130;border-left:3px solid var(--acc);padding:10px 12px;border-radius:8px;margin:12px 0}
+.preg .cab{display:flex;justify-content:space-between;color:var(--tx2);font-size:.82rem;margin-bottom:4px}
+.preg .cab b{color:var(--rotulo)}
+.dato{background:#0c0e12;border:1px solid var(--borde);border-radius:8px;padding:8px 10px;margin:8px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92rem}
+.alts{display:grid;gap:6px;margin-top:8px}
+.bt{background:#232835;color:var(--tx);border:1px solid var(--borde);border-radius:9px;padding:10px 14px;font-weight:600;font-size:.97rem;cursor:pointer;text-align:left}
+.bt[disabled]{cursor:default;opacity:.55}
+.bt.si{background:var(--ok);color:#08131f;opacity:1;border-color:var(--ok)}
+.bt.no{background:var(--mal);color:#fff;opacity:1;border-color:var(--mal)}
+.resp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+input[type=text]{width:130px;font-size:1.1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--borde);background:#0c0e12;color:var(--tx)}
+.resp .bt{text-align:center}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:#10251a;border-left:3px solid var(--ok)}
+.fb.mal{display:block;background:#241516;border-left:3px solid var(--mal)}
+.final{text-align:center}
+.final .big{font:800 2.4rem ui-monospace,monospace;color:var(--rotulo)}
+.tabla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tabla>div{background:#0c0e12;border:1px solid var(--borde);border-radius:9px;padding:8px}
+.tabla .r{font-size:.74rem;color:var(--tx2);text-transform:uppercase}
+.tabla .v{font:700 1.15rem ui-monospace,monospace;color:#7CFC9A}
+@media(max-width:560px){.tabla{grid-template-columns:1fr}}
+.ref{width:100%;border-collapse:collapse;font-size:.9rem}
+.ref td{border-top:1px solid var(--borde);padding:5px 4px;vertical-align:top}
+.ref td:last-child{font-family:ui-monospace,monospace;white-space:nowrap;text-align:right}
+.term{border-bottom:2px dotted var(--rotulo);cursor:help;outline:none}
+.term:focus,.term.on{background:#3a2a08}
+#tip{position:absolute;z-index:20;display:none;max-width:320px;background:#0c0e12;color:var(--tx);border:1px solid var(--rotulo);border-radius:8px;padding:8px 10px;font-size:.9rem;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#tip b{color:var(--rotulo)}
+.osc{background:#06120c;border:1px solid #1f3b2b;border-radius:8px;margin:8px 0;padding:4px}
+.osc svg{display:block;width:100%;height:auto}
+.fig{background:#0c0e12;border:1px solid var(--borde);border-radius:8px;margin:8px 0;padding:6px}
+.fig svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.osc svg{max-width:460px;margin:0 auto}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--tx2);margin:4px 2px}
+footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid var(--borde);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="barra"><span id="cont">0 / 20</span><span class="pr"><i id="prog"></i></span><span id="pts" style="color:var(--ok)">0 correctas</span></div>
+<div class="wrap">
+<h1>Repaso de la Unidad 1</h1>
+<p class="sub">Semiconductores, rectificación y transistor · 20 preguntas con retroalimentación · práctica sin nota</p>
+
+<div class="card">
+  <h2>Cómo se usa</h2>
+  <p style="margin:0 0 8px">Cada pregunta se responde una sola vez y entrega de inmediato el resultado y su fundamento. Los números van con coma decimal (por ejemplo 15,6). Los términos <span style="border-bottom:2px dotted var(--rotulo)">subrayados con puntos</span> muestran su definición al acercar el puntero o al tocarlos. Usa estos valores de referencia, los mismos del complemento al TD1:</p>
+  <table class="ref">
+    <tr><td>Caída directa, diodo de silicio</td><td>0,6 – 0,7 V</td></tr>
+    <tr><td>Caída directa, diodo Schottky</td><td>0,2 – 0,4 V</td></tr>
+    <tr><td>V<sub>BE</sub> transistor simple · Darlington</td><td>0,6 – 0,7 V · ≈ 1,3 V</td></tr>
+    <tr><td>V<sub>CE</sub> saturación, simple · Darlington</td><td>cerca de 0,2 V · 0,9 – 1,2 V</td></tr>
+    <tr><td>Regulación, sistema de 24 V a régimen</td><td>27,5 – 28,8 V</td></tr>
+    <tr><td>Rizado admisible en bornes de batería (escala CA)</td><td>≤ 0,5 V</td></tr>
+    <tr><td>TIP122 sin disipador, a 25 °C</td><td>2 W</td></tr>
+  </table>
+</div>
+
+<div class="card"><h2><span class="n">A</span>Semiconductores y diodo</h2><div id="bA"></div></div>
+<div class="card"><h2><span class="n">B</span>Rectificación, filtro y osciloscopio</h2><div id="bB"></div></div>
+<div class="card"><h2><span class="n">C</span>Transistor y TIP122</h2><div id="bC"></div></div>
+
+<div class="card final" id="fin" style="display:none">
+  <h2>Resultado</h2>
+  <div class="big" id="finN"></div>
+  <div id="finTxt" style="margin-top:6px"></div>
+  <div class="tabla" id="finTabla"></div>
+  <div style="margin-top:12px"><button class="bt" id="otra" style="text-align:center">Volver a empezar</button></div>
+</div>
+
+<footer>
+  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
+  Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Criterios 1.1.1, 1.1.3, 1.1.6, 1.1.7 y 1.1.8<br>
+  Forma de onda de la pregunta 7 calculada para 12 V eficaces y 0,7 V de caída en el diodo; la amplitud medida en el laboratorio depende del transformador y de la carga. Valores de referencia: complemento al TD1 de la asignatura y hoja de datos onsemi TIP120/TIP121/TIP122. Son valores de trabajo para el ejercicio; en el equipo real rige el manual del fabricante.
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const f=(v,d)=>v.toFixed(d).replace('.',',');
+/* t: 'mc' (ok = índice) o 'num' (val, tol); b: bloque */
+const P=[
+/* ---------- A · Semiconductores y diodo ---------- */
+{b:'A',t:'mc',c:'1.1.1',q:'Un diodo rectificador de silicio está conduciendo una corriente baja, de unos 10 mA, en un circuito de 24 V. ¿Qué caída de tensión esperas medir entre ánodo y cátodo?',
+ o:['Entre 0,2 y 0,4 V','Entre 0,6 y 0,7 V','Cerca de 1,4 V','Depende de la alimentación: con 24 V, varios volt'],ok:1,
+ ex:{0:'Entre 0,2 y 0,4 V es la caída de un diodo Schottky, no la de uno de silicio.',2:'1,4 V es la caída de dos uniones en serie, como los dos diodos que conducen en un puente. Aquí hay un solo diodo.',3:'La caída directa de un diodo no depende de la tensión del circuito: el resto de los 24 V queda en la carga.'},rep:'tabla de valores de referencia al inicio de este repaso (caída directa del silicio y del Schottky) y guía «Del protoboard al puente rectificador», bloque 04, ejercicio 4 (por qué el puente pierde 1,4 V).',
+ fb:'Con corrientes bajas, la caída directa del silicio es de 0,6 a 0,7 V, sin importar si el circuito es de 12 o de 24 V. Con corrientes altas sube un poco: cerca de 1 A, un 1N4007 cae unos 0,9 a 1,0 V, y su hoja de datos indica hasta 1,1 V. 0,2 a 0,4 V corresponde a un Schottky, y 1,4 V son dos uniones en serie, como en el puente.'},
+{b:'A',t:'mc',c:'1.1.6',q:'Mides un diodo desconectado del circuito, con el multímetro en escala de diodo. Roja en ánodo y negra en cátodo marca 0,00 V. Invirtiendo las puntas marca otra vez 0,00 V. ¿Cuál es el diagnóstico?',
+ o:['Diodo en buen estado','Diodo abierto','Diodo en cortocircuito','No se puede saber fuera del circuito'],ok:2,
+ ex:{0:'Un diodo en buen estado marca 0,6 a 0,7 V en directa y OL en inversa: conduce en un solo sentido. Este conduce en los dos.',1:'Un diodo abierto no conduce en ningún sentido: marca OL en los dos. 0,00 V es lo contrario, un paso directo.',3:'Fuera del circuito es justamente donde la escala de diodo da un diagnóstico seguro: no hay otros componentes en paralelo que alteren la lectura.'},rep:'TP1, actividad 3, recuadro «Cómo se mide», y guía del TIP122, parte 02 (el transistor 2 muestra cómo se ve un corto: 0,00 V en los dos sentidos).',
+ fb:'0,00 V en los dos sentidos es un camino directo, sin unión: cortocircuito. Un diodo abierto marca OL en los dos sentidos, y uno en buen estado marca 0,6 a 0,7 V en directa y OL en inversa.'},
+{b:'A',t:'mc',c:'1.1.1',q:'¿Qué ocurre en la unión PN de un diodo cuando lo polarizas en inversa?',
+ o:['La barrera de potencial se ensancha y solo circula una corriente de fuga del orden de microampere','La barrera desaparece y el diodo conduce con 0,7 V','El diodo conduce igual que en directa, pero con la polaridad al revés','La unión se destruye apenas se aplica tensión inversa'],ok:0,
+ ex:{1:'Eso ocurre en directa: con unos 0,7 V la barrera deja de oponerse y el diodo conduce. En inversa pasa lo contrario.',2:'Si el diodo condujera igual en los dos sentidos no serviría para rectificar. En inversa bloquea: por eso un diodo sano marca OL al medirlo al revés.',3:'La unión soporta tensión inversa hasta su tensión de ruptura: en un 1N4007, 1000 V. Bajo ese valor solo bloquea.'},rep:'complemento al TD1 (unión PN en directa y en inversa) y guía «Del protoboard al puente rectificador», bloque 03, recuadro «Hoja de datos» (1000 V en inversa del 1N4007).',
+ fb:'En inversa la zona de agotamiento se ensancha y bloquea el paso de corriente; queda solo la fuga, del orden de µA. Por eso un diodo en buen estado marca OL en inversa. La unión se destruye recién si se supera su tensión de ruptura, que en un 1N4007 es de 1000 V.'},
+{b:'A',t:'num',c:'1.1.6',q:'Un LED indicador del tablero se alimenta con 24 V. El LED cae 2,0 V y debe trabajar con 20 mA. ¿Qué resistencia en serie necesita? Usa R = (V alimentación − V LED) ÷ I, la misma forma del caso 3 del complemento al TD1.',u:'Ω',val:1100,tol:30,
+ rep:'complemento al TD1, caso 3 (resistencia en serie con un LED), y TP1, actividad 1 (R1 de 1 kΩ en serie con el LED D2).',
+ fb:v=>'R = (24 − 2,0) V ÷ 0,020 A = 22 ÷ 0,020 = 1100 Ω. Sin esa resistencia el LED queda conectado directo a 24 V y se quema: el diodo no limita la corriente, la deja pasar.',
+ err:v=>Math.abs(v-1.1)<0.05?'Te dio en kΩ: 1,1 kΩ son 1100 Ω. Escríbelo en ohm.':Math.abs(v-1200)<20?'Usaste 24 V completos. Primero resta la caída del LED: a la resistencia le quedan 22 V.':'Resta la caída del LED a la alimentación y divide por la corriente en ampere (20 mA = 0,020 A).'},
+{b:'A',t:'num',c:'1.1.1',q:'La bobina de una electroválvula hidráulica tiene 40 mH y trabaja con 2 A. El transistor de salida de la UCE la desconecta en 20 µs y no hay diodo de supresión. ¿Qué tensión se induce en la bobina en la apertura? Usa v = L · Δi ÷ Δt.',u:'V',val:4000,tol:40,
+ rep:'guía «Compuertas lógicas», parte 05 (diodo de supresión sobre la bobina del relé), y complemento al TD1 (tensión inducida en una bobina).',
+ fb:v=>'v = 0,040 H × (2 A ÷ 0,000020 s) = 0,040 × 100 000 = 4000 V. Esa tensión cae sobre el transistor de salida y lo perfora. Es la razón de que una UCE de reemplazo vuelva a quemarse si la electroválvula perdió su diodo.',
+ err:v=>Math.abs(v-4)<0.1?'Revisa las unidades: 40 mH = 0,040 H y 20 µs = 0,000020 s.':'Pasa todo a unidades base: 0,040 H, 2 A y 0,000020 s. Divide la corriente por el tiempo y multiplica por L.'},
+{b:'A',t:'mc',c:'1.1.3',q:'Un diodo Zener de 5,1 V se conecta polarizado en inversa, con una resistencia en serie, a una fuente de 12 V. ¿Qué tensión mides entre los terminales del Zener?',
+ o:['5,1 V','12 V','0,7 V','0 V, porque en inversa no conduce'],ok:0,
+ ex:{1:'12 V los medirías si el Zener no condujera nunca. Al llegar a sus 5,1 V conduce en inversa y los sostiene; el resto cae en la resistencia.',2:'0,7 V es la caída de un diodo en directa. Aquí el Zener está polarizado en inversa.',3:'El Zener sí conduce en inversa una vez que la tensión aplicada alcanza la suya: esa es su función.'},
+ fb:'El Zener no conduce en inversa mientras la tensión aplicada sea menor que la suya. Al alcanzarla conduce de cátodo a ánodo y mantiene sus 5,1 V entre terminales; los 6,9 V restantes caen en la resistencia. 0,7 V sería la caída de un diodo en directa. Es la diferencia con el diodo rectificador que describe el DR1: la zona de conducción directa es igual, el comportamiento en inversa no.'},
+/* ---------- B · Rectificación ---------- */
+{b:'B',t:'mc',c:'1.1.7',fig:'mediaOnda',q:'Esta es la pantalla del rectificador de media onda de la actividad 1 del TP1: secundario de 12 V eficaces a 50 Hz, diodo 1N4007, sin condensador. ¿Qué explica lo que ves en la traza de salida durante el semiciclo negativo?',
+ o:['El diodo queda polarizado en inversa y bloquea: la salida queda en 0 V','El transformador deja de entregar tensión en ese semiciclo','El osciloscopio está en acople AC y recorta la parte negativa','La carga se descarga lentamente, como un condensador'],ok:0,
+ ex:{1:'La traza azul punteada (CH1, secundario) muestra que el transformador sí entrega el semiciclo negativo. El que no lo deja pasar es el diodo.',2:'El acople AC solo quita la componente continua de la señal; no recorta un semiciclo. Además, el CH1 de la misma pantalla muestra el semiciclo negativo completo.',3:'En este montaje no hay condensador: no hay nada que se descargue lentamente. La salida baja a 0 V y se queda ahí.'},rep:'guía «Del protoboard al puente rectificador», bloque 03 (selecciona «Sin C» y compara la traza azul con la verde), y TP1, actividad 1, pregunta 1.5.',
+ fb:'La traza azul muestra que el secundario sí entrega el semiciclo negativo. El diodo, con el cátodo más positivo que el ánodo, queda en inversa y no conduce: la carga no recibe nada y la salida queda en 0 V la mitad del tiempo. La descarga lenta aparece recién al agregar el condensador de filtro. En el semiciclo positivo la salida queda 0,7 V bajo el secundario: es la caída de tensión del diodo.'},
+
+{b:'B',t:'num',c:'1.1.6',q:'Un puente rectificador se alimenta con un secundario de 12 V eficaces. Sin condensador, ¿cuál es la tensión de peak sobre la carga? (V peak = V eficaz × 1,41)',u:'V',val:15.57,tol:0.35,
+ rep:'guía «Del protoboard al puente rectificador», bloque 04 (lectura «V peak salida» sin condensador) y ejercicio 4.',
+ fb:v=>'12 × 1,41 = 16,9 V de peak en el secundario. En cada semiciclo conducen dos diodos en serie y se pierden 1,4 V: quedan cerca de 15,6 V sobre la carga.',
+ err:v=>Math.abs(v-16.97)<0.4?'Ese es el peak del secundario. Falta restar los dos diodos que conducen en serie en cada semiciclo: 1,4 V.':Math.abs(v-16.27)<0.35?'Restaste un solo diodo. En el puente la corriente atraviesa dos en cada semiciclo.':Math.abs(v-10.6)<0.4?'Restaste los diodos a los 12 V eficaces. Primero pasa a peak (× 1,41) y después resta 1,4 V.':'Pasa a peak multiplicando por 1,41 y resta la caída de los dos diodos que conducen.'},
+{b:'B',t:'mc',c:'1.1.7',q:'Cambias el condensador de filtro de 100 µF por uno de 1000 µF, con la misma carga. ¿Qué pasa con el rizado?',
+ o:['Aumenta, porque el condensador almacena más','Baja: el condensador se descarga más lento entre un pulso y el siguiente','No cambia, el rizado depende solo de la frecuencia de la red','Desaparece la componente continua'],ok:1,
+ ex:{0:'Que almacene más carga es justamente lo que reduce el rizado: con más capacidad, la tensión baja menos entre un pulso y el siguiente.',2:'La frecuencia de la red fija cada cuánto llegan los pulsos, no cuánto baja la tensión entre ellos. Eso lo deciden la capacidad y la carga.',3:'El condensador no quita la continua: la sostiene. Lo que reduce es la ondulación que va encima.'},rep:'guía «Del protoboard al puente rectificador», bloque 03: selecciona 100 µF y después 1000 µF y compara «Rizado p-p».',
+ fb:'El condensador se carga en el peak y se descarga sobre la carga mientras el diodo no conduce. Con diez veces más capacidad la descarga es más lenta y la tensión alcanza a bajar menos antes del pulso siguiente: menor rizado.'},
+{b:'B',t:'mc',c:'1.1.8',q:'Mides la salida de un rectificador desconocido conectado a la red de 50 Hz. Entre un peak de rizado y el siguiente hay 2 divisiones, con la base de tiempo en 5 ms/div. ¿Qué te permite afirmar la medición?',
+ o:['Que es de media onda, porque la red es de 50 Hz','Que el rizado es de 100 Hz, así que el rectificador aprovecha los dos semiciclos','Que el condensador está malo','Nada, falta medir la amplitud'],ok:1,
+ ex:{0:'Con media onda habría un pulso por ciclo de red: 20 ms entre peaks, no 10 ms.',2:'El periodo del rizado no dice nada del condensador: depende de la red y del tipo de rectificador. Para juzgar el condensador se mide la amplitud del rizado.',3:'Para esta conclusión no hace falta la amplitud: el periodo basta para saber cuántos pulsos hay por ciclo de red.'},rep:'guía «Del protoboard al puente rectificador», bloque 04, ejercicio 3, y bloque 05, lectura 2 (periodo y frecuencia).',
+ fb:'T = 2 div × 5 ms/div = 10 ms, f = 1 ÷ 0,010 s = 100 Hz. Con red de 50 Hz eso solo sale si hay un pulso por cada semiciclo: onda completa. La medición no dice nada del condensador; para eso hay que medir la amplitud del rizado.'},
+{b:'B',t:'num',c:'1.1.6',q:'La traza ocupa 3,5 divisiones de peak a peak y la escala vertical está en 2 V/div. ¿Cuál es la amplitud peak a peak?',u:'V',val:7,tol:0.05,
+ rep:'guía «Del protoboard al puente rectificador», bloque 05, lectura 1.',
+ fb:v=>'3,5 div × 2 V/div = 7 V peak a peak. Se cuentan divisiones y se multiplica por la escala.',
+ err:v=>Math.abs(v-1.75)<0.05?'Dividiste. Las divisiones se multiplican por la escala.':'Multiplica las divisiones por la escala vertical.'},
+{b:'B',t:'mc',c:'1.1.8',q:'Cargador frontal con sistema de 24 V. Con el motor a régimen mides en los bornes de la batería 28,1 V en escala de CC y 1,5 V en escala de CA. ¿Qué sostienen esas dos lecturas?',
+ o:['El regulador está malo, porque hay alterna en la batería','La batería está mala','La continua está dentro de la regulación, pero el rizado triplica lo admisible: el problema apunta a la rectificación, por ejemplo un diodo del puente abierto','Todo está normal: con el motor funcionando siempre hay alterna'],ok:2,
+ ex:{0:'Los 28,1 V en CC caen dentro de la regulación de 27,5 a 28,8 V: el regulador sostiene la tensión. Lo que está fuera de rango es la alterna.',1:'Ninguna de las dos lecturas mide el estado de la batería. El rizado de 1,5 V viene de la rectificación.',3:'Siempre hay algo de rizado, pero el admisible es hasta 0,5 V. 1,5 V es el triple.'},rep:'tabla de valores de referencia al inicio de este repaso (regulación de 24 V y rizado admisible) y guía «Del protoboard al puente rectificador», bloque 05, lectura 3 (qué es el rizado).',
+ fb:'28,1 V cae dentro de 27,5 a 28,8 V: el regulador sostiene la tensión. 1,5 V de CA contra un máximo de 0,5 V es rizado excesivo, y el rizado depende de los seis diodos del puente. Es lo que la evidencia sostiene; condenar la batería o el regulador no deriva de estas dos lecturas.'},
+{b:'B',t:'mc',c:'1.1.1',q:'En un puente rectificador de cuatro diodos, durante el semiciclo positivo de la alterna, ¿qué hacen los cuatro diodos?',
+ o:['Conducen dos en serie, y los otros dos quedan polarizados en inversa y bloquean','Conducen los cuatro a la vez','Conduce uno solo, igual que en la media onda','No conduce ninguno: la carga se alimenta desde el condensador'],ok:0,
+ ex:{1:'En cada semiciclo hay dos diodos con el cátodo más positivo que el ánodo: quedan en inversa y bloquean. No pueden conducir los cuatro a la vez.',2:'Con un solo diodo la corriente no tendría camino de vuelta a la fuente: en el puente sale por un diodo y vuelve por otro.',3:'En el semiciclo positivo los diodos sí conducen: es cuando la fuente entrega energía a la carga. El condensador, si lo hay, alimenta la carga solo entre pulsos.'},rep:'guía «Del protoboard al puente rectificador», bloque 04: selecciona «Semiciclo positivo» y «Semiciclo negativo» y mira qué diodos se iluminan.',
+ fb:'En cada semiciclo conduce una pareja distinta: en el positivo, una pareja lleva la corriente desde la fuente a través de la carga y de vuelta; la otra pareja queda en inversa. En el semiciclo negativo se invierten las parejas, y la corriente atraviesa la carga en el mismo sentido. Por eso el puente aprovecha los dos semiciclos y pierde 1,4 V: siempre hay dos diodos en serie.'},
+/* ---------- C · Transistor ---------- */
+{b:'C',t:'mc',c:'1.1.1',x:['zona activa'],q:'En el simulador del TIP122 subes el potenciómetro de a poco y el transistor está en zona activa. ¿Qué relación hay entre la corriente de base y la corriente de colector?',
+ o:['La corriente de colector es proporcional a la de base: I<sub>C</sub> ≈ β × I<sub>B</sub>','La corriente de colector no depende de la de base, solo de la carga','No circula corriente de colector hasta que el transistor se satura','La corriente de colector es igual a la de base'],ok:0,
+ ex:{1:'Eso pasa en saturación, cuando la carga limita la corriente. En zona activa la base es la que manda.',2:'La corriente de colector empieza a circular apenas el transistor sale de corte y sube con la de base en toda la rampa. La saturación es el final de la rampa, no su comienzo.',3:'Si fueran iguales no habría amplificación. En el TIP122 la corriente de colector es más de mil veces la de base.'},rep:'guía del TIP122, parte 03: sube el potenciómetro de a poco y mira «Ganancia IC ÷ IB» y el punto amarillo en la rampa de la curva.',
+ fb:'En zona activa una corriente de base pequeña controla una corriente de colector mucho mayor, en proporción a la ganancia: el transistor trabaja como amplificador de corriente. En el simulador es la rampa de la curva: subes I<sub>B</sub> y sube I<sub>C</sub>. Cuando I<sub>C</sub> deja de subir, el transistor pasó a saturación, y ahí la corriente la limita la carga.'},
+
+{b:'C',t:'mc',c:'1.1.1',x:['saturado'],q:'El transistor que maneja una ampolleta ya está saturado y sigues subiendo la corriente de base. ¿Qué pasa con la corriente de colector?',
+ o:['Sube en proporción a la ganancia','Se queda igual: ahora la limita la carga, no la base','Baja, porque el transistor se calienta','Se invierte'],ok:1,
+ ex:{0:'La proporción con la ganancia vale solo en zona activa. Saturado, la corriente la limita la carga.',2:'La temperatura no es la que fija la corriente de colector en saturación: la fija la ampolleta con su tensión de alimentación.',3:'La corriente de colector no cambia de sentido por subir la de base: sigue entrando por el colector y saliendo por el emisor.'},rep:'guía del TIP122, parte 03 (lleva el potenciómetro al 100 % y mira el tramo plano de la curva) y parte 04, pregunta 3.',
+ fb:'En saturación el transistor ya no amplifica: conecta. La corriente de colector la fija la ampolleta con su tensión de alimentación, y la relación I<sub>C</sub> ÷ I<sub>B</sub> deja de valer. Es lo que viste en la curva del simulador del TIP122: después del quiebre la línea queda plana.'},
+{b:'C',t:'num',c:'1.1.6',q:'Un transistor NPN simple debe gobernar un solenoide de 24 V que consume 2 A. Su ganancia es β = 80. ¿Qué corriente de base mínima necesita para llevarlo a saturación? (I<sub>B</sub> = I<sub>C</sub> ÷ β)',u:'mA',val:25,tol:0.5,
+ rep:'guía del TIP122, parte 03 (ganancia I<sub>C</sub> ÷ I<sub>B</sub>) y parte 04, pregunta 2.',
+ fb:v=>'I<sub>B</sub> = I<sub>C</sub> ÷ β = 2 A ÷ 80 = 0,025 A = 25 mA. En la práctica se trabaja con el doble, para asegurar la saturación con el transistor caliente, cuando β cambia.',
+ err:v=>Math.abs(v-0.025)<0.001?'Ese resultado está en ampere. Pásalo a mA: × 1000.':Math.abs(v-160)<1?'Multiplicaste. La corriente de base es la de colector dividida por la ganancia.':'Divide la corriente de colector por β y expresa el resultado en mA.'},
+{b:'C',t:'mc',c:'1.1.6',q:'Un TIP122 sin disipador conduce 2 A saturado y mides V<sub>CE</sub> = 1,1 V. ¿Qué concluyes?',
+ o:['Disipa 0,55 W: no hay problema','Disipa 2,2 W, más que los 2 W que admite sin disipador a 25 °C: necesita disipador','Disipa 48 W, porque P = 24 V × 2 A','No disipa nada: saturado es un interruptor cerrado'],ok:1,
+ ex:{0:'0,55 W sale de dividir 1,1 ÷ 2. La potencia es tensión por corriente: 1,1 V × 2 A.',2:'Los 24 V no quedan entre colector y emisor: casi todos caen en la carga. La potencia del transistor se calcula con su propia caída de tensión, V<sub>CE</sub>.',3:'Saturado no es ideal: el Darlington deja cerca de 1 V entre colector y emisor, y esa caída de tensión por la corriente es calor.'},rep:'guía del TIP122, parte 03 (lectura «Calor en el transistor» y aviso de 2 W sin disipador), y la tabla de valores de referencia al inicio de este repaso.',
+ fb:'P = V<sub>CE</sub> × I<sub>C</sub> = 1,1 V × 2 A = 2,2 W. Sin disipador el TIP122 admite 2 W a 25 °C, y en un compartimiento de máquina la temperatura es mayor. Saturado no es lo mismo que ideal: el Darlington deja casi 1 V entre colector y emisor, y esa tensión por la corriente es calor.'},
+{b:'C',t:'mc',c:'1.1.3',q:'Un TIP122 conmuta una carga por el lado de masa: la carga va entre +24 V y el colector, y el emisor va a masa. El técnico lo atornilla directo al chasis, sin mica aislante. ¿Qué pasa?',
+ o:['Nada: la aleta no tiene conexión eléctrica','Mejora la disipación y el circuito funciona igual','La aleta es colector: el colector queda a masa y la carga queda encendida permanentemente, sin importar la base','El transistor queda en corte para siempre'],ok:2,
+ ex:{0:'En el encapsulado TO-220 del TIP122 la aleta sí tiene conexión: es colector.',1:'La disipación mejora, pero el colector queda unido a masa. El circuito ya no funciona igual.',3:'Con el colector a masa, la carga queda conectada entre +24 V y masa sin pasar por el transistor: queda encendida, no apagada.'},rep:'guía del TIP122, parte 01 (nota de la distribución de patas: la aleta metálica también es colector).',
+ fb:'En el encapsulado TO-220 del TIP122 la aleta metálica es colector. Atornillada al chasis sin aislante, el colector queda unido a masa y la carga recibe los 24 V todo el tiempo: el transistor quedó puenteado.'},
+{b:'C',t:'mc',c:'1.1.8',q:'Mides un TIP122 fuera del circuito en escala de diodo. B-E y B-C conducen con la roja en la base y marcan OL al revés. Con la roja en E y la negra en C hay lectura. ¿Qué concluyes?',
+ o:['Está en cortocircuito entre colector y emisor','Es normal en este Darlington: su circuito interno da esa lectura, y se juzga con la hoja de datos, no con la regla del transistor simple','Tiene la unión base-colector abierta','Hay que medirlo en escala de Ω para confirmar'],ok:1,
+ ex:{0:'Un corto colector-emisor marca 0,00 V en los dos sentidos, no una lectura de unión en un solo sentido.',2:'B-C conduce con la roja en la base y marca OL al revés: esa unión está bien. Abierta marcaría OL en los dos sentidos.',3:'En escala de Ω la lectura de una unión cambia de un multímetro a otro. El diagnóstico se hace en escala de diodo.'},rep:'guía del TIP122, parte 01 (circuito interno, resistencia de 120 Ω) y parte 02, transistor 1.',
+ fb:'En un transistor simple, cualquier lectura entre colector y emisor sería falla. El TIP122 tiene componentes internos que dan lectura con la roja en E y la negra en C. Un corto marcaría 0,00 V en los dos sentidos. Es el caso 1 del simulador del TIP122.'},
+{b:'C',t:'mc',c:'1.1.8',q:'Un compañero mide un NPN en escala de diodo: roja en base y negra en emisor, 0,66 V; al invertir, OL. Escribe en el informe: «transistor en buen estado». ¿Qué sostiene la medición?',
+ o:['Que el transistor está en buen estado','Solo que la unión base-emisor está bien. Faltan base-colector y colector-emisor para concluir algo del transistor','Que el transistor es PNP','Que está en cortocircuito'],ok:1,
+ ex:{0:'Dos lecturas prueban una sola unión. Con B-C abierta o C-E en corto, estas mismas dos lecturas saldrían iguales.',2:'Con la roja en la base y lectura en directa, la unión base-emisor responde como la de un NPN. En un PNP la lectura directa sale con la negra en la base.',3:'Un corto marcaría 0,00 V en los dos sentidos. Aquí B-E conduce en un sentido y bloquea en el otro: esa unión está sana.'},rep:'TP1, actividad 3, tabla 3.1 (las seis mediciones), y guía del TIP122, parte 02 (las seis combinaciones).',
+ fb:'Dos de seis lecturas prueban una unión, no el transistor. Con B-C abierta o C-E en corto, esas mismas dos lecturas saldrían iguales. «En buen estado» se escribe después de medir las seis combinaciones.'}
+];
+
+const GLOS=[["electroválvula hidráulica proporcional", "Electroválvula que regula el caudal o la presión de aceite en proporción a la corriente que recibe. La UCE la comanda con señal PWM."], ["electroválvula hidráulica", "Válvula del circuito hidráulico que se abre, se cierra o regula el paso de aceite mediante un solenoide comandado eléctricamente."], ["electroválvula", "Válvula accionada por un solenoide: la corriente en la bobina mueve el núcleo que abre o cierra el paso de fluido."], ["diodo de supresión", "Diodo conectado sobre una carga inductiva (bobina, relé, solenoide) que da un camino a la corriente cuando la carga se desconecta y limita la tensión inducida."], ["transistor de salida", "Transistor de la UCE que conecta y desconecta la carga (electroválvula, relé, ampolleta). Es la etapa que maneja la corriente de potencia."], ["tensión inducida", "Tensión que aparece en una bobina cuando cambia la corriente que la recorre. Mientras más rápido es el cambio, mayor es la tensión."], ["v = L · Δi ÷ Δt", "Ley de inducción aplicada a una bobina. v: tensión inducida (V). L: inductancia (H). Δi: variación de la corriente (A). Δt: tiempo en que ocurre esa variación (s)."], ["UCE", "Unidad de control electrónico: módulo que lee sensores, procesa y comanda actuadores. En los manuales Caterpillar y Komatsu aparece como ECM."], ["bobina", "Conductor enrollado en espiras. Al circular corriente crea un campo magnético y almacena energía en él. Su propiedad es la inductancia, en henry (H)."], ["mH", "Milihenry, unidad de inductancia. 1 mH = 0,001 H."], ["µs", "Microsegundo. 1 µs = 0,000001 s."], ["µF", "Microfarad, unidad de capacidad. 1 µF = 0,000001 F."], ["ms/div", "Milisegundos por división: escala horizontal (base de tiempo) del osciloscopio."], ["V/div", "Volt por división: escala vertical del osciloscopio."], ["apertura", "Instante en que el transistor deja de conducir y corta la corriente de la carga."], ["constante de tiempo", "Tiempo en que la corriente de una bobina cae al 37 % de su valor inicial. En unos cinco τ llega prácticamente a cero."], ["diodo rectificador", "Diodo diseñado para convertir corriente alterna en corriente continua."], ["silicio", "Material semiconductor de la mayoría de los diodos y transistores."], ["caída de tensión", "Diferencia de tensión entre los extremos de un componente mientras circula corriente por él."], ["ánodo", "Terminal del diodo unido al material tipo P. La corriente convencional entra al diodo por el ánodo."], ["cátodo", "Terminal del diodo unido al material tipo N. En el cuerpo del diodo lo marca la banda."], ["escala de diodo", "Función del multímetro (símbolo →|) que hace circular una corriente pequeña por la unión y muestra su caída de tensión en volt."], ["unión PN", "Zona donde se unen un semiconductor tipo P (exceso de huecos) y uno tipo N (exceso de electrones). Es la base del diodo y del transistor."], ["polarizas en inversa", "Polarizar en inversa: aplicar el positivo al cátodo (lado N) y el negativo al ánodo (lado P)."], ["polarizado en inversa", "Polarizar en inversa: aplicar el positivo al cátodo (lado N) y el negativo al ánodo (lado P)."], ["LED", "Diodo emisor de luz. Su caída de tensión directa es mayor que la del silicio: de 1,5 a 2,5 V, con 10 a 20 mA de trabajo."], ["en serie", "Conectado en el mismo camino que otro componente, de modo que la misma corriente atraviesa ambos."], ["semiciclo", "Mitad de un ciclo de corriente alterna. Con 50 Hz, cada semiciclo dura 10 ms."], ["rectificador de media onda", "Rectificador de un solo diodo."], ["puente rectificador", "Rectificador de cuatro diodos conectados en puente; el alternador trifásico usa seis."], ["secundario", "Devanado de salida del transformador: entrega la tensión reducida al circuito."], ["eficaces", "Valor eficaz (RMS): tensión continua que produciría el mismo calor en una resistencia. Es lo que indica el multímetro en escala de CA."], ["eficaz", "Valor eficaz (RMS): tensión continua que produciría el mismo calor en una resistencia. Es lo que indica el multímetro en escala de CA."], ["tensión de peak", "Valor máximo instantáneo que alcanza la onda."], ["condensador de filtro", "Condensador conectado a la salida del rectificador para suavizar la tensión."], ["rizado", "Ondulación que queda montada sobre la tensión continua a la salida de un rectificador con filtro."], ["base de tiempo", "Control horizontal del osciloscopio: cuánto tiempo representa cada división."], ["divisiones", "Cuadros de la retícula del osciloscopio. La lectura se obtiene contando divisiones y multiplicando por la escala."], ["peak a peak", "Diferencia entre el valor máximo y el valor mínimo de la señal."], ["a régimen", "Motor funcionando a su velocidad de trabajo especificada, no en ralentí."], ["escala de CC", "Escala de corriente continua: el multímetro muestra el valor medio de la tensión."], ["escala de CA", "Escala de corriente alterna: el multímetro muestra el valor eficaz de la componente alterna."], ["cargador frontal", "Máquina de movimiento de tierra con un balde frontal para cargar material."], ["alternador", "Generador de corriente alterna trifásica del equipo. Un puente de diodos interno la rectifica para cargar la batería."], ["estator", "Parte fija del alternador, con los devanados donde se genera la corriente alterna."], ["cortocircuito", "Unión de dos puntos por un camino de resistencia prácticamente nula."], ["zona activa", "Estado del transistor en que la corriente de colector es proporcional a la corriente de base: IC = β × IB."], ["saturado", "Transistor saturado: conduce lo máximo que permite el circuito externo y trabaja como interruptor cerrado."], ["corriente de base", "Corriente que entra por la base del transistor. Es la que lo comanda."], ["corriente de colector", "Corriente que circula entre colector y emisor. Es la corriente de la carga."], ["β", "Ganancia de corriente del transistor (hFE): cuántas veces la corriente de colector supera a la de base en zona activa."], ["solenoide", "Bobina con núcleo móvil que convierte la corriente eléctrica en desplazamiento mecánico."], ["disipador", "Pieza metálica con aletas que transfiere el calor del transistor al aire."], ["TIP122", "Transistor Darlington NPN de potencia, encapsulado TO-220: hasta 5 A de colector y 100 V entre colector y emisor (hoja de datos onsemi)."], ["lado de masa", "Conmutar por el lado de masa: el transistor queda entre la carga y masa, y la carga recibe el positivo en forma permanente."], ["chasis", "Estructura metálica del equipo, conectada al negativo de la batería."], ["mica aislante", "Lámina delgada que se instala entre el transistor y el disipador o chasis: transmite el calor y aísla eléctricamente."], ["Darlington", "Dos transistores en un encapsulado: el emisor del primero alimenta la base del segundo y las ganancias se multiplican."], ["hoja de datos", "Documento del fabricante con las especificaciones del componente: identificación de terminales, valores máximos y curvas."], ["NPN", "Transistor bipolar con la base de material tipo P entre colector y emisor de material tipo N."], ["OL", "Fuera de rango (overload): la magnitud supera lo que el instrumento puede medir. En escala de diodo indica que la unión no conduce."], ["masa", "Retorno al chasis o carrocería: el negativo común del equipo."], ["convertidor", "Circuito que transforma un nivel de tensión en otro."], ["Rds(on)", "Resistencia entre drenador y fuente de un MOSFET cuando conduce."], ["regulación", "Rango de tensión que el regulador del alternador mantiene en la batería con el motor a régimen."]];
+
+const LET='A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9';
+const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const RX=GLOS.map(([t,d])=>[t,d,new RegExp('(^|[^'+LET+'])('+esc(t)+')(?=$|[^'+LET+'])', /^[A-ZΒβµ]/.test(t)&&t===t.toUpperCase()?'u':'iu')]);
+function glosa(raiz,excl=[]){
+  const usados=new Set(excl.map(x=>x.toLowerCase()));
+  for(const [t,d,rx] of RX){
+    if(usados.has(t.toLowerCase())||usados.has(d)) continue;
+    const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.term')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    let n; while((n=w.nextNode())){
+      const m=rx.exec(n.nodeValue); if(!m) continue;
+      const ini=m.index+m[1].length, fin=ini+m[2].length;
+      const r=n.splitText(ini); r.splitText(fin-ini);
+      const sp=document.createElement('span'); sp.className='term'; sp.tabIndex=0; sp.dataset.d=d; sp.textContent=r.nodeValue;
+      r.parentNode.replaceChild(sp,r); usados.add(t.toLowerCase()); usados.add(d); break;
+    }
+  }
+}
+const TIP=document.createElement('div'); TIP.id='tip'; document.body.appendChild(TIP); let tipEl=null;
+function muestra(el){ tipEl=el; document.querySelectorAll('.term.on').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+  TIP.innerHTML='<b>'+el.textContent+'.</b> '+el.dataset.d; TIP.style.display='block';
+  const r=el.getBoundingClientRect(), w=Math.min(320,innerWidth-16); TIP.style.maxWidth=w+'px';
+  const tw=TIP.offsetWidth, th=TIP.offsetHeight;
+  let x=r.left+scrollX; x=Math.max(8+scrollX,Math.min(x,scrollX+innerWidth-tw-8));
+  let y=r.bottom+scrollY+6; if(r.bottom+th+10>innerHeight && r.top>th+10) y=r.top+scrollY-th-6;
+  TIP.style.left=x+'px'; TIP.style.top=y+'px'; }
+function oculta(){ TIP.style.display='none'; if(tipEl) tipEl.classList.remove('on'); tipEl=null; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest&&e.target.closest('.term'); if(t&&matchMedia('(hover:hover)').matches) muestra(t); });
+document.addEventListener('mouseout',e=>{ const t=e.target.closest&&e.target.closest('.term'); if(t&&matchMedia('(hover:hover)').matches) oculta(); });
+document.addEventListener('click',e=>{ const t=e.target.closest('.term'); if(t){ e.stopPropagation(); if(tipEl===t && !matchMedia('(hover:hover)').matches) oculta(); else muestra(t); } else oculta(); },true);
+document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('term')&&matchMedia('(hover:hover)').matches) muestra(e.target); });
+document.addEventListener('focusout',e=>{ if(e.target.classList&&e.target.classList.contains('term')) oculta(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') oculta(); });
+addEventListener('resize',oculta);
+/* pantalla de osciloscopio: media onda, 5 V/div, 5 ms/div, 50 Hz, 12 V eficaces, 1N4007 */
+function figura(tipo){
+  const W=400,H=240,DX=40,DY=30,y0=H/2,KV=DY/5,KT=DX/5; // 5 V/div, 5 ms/div
+  let g='';
+  g+=`<rect x="${DX*2}" y="0" width="${DX*2}" height="${H}" fill="#f4b942" opacity=".08"/>`;
+  for(let i=0;i<=10;i++) g+=`<line x1="${i*DX}" y1="0" x2="${i*DX}" y2="${H}" stroke="#1f3b2b" stroke-width="${i===5?1.5:1}"/>`;
+  for(let k=0;k<=8;k++) g+=`<line x1="0" y1="${k*DY}" x2="${W}" y2="${k*DY}" stroke="#1f3b2b" stroke-width="${k===4?1.5:1}"/>`;
+  const vp=12*Math.SQRT2; let a='',b='';
+  for(let x=0;x<=W;x+=2){ const t=x/KT, v=vp*Math.sin(2*Math.PI*t/20), o=Math.max(0,v-0.7);
+    a+=(x?'L':'M')+x+','+(y0-v*KV).toFixed(1); b+=(x?'L':'M')+x+','+(y0-o*KV).toFixed(1); }
+  return `<div class="osc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Osciloscopio: secundario senoidal y salida de media onda">${g}
+  <path d="${a}" fill="none" stroke="#5aa9ff" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="${b}" fill="none" stroke="#48e07a" stroke-width="3"/>
+  <text x="4" y="${y0+15}" fill="#7fa58d" font-size="12">0 V</text>
+  <text x="${W-4}" y="${H-6}" fill="#7fa58d" font-size="12" text-anchor="end">5 V/div · 5 ms/div</text>
+  <text x="${DX}" y="${H-6}" fill="#7fa58d" font-size="12" text-anchor="middle">semiciclo +</text>
+  <text x="${DX*3}" y="${H-6}" fill="#7fa58d" font-size="12" text-anchor="middle">semiciclo −</text></svg></div>
+  <div class="leyenda"><span><b style="color:#5aa9ff">- - -</b> CH1 · secundario</span><span><b style="color:#48e07a">——</b> CH2 · salida sobre la carga</span></div>`;
+}
+/* ================= figuras por pregunta ================= */
+const CW='#e8e6df', CC='#f4b942', CT='#a6a49c', CA='#5aa9ff', CR='#ff5c5c', CV='#48e07a';
+const S=(w,h,body,lab)=>`<div class="fig"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}">${body}</svg></div>`;
+const W_=(pts,c=CW,w=2.5)=>`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const T_=(x,y,t,o={})=>`<text x="${x}" y="${y}" fill="${o.c||CW}" font-size="${o.s||13}" font-weight="${o.b||500}" text-anchor="${o.a||'start'}" font-family="system-ui,sans-serif">${t}</text>`;
+const G_=(x,y,r,inner)=>`<g transform="translate(${x},${y}) rotate(${r})">${inner}</g>`;
+const pt=(x,y,c=CW)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`;
+/* símbolos centrados en el origen, horizontales, terminales en ±L */
+const sD=(c=CC)=>`<line x1="-22" y1="0" x2="-9" y2="0" stroke="${CW}" stroke-width="2.5"/><path d="M-9,-10 L-9,10 L9,0 Z" fill="${c}"/><line x1="9" y1="-10" x2="9" y2="10" stroke="${c}" stroke-width="3"/><line x1="9" y1="0" x2="22" y2="0" stroke="${CW}" stroke-width="2.5"/>`;
+const sLED=()=>sD('#ff8a5c')+`<path d="M2,-14 l8,-9 m-5,0 h5 v5 M10,-12 l8,-9 m-5,0 h5 v5" fill="none" stroke="#ff8a5c" stroke-width="2"/>`;
+const sR=(c=CC)=>`<polyline points="-30,0 -20,0 -16,-7 -8,7 0,-7 8,7 16,-7 20,0 30,0" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const sL=(c=CC)=>`<path d="M-30,0 H-20 a5,7 0 0 1 10,0 a5,7 0 0 1 10,0 a5,7 0 0 1 10,0 a5,7 0 0 1 10,0 H30" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+const sC=(e=false)=>`<line x1="-22" y1="0" x2="-4" y2="0" stroke="${CW}" stroke-width="2.5"/><line x1="-4" y1="-12" x2="-4" y2="12" stroke="${CC}" stroke-width="3"/>${e?`<path d="M4,-12 q6,12 0,24" fill="none" stroke="${CC}" stroke-width="3"/>`:`<line x1="4" y1="-12" x2="4" y2="12" stroke="${CC}" stroke-width="3"/>`}<line x1="4" y1="0" x2="22" y2="0" stroke="${CW}" stroke-width="2.5"/>`;
+const sBat=()=>`<line x1="-22" y1="0" x2="-4" y2="0" stroke="${CW}" stroke-width="2.5"/><line x1="-4" y1="-14" x2="-4" y2="14" stroke="${CR}" stroke-width="3"/><line x1="4" y1="-7" x2="4" y2="7" stroke="${CW}" stroke-width="4"/><line x1="4" y1="0" x2="22" y2="0" stroke="${CW}" stroke-width="2.5"/>`;
+const masa=(x,y)=>`<g stroke="${CT}" stroke-width="2.5"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}"/><line x1="${x-12}" y1="${y+8}" x2="${x+12}" y2="${y+8}"/><line x1="${x-7}" y1="${y+13}" x2="${x+7}" y2="${y+13}"/><line x1="${x-2}" y1="${y+18}" x2="${x+2}" y2="${y+18}"/></g>`;
+/* NPN: B en (-30,0), C en (8,-30), E en (8,30) */
+const sQ=(c=CA)=>`<circle r="20" fill="none" stroke="${c}" stroke-width="2"/><line x1="-30" y1="0" x2="-8" y2="0" stroke="${CW}" stroke-width="2.5"/><line x1="-8" y1="-12" x2="-8" y2="12" stroke="${CW}" stroke-width="4"/><polyline points="-8,-5 8,-15 8,-30" fill="none" stroke="${CW}" stroke-width="2.5"/><polyline points="-8,5 8,15 8,30" fill="none" stroke="${CW}" stroke-width="2.5"/><path d="M8,15 l-9,-1 l4,-7 z" fill="${CW}"/>`;
+const meter=(x,y,w,txt,lab,c='#b9c7a8')=>`<rect x="${x}" y="${y}" width="${w}" height="34" rx="5" fill="${c}" stroke="#4b5a3c" stroke-width="2"/>${T_(x+w-8,y+25,txt,{c:'#1b2414',s:19,b:800,a:'end'})}${lab?T_(x+w/2,y+50,lab,{c:CT,s:12,a:'middle'}):''}`;
+const amp=(x,y,lab)=>`<circle cx="${x}" cy="${y}" r="14" fill="#0c0e12" stroke="#7fd4ff" stroke-width="2.5"/>${T_(x,y+5,'A',{c:'#7fd4ff',s:14,b:800,a:'middle'})}${lab?T_(x+20,y+5,lab,{c:'#7fd4ff',s:13,b:700}):''}`;
+const lamp=(x,y,on)=>`${on?`<circle cx="${x}" cy="${y}" r="26" fill="rgba(255,214,102,.35)"/>`:''}<circle cx="${x}" cy="${y}" r="14" fill="${on?'#ffd966':'#2a2f3a'}" stroke="${CW}" stroke-width="2"/><path d="M${x-7},${y+2} q7,-10 14,0" fill="none" stroke="${on?'#8a5a00':'#777'}" stroke-width="2"/>`;
+/* pantalla de osciloscopio genérica: f(t en ms) -> V ; escalas en V/div y ms/div */
+function osc(trazas,vdiv,tdiv,y0d=4,extra=''){
+  const W=400,H=240,DX=40,DY=30,y0=y0d*DY; let g='';
+  for(let i=0;i<=10;i++) g+=`<line x1="${i*DX}" y1="0" x2="${i*DX}" y2="${H}" stroke="#1f3b2b" stroke-width="${i===5?1.5:1}"/>`;
+  for(let k=0;k<=8;k++) g+=`<line x1="0" y1="${k*DY}" x2="${W}" y2="${k*DY}" stroke="#1f3b2b" stroke-width="${k===4?1.5:1}"/>`;
+  trazas.forEach(([fn,c,dash])=>{ let d=''; for(let x=0;x<=W;x+=2){ const v=fn(x/DX*tdiv); d+=(x?'L':'M')+x+','+Math.max(1,Math.min(H-1,y0-v/vdiv*DY)).toFixed(1); }
+    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 4"':''}/>`; });
+  g+=T_(4,y0+15,'0 V',{c:'#7fa58d',s:12})+T_(W-4,H-6,`${String(vdiv).replace('.',',')} V/div · ${tdiv} ms/div`,{c:'#7fa58d',s:12,a:'end'})+extra;
+  return `<div class="osc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pantalla de osciloscopio">${g}</svg></div>`;
+}
+function puente(etq){ const dB=(x1,y1,x2,y2)=>{ const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI; return W_(`${x1},${y1} ${x2},${y2}`)+G_((x1+x2)/2,(y1+y2)/2,a,sD()); };
+  const A=[150,95],B=[290,95],P=[220,30],N=[220,160];
+  let b=`<g stroke="${CC}" stroke-width="2.5" fill="none"><path d="M60,59 a7,6 0 0 1 0,12 a7,6 0 0 1 0,12 a7,6 0 0 1 0,12 a7,6 0 0 1 0,12 a7,6 0 0 1 0,12 a7,6 0 0 1 0,12"/><path d="M84,59 a7,6 0 0 0 0,12 a7,6 0 0 0 0,12 a7,6 0 0 0 0,12 a7,6 0 0 0 0,12 a7,6 0 0 0 0,12 a7,6 0 0 0 0,12"/></g><line x1="70" y1="54" x2="70" y2="136" stroke="${CT}" stroke-width="2"/><line x1="74" y1="54" x2="74" y2="136" stroke="${CT}" stroke-width="2"/>`;
+  b+=T_(20,40,'12 V eficaces · 50 Hz',{c:CC,s:12});
+  b+=dB(...A,...P)+dB(...B,...P)+dB(...N,...A)+dB(...N,...B);
+  b+=W_('84,59 110,59 110,95 150,95')+W_('84,131 100,131 100,190 310,190 310,95 290,95')+W_('220,30 360,30 360,65')+G_(360,95,90,sR())+W_('360,125 360,172 220,172 220,160');
+  b+=[A,B,P,N].map(([x,y])=>pt(x,y)).join('')+T_(232,24,'+',{c:CR,s:16,b:800})+T_(232,186,'−',{s:18,b:800})+T_(352,99,'carga',{c:CC,a:'end'})+T_(395,24,etq,{c:CV,s:13,b:700,a:'end'});
+  return S(400,200,b,'Puente rectificador de cuatro diodos alimentado con 12 V eficaces'); }
+const FIGS=[
+/* 1 diodo conduciendo en 24 V */
+()=>S(400,175,
+  W_('60,40 60,30 170,30')+G_(195,30,0,sD())+W_('217,30 300,30 300,55')+G_(300,85,90,sR())+W_('300,115 300,140 60,140 60,120')+G_(60,95,90,sBat())+
+  T_(80,100,'24 V',{c:CR,s:15,b:700})+T_(318,90,'carga',{c:CC})+T_(172,58,'ánodo',{c:CT,s:12,a:'middle'})+T_(220,58,'cátodo',{c:CT,s:12,a:'middle'})+
+  W_('173,30 173,75',CA,1.5)+W_('217,30 217,75',CA,1.5)+meter(150,75,90,'? V')+T_(195,162,'I = 10 mA',{c:'#7fd4ff',s:13,a:'middle'})+masa(60,140),'Diodo en serie con una carga en 24 V y un voltímetro sobre el diodo'),
+/* 2 multímetro en escala de diodo, dos lecturas */
+()=>S(400,170,
+  G_(200,40,0,sD())+T_(178,24,'ánodo',{c:CT,s:12,a:'end'})+T_(222,24,'cátodo',{c:CT,s:12})+
+  W_('178,40 120,85',CR,3)+W_('222,40 280,85','#d9d9d9',3)+T_(100,82,'roja',{c:CR,a:'end'})+T_(300,82,'negra',{c:'#d9d9d9'})+
+  meter(40,100,140,'0,00','roja A · negra K')+meter(220,100,140,'0,00','invertidas')+T_(20,20,'escala →|',{c:CC,s:13,b:700}),'Diodo medido en escala de diodo en ambos sentidos'),
+/* 3 unión PN en inversa */
+()=>S(400,170,
+  `<rect x="110" y="40" width="90" height="60" fill="#3a1f1f" stroke="${CR}" stroke-width="2"/><rect x="200" y="40" width="90" height="60" fill="#1b2a44" stroke="${CA}" stroke-width="2"/>`+
+  T_(155,78,'P',{s:24,b:800,a:'middle',c:'#ff9a9a'})+T_(245,78,'N',{s:24,b:800,a:'middle',c:'#9fd0ff'})+T_(155,118,'ánodo',{c:CT,s:12,a:'middle'})+T_(245,118,'cátodo',{c:CT,s:12,a:'middle'})+
+  W_('110,70 70,70 70,145 180,145')+G_(200,145,0,sBat()).replace('rotate(0)','rotate(180)')+W_('222,145 330,145 330,70 290,70')+T_(178,135,'−',{s:18,b:800,a:'middle'})+T_(224,135,'+',{c:CR,s:18,b:800,a:'middle'}),'Unión PN con el positivo de la fuente en el lado N'),
+/* 4 LED en 24 V */
+()=>S(400,170,
+  W_('60,40 60,30 130,30')+G_(160,30,0,sR())+T_(160,15,'R = ?',{c:CC,b:700,a:'middle'})+W_('190,30 250,30')+G_(272,30,0,sLED())+W_('294,30 330,30 330,140 60,140 60,120')+G_(60,95,90,sBat())+
+  T_(80,100,'24 V',{c:CR,s:15,b:700})+T_(272,62,'2,0 V',{c:CC,a:'middle'})+T_(220,20,'20 mA →',{c:'#7fd4ff',s:13,a:'middle'})+masa(60,140),'LED con resistencia en serie alimentado con 24 V'),
+/* 5 UCE, transistor de salida y bobina sin diodo + gráfico de corriente */
+()=>S(400,190,
+  `<rect x="20" y="20" width="150" height="140" rx="8" fill="none" stroke="${CT}" stroke-dasharray="5 4"/>`+T_(30,40,'UCE',{c:CT,b:700})+
+  W_('210,20 210,40')+G_(210,70,90,sL())+T_(225,62,'L = 40 mH',{c:CC,s:12})+T_(225,80,'electroválvula',{c:CT,s:12})+W_('210,100 210,110 128,110 128,118')+
+  G_(120,148,0,sQ())+W_('60,148 90,148')+W_('128,178 128,182')+masa(128,180)+T_(210,15,'+24 V',{c:CR,b:700,a:'middle'})+
+  `<g transform="translate(270,110)"><line x1="0" y1="60" x2="120" y2="60" stroke="${CT}"/><line x1="0" y1="0" x2="0" y2="60" stroke="${CT}"/>${W_('0,12 50,12 62,60 120,60',CV,2.5)}${T_(4,8,'2 A',{c:CV,s:12})}${T_(56,76,'20 µs',{c:CT,s:12,a:'middle'})}${T_(60,-6,'corriente de la bobina',{c:CT,s:11,a:'middle'})}</g>`,'Transistor de salida de la UCE comandando la bobina de una electroválvula, sin diodo'),
+/* 6 Zener en inversa */
+()=>{ const sZ=`<line x1="-22" y1="0" x2="-9" y2="0" stroke="${CW}" stroke-width="2.5"/><path d="M-9,-10 L-9,10 L9,0 Z" fill="${CC}"/><polyline points="4,-14 9,-10 9,10 14,14" fill="none" stroke="${CC}" stroke-width="3"/><line x1="9" y1="0" x2="22" y2="0" stroke="${CW}" stroke-width="2.5"/>`;
+  return S(400,185,
+  W_('60,72 60,30 160,30')+G_(190,30,0,sR())+T_(190,15,'R',{c:CC,b:700,a:'middle'})+W_('220,30 260,30 260,58')+G_(260,80,-90,sZ)+W_('260,102 260,150 60,150 60,118')+G_(60,95,90,sBat())+masa(60,150)+
+  T_(80,100,'12 V',{c:CR,s:15,b:700})+T_(200,74,'Zener',{c:CC,s:12,a:'end'})+T_(200,90,'5,1 V',{c:CC,s:12,a:'end'})+
+  W_('260,58 330,58 330,63',CA,1.5)+W_('260,102 330,102 330,97',CA,1.5)+meter(290,63,90,'? V'),'Diodo Zener de 5,1 V polarizado en inversa con una resistencia en serie y una fuente de 12 V'); },
+/* 7 osciloscopio media onda (TP1) */
+()=>figura('mediaOnda'),
+/* 8 puente rectificador */
+()=>puente('V peak = ?'),
+/* 9 condensador de filtro */
+()=>S(400,160,
+  `<rect x="30" y="40" width="110" height="70" rx="8" fill="none" stroke="${CT}" stroke-dasharray="5 4"/>`+T_(85,80,'rectificador',{c:CT,a:'middle'})+
+  W_('140,55 220,55')+W_('140,95 220,95')+W_('200,55 200,58')+G_(200,75,90,sC(true))+W_('200,95 200,97')+
+  W_('220,55 300,55 300,45')+G_(300,75,90,sR()).replace('rotate(90)','rotate(90)')+W_('300,105 300,95 220,95')+T_(318,80,'carga',{c:CC})+
+  T_(200,135,'100 µF  →  1000 µF',{c:CC,b:700,a:'middle'})+T_(212,66,'+',{c:CR,b:800}),'Rectificador con condensador de filtro que se cambia de 100 a 1000 µF'),
+/* 10 osciloscopio con rizado de onda completa */
+()=>osc([[t=>{const T=10,ph=((t%T)+T)%T; return ph<1.6? 14+(ph/1.6)*2 : 16-(ph-1.6)*0.25; }, CV]],5,5,6),
+/* 11 osciloscopio senoidal 3,5 div p-p a 2 V/div */
+()=>osc([[t=>3.5*Math.sin(2*Math.PI*t/12),'#ffd966']],2,2,4),
+/* 12 batería con dos lecturas */
+()=>S(400,170,
+  `<rect x="150" y="60" width="100" height="70" rx="6" fill="#2b2f36" stroke="${CT}" stroke-width="2"/><rect x="165" y="50" width="16" height="10" fill="${CR}"/><rect x="219" y="50" width="16" height="10" fill="${CW}"/>`+T_(200,102,'24 V',{s:18,b:800,a:'middle'})+
+  T_(173,45,'+',{c:CR,s:16,b:800,a:'middle'})+T_(227,45,'−',{s:18,b:800,a:'middle'})+W_('173,50 173,30 110,30',CR,2)+W_('227,50 227,30 290,30','#d9d9d9',2)+
+  meter(10,70,120,'28,1 V','escala CC')+meter(270,70,120,'1,5 V','escala CA')+T_(200,155,'motor a régimen',{c:CT,a:'middle'}),'Batería de 24 V medida en escala de CC y de CA'),
+/* 13 puente: semiciclo positivo */
+()=>puente('semiciclo +'),
+/* 14 circuito del simulador TIP122: IB e IC */
+()=>S(400,235,
+  W_('40,20 330,20')+T_(40,14,'+12 V',{c:CR,b:700})+W_('70,20 70,82')+G_(70,112,90,sR())+W_('70,142 70,205')+T_(52,116,'pot',{c:CC,s:12,a:'end'})+
+  `<path d="M82,112 l12,-6 v12 z" fill="${CC}"/>`+
+  W_('94,112 100,112 100,150 110,150')+G_(140,150,0,sR())+T_(140,136,'33 kΩ',{c:CC,s:12,a:'middle'})+W_('170,150 176,150')+amp(190,150,'')+T_(190,182,'IB',{c:'#7fd4ff',b:700,a:'middle'})+W_('204,150 232,150')+
+  G_(262,150,0,sQ())+W_('270,120 270,99')+amp(270,85,'')+T_(290,90,'IC',{c:'#7fd4ff',b:700})+W_('270,71 270,59')+lamp(270,45,false)+W_('270,31 270,20')+T_(292,50,'ampolleta 12 V 5 W',{c:CT,s:12})+
+  W_('270,180 270,205 40,205')+masa(160,205)+T_(300,156,'TIP122',{c:'#9fd0ff',b:700}),'Circuito del simulador: potenciómetro, resistencia de 33 kΩ, TIP122, ampolleta y amperímetros de base y de colector'),
+/* 15 ampolleta al máximo, corriente de base en aumento */
+()=>S(400,215,
+  W_('200,20 200,31')+lamp(200,45,true)+W_('200,59 200,84')+amp(200,98,'IC')+W_('200,112 200,120')+G_(192,150,0,sQ())+W_('200,180 200,182')+masa(200,182)+T_(200,14,'+12 V',{c:CR,b:700,a:'middle'})+
+  W_('40,150 96,150')+amp(110,150,'')+W_('124,150 162,150')+T_(110,128,'IB ↑',{c:'#7fd4ff',b:700,a:'middle'})+T_(20,190,'potenciómetro 70 % → 100 %',{c:CC,s:12})+T_(240,50,'ampolleta al máximo',{c:CT,s:12}),'Ampolleta encendida al máximo y corriente de base en aumento'),
+/* 16 NPN con solenoide 24 V 2 A */
+()=>S(400,190,
+  W_('230,20 230,40')+G_(230,70,90,sL())+T_(248,64,'solenoide',{c:CC,s:12})+T_(248,82,'24 V · 2 A',{c:CC,s:12})+W_('230,100 230,118')+G_(222,148,0,sQ())+W_('230,178 230,180')+masa(230,178)+T_(230,14,'+24 V',{c:CR,b:700,a:'middle'})+
+  W_('120,148 192,148')+T_(156,138,'IB = ?',{c:'#7fd4ff',b:700,a:'middle'})+`<path d="M180,148 l-8,-5 v10 z" fill="#7fd4ff"/>`+T_(270,152,'NPN · β = 80',{c:'#9fd0ff',b:700}),'Transistor NPN que gobierna un solenoide de 24 V y 2 A'),
+/* 17 TIP122 sin disipador */
+()=>S(400,190,
+  `<rect x="60" y="30" width="80" height="22" rx="3" fill="#9aa0a6"/><circle cx="100" cy="41" r="6" fill="#171a21"/><rect x="60" y="50" width="80" height="70" rx="3" fill="#2b2f36" stroke="#555"/>`+T_(100,90,'TIP122',{s:15,b:700,a:'middle'})+
+  [76,100,124].map(x=>`<rect x="${x-3}" y="120" width="6" height="45" fill="#c9c6bd"/>`).join('')+
+  `<rect x="175" y="40" width="16" height="90" rx="8" fill="#0c0e12" stroke="${CW}" stroke-width="2"/><rect x="179" y="70" width="8" height="56" fill="${CR}"/><circle cx="183" cy="138" r="13" fill="${CR}"/>`+T_(183,170,'sin disipador',{c:CT,s:12,a:'middle'})+
+  meter(225,35,140,'2,0 A','IC')+meter(225,110,140,'1,1 V','VCE'),'TIP122 sin disipador con su corriente de colector y su tensión colector-emisor'),
+/* 18 TIP122 atornillado al chasis */
+()=>S(400,215,
+  `<rect x="20" y="165" width="360" height="20" fill="#3a3f48"/>`+[...Array(18)].map((_,i)=>`<line x1="${30+i*20}" y1="185" x2="${40+i*20}" y2="165" stroke="#555"/>`).join('')+T_(200,205,'chasis (masa)',{c:CT,a:'middle'})+
+  `<rect x="60" y="130" width="90" height="35" fill="#9aa0a6"/><circle cx="105" cy="147" r="7" fill="#171a21"/><rect x="60" y="80" width="90" height="52" fill="#2b2f36" stroke="#555"/>`+T_(105,111,'TIP122',{s:14,b:700,a:'middle'})+T_(160,145,'← aleta',{c:CC,s:12})+T_(160,159,'sin mica aislante',{c:CR,s:12})+
+  [75,105,135].map((x,i)=>`<rect x="${x-3}" y="40" width="6" height="40" fill="#c9c6bd"/>`+T_(x,76,'BCE'[i],{c:'#111',s:11,b:800,a:'middle'})).join('')+
+  W_('75,40 75,30 30,30')+T_(30,24,'base',{c:CT,s:12})+
+  W_('105,40 105,18 200,18')+G_(230,18,0,sR())+T_(230,8,'carga',{c:CC,s:12,a:'middle'})+W_('260,18 330,18')+T_(336,22,'+24 V',{c:CR,b:700})+
+  W_('135,40 135,36 360,36 360,150')+masa(360,150)+T_(352,70,'emisor a masa',{c:CT,s:12,a:'end'}),'TIP122 conmutando una carga por el lado de masa, atornillado al chasis sin mica aislante'),
+/* 19 tabla de seis lecturas del TIP122 */
+()=>{ const L=[['B','E','0,72'],['E','B','OL'],['B','C','0,62'],['C','B','OL'],['C','E','OL'],['E','C','0,72']]; let b='';
+  L.forEach(([r,n,v],i)=>{ const x=20+(i%3)*125, y=20+Math.floor(i/3)*75, hl=(r==='E'&&n==='C');
+    b+=`<rect x="${x}" y="${y}" width="115" height="62" rx="8" fill="#0c0e12" stroke="${hl?CC:'#2a2f3a'}" stroke-width="${hl?2.5:1}"/>`+T_(x+8,y+18,`roja ${r} · negra ${n}`,{c:CT,s:12})+T_(x+107,y+50,v==='OL'?'OL':v+' V',{c:'#7CFC9A',s:20,b:800,a:'end'}); });
+  return S(400,175,b,'Seis lecturas del TIP122 en escala de diodo'); },
+/* 20 tabla con solo dos lecturas */
+()=>{ const L=[['B','E','0,66'],['E','B','OL'],['B','C','—'],['C','B','—'],['C','E','—'],['E','C','—']]; let b='';
+  L.forEach(([r,n,v],i)=>{ const x=20+(i%3)*125, y=20+Math.floor(i/3)*75, m=v!=='—';
+    b+=`<rect x="${x}" y="${y}" width="115" height="62" rx="8" fill="#0c0e12" stroke="#2a2f3a"/>`+T_(x+8,y+18,`roja ${r} · negra ${n}`,{c:CT,s:12})+T_(x+107,y+50,v==='OL'?'OL':m?v+' V':'sin medir',{c:m?'#7CFC9A':'#5f6470',s:m?20:15,b:800,a:'end'}); });
+  return S(400,175,b,'Lecturas registradas por el compañero: solo dos de seis'); }
+];
+
+let hechas=0, buenas=0; const res={A:[0,0],B:[0,0],C:[0,0]};
+const parse=s=>{ s=String(s??'').trim().replace(/\s/g,'').replace(',','.'); return s===''?NaN:Number(s); };
+function marca(p,ok){ hechas++; if(ok){buenas++;res[p.b][0]++;} res[p.b][1]++;
+  $('cont').textContent=hechas+' / '+P.length; $('pts').textContent=buenas+(buenas===1?' correcta':' correctas');
+  $('prog').style.width=(100*hechas/P.length)+'%'; if(hechas===P.length) final(); }
+function arma(){
+  ['A','B','C'].forEach(b=>$('b'+b).innerHTML='');
+  P.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='preg';
+    d.innerHTML=`<div class="cab"><b>Pregunta ${i+1}</b><span>criterio ${p.c}</span></div>${FIGS[i]?FIGS[i]():''}<div class="qtxt">${p.q}</div>`;
+    glosa(d.querySelector('.qtxt'),p.x||[]);
+    const fb=document.createElement('div'); fb.className='fb';
+    if(p.t==='mc'){
+      const box=document.createElement('div'); box.className='alts';
+      const ord=p.o.map((_,k)=>k); for(let j=ord.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [ord[j],ord[r]]=[ord[r],ord[j]]; }
+      const pos=ord.indexOf(p.ok);
+      ord.forEach((k,n)=>{ const b=document.createElement('button'); b.className='bt'; b.dataset.k=k; b.innerHTML='ABCD'[n]+'. '+p.o[k];
+        b.onclick=()=>{ const ok=k===p.ok; [...box.children].forEach((x,j)=>{x.disabled=true; if(j===pos)x.classList.add('si'); if(j===n&&!ok)x.classList.add('no');});
+          fb.className='fb '+(ok?'ok':'mal'); fb.innerHTML=ok?'<b>Correcto.</b> '+p.fb:`<b>No. Era la ${'ABCD'[pos]}.</b> `+(p.ex&&p.ex[k]?p.ex[k]+'<br>':'')+p.fb+(p.rep?'<br><b>Repasa:</b> '+p.rep:''); glosa(fb); marca(p,ok); };
+        box.appendChild(b); });
+      d.appendChild(box);
+    } else {
+      const r=document.createElement('div'); r.className='resp';
+      r.innerHTML=`<input type="text" inputmode="decimal" aria-label="respuesta"><span>${p.u}</span><button class="bt">Comprobar</button>`;
+      const inp=r.querySelector('input'), bt=r.querySelector('button'); let intentos=0;
+      bt.onclick=()=>{ const v=parse(inp.value);
+        if(isNaN(v)){ fb.className='fb mal'; fb.innerHTML='Escribe solo el número, con coma decimal si la necesita.'; return; }
+        const ok=Math.abs(v-p.val)<=p.tol; intentos++;
+        if(ok||intentos>=2){ inp.disabled=true; bt.disabled=true;
+          fb.className='fb '+(ok?'ok':'mal'); fb.innerHTML=(ok?'<b>Correcto.</b> ':'<b>No.</b> ')+p.fb(v)+(!ok&&p.rep?'<br><b>Repasa:</b> '+p.rep:'');
+          if(ok&&intentos>1) fb.innerHTML='<b>Correcto al segundo intento</b> (no suma). '+p.fb(v);
+          glosa(fb); marca(p,ok&&intentos===1);
+        } else { fb.className='fb mal'; fb.innerHTML='<b>Todavía no.</b> '+p.err(v)+' Tienes un intento más.'; }
+      };
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter') bt.click(); });
+      d.appendChild(r);
+    }
+    d.appendChild(fb); $('b'+p.b).appendChild(d);
+  });
+}
+function final(){
+  $('fin').style.display='block';
+  $('finN').textContent=buenas+' / '+P.length;
+  const pc=buenas/P.length;
+  $('finTxt').innerHTML= pc>=0.85?'Dominas la unidad. Repasa solo las preguntas marcadas en rojo.': pc>=0.6?'Sobre el 60 %. Vuelve a los bloques donde fallaste antes del cuestionario del AAI.':'Bajo el 60 %. Vuelve al complemento del TD1 y a los simuladores de rectificación y del TIP122, y repite este repaso.';
+  const nom={A:'Semiconductores',B:'Rectificación',C:'Transistor'};
+  $('finTabla').innerHTML=Object.keys(res).map(k=>`<div><div class="r">${nom[k]}</div><div class="v">${res[k][0]} / ${res[k][1]}</div></div>`).join('');
+  $('fin').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('otra').onclick=()=>{ hechas=0;buenas=0; for(const k in res) res[k]=[0,0];
+  $('cont').textContent='0 / '+P.length; $('pts').textContent='0 correctas'; $('prog').style.width='0'; $('fin').style.display='none'; arma(); window.scrollTo({top:0,behavior:'smooth'}); };
+arma(); $('cont').textContent='0 / '+P.length;
+</script>
+<style>body{padding-bottom:30px}</style>
+<div class="autVis" style="position:fixed;left:0;right:0;bottom:0;z-index:40;font:11px/1.35 system-ui,sans-serif;text-align:center;padding:4px 10px;background:rgba(15,17,21,.88);color:#d8d6cf">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a></div>
+</body>
+</html>
