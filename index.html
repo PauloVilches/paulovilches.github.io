@@ -40,6 +40,7 @@ button,input{font:inherit;color:inherit}
 .sec{margin:0;padding-bottom:10px;border-bottom:1px solid var(--line);font:500 13px/1.4 PlexMono,monospace;letter-spacing:.5px;color:var(--amb)}
 .app{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:baseline;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
 .app:hover b{color:var(--amb)}
+a.app{color:inherit;text-decoration:none;box-sizing:border-box}
 .app .cod{font:500 14px PlexMono,monospace;color:var(--amb)}
 .app b{font-weight:400}
 .app small{font:14px PlexMono,monospace;color:var(--mute)}
@@ -97,7 +98,7 @@ const order=[];for(const c of codes)for(const x of D.m.filter(y=>y.c===c).sort((
 const hid=f=>f.replace(/\.html$/,'').replace(/[^A-Za-z0-9-]/g,'-');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const row=x=>`<button class="it" type="button" data-f="${esc(x.f)}"><span>${esc(x.t)}</span><em class="${esc(x.k)}">${esc(x.k)}</em></button>`;
-$('grid').innerHTML=codes.map(c=>`<button class="app" type="button" data-c="${c}"><b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></button>`).join('');
+$('grid').innerHTML=codes.map(c=>`<a class="app" href="#${c}" target="_blank" rel="noopener"><b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></a>`).join('');
 $('foot').textContent=`${D.m.length} recursos · funcionan en el navegador, sin instalar nada`;
 function show(id){for(const s of ['home','subj','view'])$(s).hidden=s!==id;document.body.style.overflow=id==='view'?'hidden':''}
 function home(){document.title='Paulo Vilches Kirmaÿr · Docencia técnica automotriz';show('home');$('vf').src='about:blank'}
