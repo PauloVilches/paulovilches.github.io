@@ -22,6 +22,17 @@ button,input{font:inherit;color:inherit}
 .mono{font-family:PlexMono,ui-monospace,monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 44px}
+.fc{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;text-decoration:none}
+.fc:hover{border-color:var(--amb);background:var(--hov)}
+.fc .ar{font:500 12px PlexMono,monospace;color:var(--amb)}
+.fc b{font-size:17px;font-weight:600;line-height:1.3;color:var(--ink)}
+.fc p{margin:0;color:var(--soft);font-size:14px;line-height:1.5;flex:1}
+.fc .go{font:13px PlexMono,monospace;color:var(--mute)}
+.fc:hover .go{color:var(--amb)}
+@media(max-width:760px){.feat{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -55,6 +66,12 @@ a.app{color:inherit;text-decoration:none;box-sizing:border-box}
 <p class="bio">26 años formando técnicos e ingenieros: docente en INACAP desde 2005 e instructor técnico de la red de concesionarios Ford Chile (GP Strategies) desde 2022. Diagnóstico electrónico, redes de comunicación, sistemas eléctricos y electromovilidad.</p>
 <nav class="links"><a href="clases.html">Clases grabadas</a><a href="cv/CV_Paulo_Vilches_Kirmayr.pdf?v=20261213" target="_blank" rel="noopener">Currículum (PDF)</a><button type="button" id="ctb" aria-expanded="false" aria-controls="ct">Contacto</button></nav>
 <p class="ct" id="ct" hidden>Correo: <span class="mono" id="cm">paulo@pvilchesk.cl</span> <button type="button" id="cc">Copiar</button> <span id="co" role="status"></span></p></header>
+<h2 class="sec">Recursos destacados</h2>
+<div class="feat">
+<a class="fc" href="m/multiplexados_U1_Diagnostico_CAN_DLC.html" target="_blank" rel="noopener"><span class="ar">Redes de comunicación</span><b>Diagnóstico de red CAN en el conector DLC</b><p>Qué mide cada terminal, en qué orden se mide y qué significa cada lectura, antes de tocar un cable del vehículo.</p><span class="go">Probar →</span></a>
+<a class="fc" href="m/sistemas-electricos_U2_S3_Analizador_Bateria.html" target="_blank" rel="noopener"><span class="ar">Sistemas eléctricos</span><b>Analizador de batería: salud, arranque y carga</b><p>Por qué una batería con 12,6 V puede no arrancar el motor, y cómo el analizador estima la corriente de arranque (CCA) real.</p><span class="go">Probar →</span></a>
+<a class="fc" href="m/monitoreo-condicion_U4_Act5_Senales_analisis_espectral.html" target="_blank" rel="noopener"><span class="ar">Monitoreo de condición</span><b>Señales de vibración y análisis espectral</b><p>Cómo se ve cada falla en la forma de onda y en el espectro, generando las señales en una bomba simulada.</p><span class="go">Probar →</span></a>
+</div>
 <h2 class="sec">Material interactivo · Primavera 2026</h2>
 <div id="grid"></div>
 <p class="foot" id="foot"></p>
