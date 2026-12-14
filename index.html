@@ -40,6 +40,7 @@ button,input{font:inherit;color:inherit}
 .fc:hover .go{color:var(--amb)}
 @media(max-width:760px){.feat{grid-template-columns:1fr}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Paulo Vilches Kirmaÿr", "alternateName": ["Paulo Vilches Kirmayr", "Paulo César Vilches Kirmaÿr"], "url": "https://pvilchesk.cl/", "image": "https://pvilchesk.cl/img/paulo-vilches.jpg", "jobTitle": "Docente e instructor técnico automotriz", "worksFor": [{"@type": "EducationalOrganization", "name": "INACAP"}, {"@type": "Organization", "name": "GP Strategies"}], "knowsAbout": ["Diagnóstico electrónico automotriz", "Redes de comunicación CAN", "Sistemas eléctricos del automóvil", "Electromovilidad", "Monitoreo de condición de maquinaria"], "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"}, "sameAs": ["https://www.youtube.com/@paulovilches6530"]}</script>
 </head>
 <body>
 
@@ -174,7 +175,7 @@ const hid=f=>f.replace(/\.html$/,'').replace(/[^A-Za-z0-9-]/g,'-');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const row=x=>`<button class="it" type="button" data-f="${esc(x.f)}"><span>${esc(x.t)}</span><em class="${esc(x.k)}">${esc(x.k)}</em></button>`;
 $('grid').innerHTML=codes.map(c=>`<a class="app" href="#${c}" target="_blank" rel="noopener"><b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></a>`).join('');
-$('foot').textContent=`${D.m.length} recursos · hechos en 2026 para mis cursos en INACAP y abiertos a cualquiera · licencia CC BY-NC-SA 4.0`;
+$('foot').textContent=`${D.m.length} recursos · creados en 2026 para mis cursos en INACAP y compartidos como recursos educativos abiertos · licencia CC BY-NC-SA 4.0`;
 function show(id){for(const s of ['home','subj','view'])$(s).hidden=s!==id;document.body.style.overflow=id==='view'?'hidden':''}
 function home(){document.title='Paulo Vilches Kirmaÿr · Docencia técnica automotriz';show('home');$('vf').src='about:blank'}
 function subj(c){
