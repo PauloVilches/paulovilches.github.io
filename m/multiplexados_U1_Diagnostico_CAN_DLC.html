@@ -336,7 +336,7 @@ const PASOS = [
      '<b>Esperado: 0,1 V como máximo</b> contra carrocería, y prácticamente 0 V entre el 5 y el 4. Una masa con alta resistencia desplaza todas las tensiones de la red y produce fallas intermitentes difíciles de ubicar.']},
  {t:'Resistencia de la red', s:'terminal 6 a 14 · sin contacto', on:false,
   d:['Corta el contacto y espera a que los módulos entren en reposo. Mide resistencia entre el terminal 6 y el 14.',
-     'Es la medición que más información entrega por sí sola. <b>Esperado: 60 Ω</b>, las dos terminadoras de 120 Ω vistas en paralelo. El detalle de cada lectura está en el bloque 03.']},
+     'Es la medición que más información entrega por sí sola. <b>Esperado: 60 Ω</b>, las dos terminadoras de 120 Ω conectadas en paralelo entre CAN High y CAN Low. El detalle de cada lectura está en el bloque 03.']},
  {t:'Aislación', s:'6 y 14 contra masa y contra 16 · sin contacto', on:false,
   d:['Con el contacto cortado, mide resistencia del terminal 6 a masa, del 14 a masa, y de cada uno al terminal 16.',
      '<b>Esperado: resistencia alta en las cuatro mediciones.</b> Un valor bajo indica cortocircuito y te dice de inmediato cuál línea está comprometida y contra qué: masa o positivo.']},
