@@ -82,6 +82,7 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
 </style>
 <style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
 <style>svg[viewBox]{max-height:62vh}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -202,14 +203,14 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
   <div class="preg"><b>3.</b> Con celdas NMC de 3,6–3,7 V: <span class="mono">350 V ÷ 3,65 V ≈ 96 celdas en serie</span>. Con LFP de 3,2 V: <span class="mono">350 V ÷ 3,2 V ≈ 109</span>. Para comparar, la batería de 12 V tiene 6 celdas.</div>
 </div>
 
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
-  Sistemas Eléctricos del Automóvil · Unidad 2<br>
-  <span style="display:block;margin-top:8px"><b>Fuentes</b></span>
-  · Tensiones de carga de ciclo profundo de electrolito líquido: Trojan Battery Company, guía del usuario de baterías Industrial (tabla 3, sistema de 12 V).<br>
-  · VRLA AGM en tracción de vehículos eléctricos: Fenercom, Guía del Vehículo Eléctrico II (2015).<br>
-  · Tensiones de celda de ion-litio: valores típicos de cada química; límite de carga bajo 0 °C según el procedimiento de alta tensión de la asignatura.<br>
-  <span style="display:block;margin-top:8px">Las etiquetas y casos del simulador son ejemplos construidos, no productos ni vehículos reales. Ante diferencia, manda el manual del fabricante.</span>
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Sistemas Eléctricos del Automóvil · Unidad 2 · Baterías según su construcción</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Tensiones de carga de ciclo profundo de electrolito líquido: Trojan Battery Company, guía del usuario de baterías Industrial (tabla 3, sistema de 12 V).</li><li>VRLA AGM en tracción de vehículos eléctricos: Fenercom, Guía del Vehículo Eléctrico II (2015).</li><li>Tensiones de celda de ion-litio: valores típicos de cada química; límite de carga bajo 0 °C según el procedimiento de alta tensión de la asignatura.</li></ul>
+    <p>Las etiquetas y casos del simulador son ejemplos construidos, no productos ni vehículos reales. Ante diferencia, manda el manual del fabricante.</p>
+  </details>
 </footer>
 </div>
 

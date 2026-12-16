@@ -124,6 +124,7 @@ table.clas th{background:#1d2433}
 </style>
 
 <style>svg[viewBox]{max-height:62vh}.mapa svg{max-height:none}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -346,12 +347,13 @@ table.clas th{background:#1d2433}
 </div>
 
 <div class="nav"><button class="bt" id="bAnt" type="button">← Anterior</button><select id="selParte" aria-label="Ir a una parte"></select><button class="bt sig" id="bSig" type="button">Siguiente →</button></div>
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a>
-  <details id="pieNotas" style="margin-top:4px"><summary style="cursor:pointer">Fuentes y notas</summary>
-  Electrónica Aplicada a Maquinaria Pesada · Unidad 2 · Sensores y actuadores · criterios 2.1.1, 2.1.2, 2.1.5, 2.1.6, 2.1.7 y 2.1.8.<br>
-  Contenidos: Documento Recurso N°2 de la asignatura (definición y clasificación de actuadores, pilotaje ON-OFF y PWM, ciclo de trabajo, inyector de riel común); «Sistemas electrónicos de la máquina», curso de componentes electrónicos Caterpillar (solenoides, válvulas de embrague, tensión modulada de 8 a 12 V, relé y circuito de arranque); «Lista de datos y definiciones de sensores y actuadores de un motor» del curso (relé de la bomba); ficha «Mini and time relays» de HELLA (terminales 30, 87 y 87a, relés de 12 y 24 V, resistencia de bobina, corriente de contactos); norma SAE J1930 (sigla APP). Los valores marcados como ilustrativos son del simulador y no reemplazan el manual de servicio.<br>
-  Imágenes: curso de componentes electrónicos Caterpillar y Documento Recurso N°2 de la asignatura, material del curso; revista TTM Automotriz N.º 2 (Tu Taller Mecánico Editores, 2012, distribución gratuita); no forman parte de la licencia CC de este material. Fotografías de Wikimedia Commons con su autor y licencia en cada pie de foto (CC SA 1.0, CC BY-SA 2.0, 3.0 y 4.0): conservan su propia licencia.
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Electrónica Aplicada a Maquinaria Pesada · Unidad 2 · Actuadores</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Documento Recurso N.º 2 de la asignatura: definición y clasificación de actuadores, pilotaje ON-OFF y PWM, ciclo de trabajo, inyector de riel común.</li><li>«Sistemas electrónicos de la máquina», curso de componentes electrónicos Caterpillar: solenoides, válvulas de embrague, tensión modulada de 8 a 12 V, relé y circuito de arranque.</li><li>«Lista de datos y definiciones de sensores y actuadores de un motor» del curso: relé de la bomba.</li><li>HELLA, ficha «Mini and time relays»: terminales 30, 87 y 87a, relés de 12 y 24 V, resistencia de bobina, corriente de contactos.</li><li>Norma SAE J1930: sigla APP.</li><li>Imágenes: curso Caterpillar, Documento Recurso N.º 2 y revista TTM Automotriz N.º 2 (Tu Taller Mecánico Editores, 2012); no forman parte de la licencia CC de este material. Fotografías de Wikimedia Commons con su autor y licencia en cada pie de foto: conservan su propia licencia.</li></ul>
+    <p>Los valores marcados como ilustrativos son del simulador y no reemplazan el manual de servicio.</p>
   </details>
 </footer>
 </div>

@@ -129,6 +129,7 @@ input[type=range]{accent-color:var(--acc)}
 </style>
 
 <style>svg[viewBox]{max-height:62vh}.mapa svg{max-height:none}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -379,12 +380,13 @@ input[type=range]{accent-color:var(--acc)}
 </div>
 
 <div class="nav"><button class="bt" id="bAnt" type="button">← Anterior</button><select id="selParte" aria-label="Ir a una parte"></select><button class="bt sig" id="bSig" type="button">Siguiente →</button></div>
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a> · Versión 03-12-2026
-  <details id="pieNotas" style="margin-top:4px"><summary style="cursor:pointer">Fuentes y notas</summary>
-  Electrónica Aplicada a Maquinaria Pesada · Unidad 3 · Unidades de control electrónico y de comunicación · criterios 3.1.1 a 3.1.5.<br>
-  Contenidos: Documento Recurso N°3 de la asignatura (unidad de control, microcomputador, memorias, conversor A/D, multiplexado, terminación, fibra óptica). Datos de la máquina: Komatsu, manual de taller SEN06109-03, excavadoras PC200-8M0, PC200LC-8M0, PC220-8M0 y PC220LC-8M0 (2012), páginas 10-600 1 a 3 (control del motor), 10-600 7, 32 y 33 (vías de los controladores), 10-600 35, 41 y 42 (sistema del monitor), 00-200 35 (KOMTRAX) y 40-303 36 a 38 (código DB2QKR); valores transcritos, no forman parte de la licencia CC. Norma CAN: Texas Instruments, «Introduction to the Controller Area Network (CAN)», SLOA101B (2016). SAE J1939: Vector, «SAE J1939», y SAE, J1939/11 «Physical Layer, 250 Kbps, Twisted Shielded Pair».<br>
-  Imágenes: Documento Recurso N°3 de la asignatura, con la fuente indicada en cada pie de foto; no forman parte de la licencia CC de este material. Valores de los simuladores: ilustrativos, salvo los límites del manual Komatsu.
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Electrónica Aplicada a Maquinaria Pesada · Unidad 3 · Unidades de control y comunicación</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Documento Recurso N.º 3 de la asignatura: unidad de control, microcomputador, memorias, conversor A/D, multiplexado, terminación y fibra óptica.</li><li>Komatsu, manual de taller SEN06109-03, excavadoras PC200-8M0 a PC220LC-8M0 (2012): control del motor, vías de los controladores, sistema del monitor, KOMTRAX y código DB2QKR; valores transcritos, no forman parte de la licencia CC de este material.</li><li>CAN: Texas Instruments, «Introduction to the Controller Area Network (CAN)», SLOA101B (2016).</li><li>SAE J1939: Vector, «SAE J1939», y SAE J1939/11 «Physical Layer, 250 Kbps, Twisted Shielded Pair».</li><li>Imágenes: Documento Recurso N.º 3, con la fuente en cada pie de foto; no forman parte de la licencia CC de este material.</li></ul>
+    <p>Valores de los simuladores: ilustrativos, salvo los límites del manual Komatsu.</p>
   </details>
 </footer>
 </div>

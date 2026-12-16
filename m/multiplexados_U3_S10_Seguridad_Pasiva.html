@@ -283,6 +283,7 @@ input[type=range]{width:100%; accent-color:var(--acc); height:30px}
 .foto{margin:16px 0; text-align:center}.foto img{width:100%; height:auto; border-radius:8px; border:1px solid var(--line)}.foto figcaption{font-size:.88rem; color:var(--ink-2); margin-top:6px}.foto a{color:var(--acc)}
 </style>
 <style>svg[viewBox]{max-height:62vh}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <header class="top">
@@ -674,13 +675,17 @@ input[type=range]{width:100%; accent-color:var(--acc); height:30px}
   </div>
 </section>
 
-<footer class="pie">
-  Valores de tiempo, distancia y desaceleración orientativos; prevalecen los procedimientos y especificaciones del manual del fabricante.<br>
-  Sistemas Multiplexados de Seguridad y Confortabilidad · Primavera 2026<br>
-  Base: Documento Recurso N.º 3 de la asignatura, «Sistemas de seguridad pasiva», que cita a Pérez Belló, M. Á. (2011), <i>Sistemas de seguridad y confortabilidad</i>, Macmillan, y a Parreño Ibáñez, S. (2012), <i>Mantenimiento de sistemas de seguridad y de apoyo a la conducción</i>, IC Editorial. Ambos libros están en eLibro, Biblioteca INACAP.
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Sistemas Multiplexados de Seguridad y Confortabilidad · Unidad 3 · Sesión 10</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Documento Recurso N.º 3 de la asignatura, «Sistemas de seguridad pasiva».</li><li>Pérez Belló, M. Á. (2011), <i>Sistemas de seguridad y confortabilidad</i>, Macmillan; en eLibro, Biblioteca INACAP.</li><li>Parreño Ibáñez, S. (2012), <i>Mantenimiento de sistemas de seguridad y de apoyo a la conducción</i>, IC Editorial; en eLibro, Biblioteca INACAP.</li></ul>
+    <p>Valores de tiempo, distancia y desaceleración orientativos; prevalecen los procedimientos y especificaciones del manual del fabricante.</p>
+  </details>
 </footer>
 </div>
-<nav class="pager" id="pager"><div class="fila2"><button class="btn" id="pPrev" type="button">◀ Anterior</button><div class="info" id="pInfo"></div><button class="btn on" id="pNext" type="button">Siguiente ▶</button></div><div class="aut">Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener" style="color:inherit">Licencia CC BY-NC-SA 4.0</a> · Versión 27-11-2026</div></nav>
+<nav class="pager" id="pager"><div class="fila2"><button class="btn" id="pPrev" type="button">◀ Anterior</button><div class="info" id="pInfo"></div><button class="btn on" id="pNext" type="button">Siguiente ▶</button></div></nav>
 
 <script>
 const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');

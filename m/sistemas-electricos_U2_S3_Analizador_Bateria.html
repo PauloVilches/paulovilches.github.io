@@ -87,6 +87,7 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
 </style>
 <style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
 <style>svg[viewBox]{max-height:62vh}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div id="pop" role="tooltip"></div>
@@ -241,14 +242,14 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
   <div class="preg"><b>3.</b> La batería está descargada y el analizador no puede juzgar su salud. Se carga completa con el cargador en el modo de su tipo, se deja reposar para eliminar la carga superficial y se repite la prueba. No se condena ni se aprueba una batería con ese resultado.</div>
 </div>
 
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
-  Sistemas Eléctricos del Automóvil · Unidad 2<br>
-  <span style="display:block;margin-top:8px"><b>Fuentes</b></span>
-  · Menús, tipos de batería y mensajes: manuales del DHC BT521 (Century Batteries) y del UNI-T UT673A/UT675A (Uni-Trend); SOC y SOH según el manual UNI-T.<br>
-  · ES 725: catálogo de Electronic Specialties.<br>
-  · CCA por estándar y daño por sulfatación: Battery University, BU-902a y BU-201.<br>
-  <span style="display:block;margin-top:8px">Pantalla, casos y valores del simulador son ejemplos construidos, no mediciones reales. Ante diferencia, manda el manual del equipo y del fabricante del vehículo.</span>
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Sistemas Eléctricos del Automóvil · Unidad 2 · Analizador de batería</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Menús, tipos de batería y mensajes: manuales del DHC BT521 (Century Batteries) y del UNI-T UT673A/UT675A (Uni-Trend); SOC y SOH según el manual UNI-T.</li><li>ES 725: catálogo de Electronic Specialties.</li><li>CCA por estándar y daño por sulfatación: Battery University, BU-902a y BU-201.</li></ul>
+    <p>Pantalla, casos y valores del simulador son ejemplos construidos, no mediciones reales. Ante diferencia, manda el manual del equipo y del fabricante del vehículo.</p>
+  </details>
 </footer>
 </div>
 

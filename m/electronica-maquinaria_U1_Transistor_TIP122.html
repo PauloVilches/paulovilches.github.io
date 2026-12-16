@@ -65,6 +65,7 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
 </style>
 <style>.nmc{margin:14px 0}.nmcB{font:inherit;font-size:.95rem;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-align:left;opacity:.9}.nmcB:hover{opacity:1}.nmcT{margin-top:10px;padding:10px 14px;border-left:3px solid #e0a030;background:rgba(224,160,48,.12);border-radius:6px;line-height:1.5}</style>
 <style>svg[viewBox]{max-height:62vh}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -148,13 +149,14 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
     <div class="alts" id="a4"></div><div id="f4"></div></div>
 </div>
 
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
-  Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Circuitos transistorizados<br>
-  <span style="display:block;margin-top:8px"><b>Fuentes</b></span>
-  · TIP122 (patas, ganancia mínima 1000 a 0,5 A, resistencias internas ≈ 8 kΩ y 120 Ω, 2 W sin disipador a 25 °C): hoja de datos onsemi TIP120/TIP121/TIP122.<br>
-  · Tensión base-emisor (≈ 1,3 V) y de saturación de un Darlington: referencia general de electrónica.<br>
-  <span style="display:block;margin-top:8px">Las lecturas del multímetro se calcularon desde el circuito interno de la hoja de datos; cada multímetro marca algo distinto. Los cuatro transistores del punto 02 son casos de práctica y la ampolleta simulada es de 12 V 5 W. El modelo sirve para entender el comportamiento; no reemplaza la medición.</span>
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Circuitos transistorizados</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>TIP122 (patas, ganancia mínima 1000 a 0,5 A, resistencias internas ≈ 8 kΩ y 120 Ω, 2 W sin disipador a 25 °C): hoja de datos onsemi TIP120/TIP121/TIP122.</li><li>Tensión base-emisor (≈ 1,3 V) y de saturación de un Darlington: referencia general de electrónica.</li></ul>
+    <p>Las lecturas del multímetro se calcularon desde el circuito interno de la hoja de datos; cada multímetro marca algo distinto. Los cuatro transistores del punto 02 son casos de práctica y la ampolleta simulada es de 12 V 5 W. El modelo sirve para entender el comportamiento; no reemplaza la medición.</p>
+  </details>
 </footer>
 </div>
 

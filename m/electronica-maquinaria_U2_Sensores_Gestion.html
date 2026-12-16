@@ -117,6 +117,7 @@ table.clas th,table.clas td{border:1px solid #2a2f3a;padding:6px 8px;text-align:
 table.clas th{background:#1d2433}
 </style>
 <style>svg[viewBox]{max-height:62vh}.mapa svg{max-height:none}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -369,12 +370,13 @@ table.clas th{background:#1d2433}
 </div>
 
 <div class="nav"><button class="bt" id="bAnt" type="button">← Anterior</button><select id="selParte" aria-label="Ir a una parte"></select><button class="bt sig" id="bSig" type="button">Siguiente →</button></div>
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a>
-  <details id="pieNotas" style="margin-top:4px"><summary style="cursor:pointer">Fuentes y notas</summary>
-  Electrónica Aplicada a Maquinaria Pesada · Unidad 2 · Sensores y actuadores · criterios 2.1.1, 2.1.2, 2.1.5, 2.1.6, 2.1.7 y 2.1.8.<br>
-  Medidor de masa de aire y medidor de volumen de aire: Bosch, «Gasoline injection systems» (LH-Jetronic) y kfz-tech.de (L-Jetronic y LH-Jetronic). Siglas: norma SAE J1930 «Electrical/Electronic Systems Diagnostic Terms, Definitions, Abbreviations, and Acronyms» (abril 2002). Contenidos y valores: Documento Recurso N°2 de la asignatura; «Lista de datos y definiciones de sensores y actuadores de un motor» del curso (MAP, MAF, IAT, sensor de oxígeno); trabajo práctico «Sensores y actuadores» de INACAP (tabla del IAT, valores del MAP, del MAF y del sensor de oxígeno); curso «Funcionamiento de los sensores de motor», DDEC, Detroit Diesel-Allison México (ubicación de los sensores de presión del múltiple, temperatura del aire y temperatura del combustible, uso de los sensores de temperatura y tensión de señal ante fallas de un sensor de 3 cables); «Sistemas electrónicos de la máquina», curso de componentes electrónicos Caterpillar (vías de los sensores analógicos, sensor de velocidad de salida de la transmisión); ficha del sensor de presión de sobrealimentación y temperatura de Bosch Mobility; TCBP: manual de servicio Ford Taurus 3.5L Turbo, «Turbo Boost Sensor: Description and Operation», y guía «Turbocharger &amp; Supercharger Diagnostics», Motorcraft Tech Tips, 2020. Los valores marcados como ilustrativos son del simulador y no reemplazan la tabla del fabricante.<br>
-  Imágenes: trabajo práctico «Sensores y actuadores» de INACAP, curso DDEC de Detroit Diesel-Allison México y curso de componentes electrónicos Caterpillar, material del curso; no forman parte de la licencia CC de este material.
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Electrónica Aplicada a Maquinaria Pesada · Unidad 2 · Sensores de gestión del motor</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Medidor de masa y de volumen de aire: Bosch, «Gasoline injection systems» (LH-Jetronic), y kfz-tech.de (L-Jetronic y LH-Jetronic).</li><li>Siglas: norma SAE J1930 «Electrical/Electronic Systems Diagnostic Terms, Definitions, Abbreviations, and Acronyms» (abril 2002).</li><li>Documento Recurso N.º 2 de la asignatura y «Lista de datos y definiciones de sensores y actuadores de un motor» del curso: MAP, MAF, IAT y sensor de oxígeno.</li><li>Trabajo práctico «Sensores y actuadores» de INACAP: tabla del IAT y valores del MAP, del MAF y del sensor de oxígeno.</li><li>Curso «Funcionamiento de los sensores de motor», DDEC, Detroit Diesel-Allison México: ubicación y uso de los sensores de presión y temperatura, y tensión de señal ante fallas de un sensor de 3 cables.</li><li>«Sistemas electrónicos de la máquina», curso de componentes electrónicos Caterpillar: vías de los sensores analógicos y sensor de velocidad de salida de la transmisión.</li><li>Bosch Mobility: ficha del sensor de presión de sobrealimentación y temperatura.</li><li>TCBP: manual de servicio Ford Taurus 3.5L Turbo, «Turbo Boost Sensor: Description and Operation», y Motorcraft Tech Tips, «Turbocharger &amp; Supercharger Diagnostics» (2020).</li><li>Imágenes: trabajo práctico de INACAP, curso DDEC y curso Caterpillar; no forman parte de la licencia CC de este material.</li></ul>
+    <p>Los valores marcados como ilustrativos son del simulador y no reemplazan la tabla del fabricante.</p>
   </details>
 </footer>
 </div>

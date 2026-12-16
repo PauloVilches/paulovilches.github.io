@@ -51,6 +51,7 @@ input[type=text]:focus{outline:2px solid var(--acc)}
 footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid var(--borde);padding-top:10px}
 </style>
 <style>svg[viewBox]{max-height:62vh}</style>
+<style>footer.pieStd{display:block;margin:32px 0 12px;padding:12px 0 0;border:0;border-top:1px solid rgba(128,128,128,.35);background:none;max-width:none;text-align:left;font-size:.8rem;line-height:1.5;color:inherit;opacity:.85}footer.pieStd p{margin:0 0 4px;font-size:inherit}footer.pieStd a{color:inherit}footer.pieStd summary{cursor:pointer;margin-top:6px}footer.pieStd ul{margin:4px 0 8px;padding-left:18px}footer.pieStd li{margin:2px 0}footer.pieStd .pt{font-weight:600;margin-top:8px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -96,10 +97,14 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
   <button class="bt" id="bOtra" style="text-align:center">Volver a intentarlo desde el principio</button>
 </div>
 
-<footer>
-  <b style="color:var(--rotulo)">Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:inherit">Licencia CC BY-NC-SA 4.0</a><br>
-  Sistemas Eléctricos del Automóvil · Unidad 2 · Cuestionario formativo, sin nota.<br>
-  Valores tomados del interactivo «Batería de 12 V por dentro»: batería de plomo-ácido de electrolito líquido, tabla a 26,7 °C. Ante diferencia, manda el manual del fabricante.
+<footer class="pieStd">
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p>Sistemas Eléctricos del Automóvil · Unidad 2 · Cuestionario de batería de 12 V</p>
+  <details><summary>Fuentes y notas</summary>
+    <p class="pt">Fuentes</p>
+    <ul><li>Valores del interactivo «Batería de 12 V por dentro»: batería de plomo-ácido de electrolito líquido, tabla a 26,7 °C.</li></ul>
+    <p>Cuestionario formativo, sin nota. Ante diferencia, manda el manual del fabricante.</p>
+  </details>
 </footer>
 </div>
 
