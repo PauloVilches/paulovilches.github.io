@@ -514,5 +514,6 @@ $('bReset').addEventListener('click',()=>{ location.hash=''; location.reload(); 
 $('bTema').addEventListener('click',e=>{ const c=document.documentElement.getAttribute('data-tema')==='claro'; document.documentElement.setAttribute('data-tema',c?'oscuro':'claro'); e.target.textContent=c?'Tema claro':'Tema oscuro'; });
 addEventListener('scroll',()=>{ const h=document.documentElement; $('barra').style.width=Math.min(100,h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'; });
 </script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "50baecb0dfde4e1b914a81f3263d8c2a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
