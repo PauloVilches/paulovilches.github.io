@@ -380,7 +380,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 </div>
 
-<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 6 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 6 pasos.</b><br>La ficha queda para repasar antes de la evaluación de la unidad.</div>
 <div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
 
 <footer class="pieStd">
@@ -400,7 +400,7 @@ const coma=(v,d)=>v.toFixed(d).replace('.',',');
 function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 
 
-const EVAL="la EVA4";
+const EVAL="la evaluación de la unidad";
 const GLOS={
  "ruta":["Ruta de medición","Lista ordenada de equipos y puntos que se miden cada cierto tiempo, siempre de la misma forma, para comparar cada medición con la anterior."],
  "criticidad":["Criticidad","Qué tan grave es para la planta que el equipo falle: si la detiene, si tiene respaldo, si es peligroso."],
@@ -527,7 +527,7 @@ const TOUR=[
    hall:"<b>Funcionando a su carga normal y temperatura de trabajo.</b> La vibración cambia con la velocidad, con la carga y con la temperatura. Si cada mes se mide en una condición distinta, la diferencia entre mediciones puede deberse a eso y no al estado de la máquina.<br><br>Por eso la ruta fija también la condición, y en el informe se anota cómo estaba trabajando el equipo al medir." },
 
  { tit:"Resumen: los criterios de una ruta",
-   txt:"Lee el resumen. Lo vas a necesitar en la EVA4, donde planificas una medición.",
+   txt:"Lee el resumen. Lo vas a necesitar en la evaluación de la unidad, donde planificas una medición.",
    auto:true, listo:()=>true,
    hall:"Para crear una ruta se decide:<br>· <b>Qué equipos</b>, partiendo por los críticos.<br>· <b>Qué puntos</b>: cada descanso en H, V y A, marcados en la máquina.<br>· <b>En qué orden</b>: el de menos caminata, siempre el mismo.<br>· <b>Cada cuánto</b>: según la criticidad; la ruta mensual es lo más común.<br>· <b>En qué condición</b>: carga normal y temperatura de trabajo.<br>· <b>Con qué montaje</b>: base magnética en puntos limpios y marcados (Act. 2).<br><br>Y la seguridad no cambia: se mide con la máquina funcionando y las protecciones puestas (Act. 1)." }
 ];
@@ -762,7 +762,7 @@ function cierra(bien, html){
   v.innerHTML=html;
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){

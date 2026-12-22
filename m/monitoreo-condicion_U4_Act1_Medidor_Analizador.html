@@ -366,7 +366,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 </div>
 
-<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la evaluación de la unidad.</div>
 <div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
 
 <footer class="pieStd">
@@ -385,7 +385,7 @@ const dpr=()=>Math.min(window.devicePixelRatio||1,2);
 const coma=(v,d)=>v.toFixed(d).replace('.',',');
 function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 
-const EVAL="la EVA4";
+const EVAL="la evaluación de la unidad";
 const GLOS={
  "global":["Nivel global","Un solo número que resume toda la vibración del punto, sin separarla por frecuencias. Normalmente es la velocidad RMS en mm/s."],
  "descanso":["Descanso","Soporte del eje donde va el rodamiento. Es donde se apoya el sensor para medir."],
@@ -766,7 +766,7 @@ function cierra(bien, html){
   v.innerHTML=html;
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){

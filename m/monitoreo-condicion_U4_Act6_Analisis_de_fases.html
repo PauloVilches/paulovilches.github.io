@@ -363,7 +363,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 </div>
 
-<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la evaluación de la unidad.</div>
 <div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
 
 <footer class="pieStd">
@@ -383,7 +383,7 @@ const coma=(v,d)=>v.toFixed(d).replace('.',',');
 function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 
 
-const EVAL="la EVA4";
+const EVAL="la evaluación de la unidad";
 const GLOS={
  "ba1":["BA-1","Código del equipo en la planta: bomba de agua de lavado n.º 1 de la sala de bombas (la BA-2 es su respaldo). En planta cada equipo se identifica con un código así en las rutas, el software y las órdenes de trabajo."],
  "fase":["Fase","Ángulo (0° a 360°) que dice en qué momento de la vuelta llega el máximo de vibración de un punto, contado desde el pulso del tacómetro."],
@@ -866,7 +866,7 @@ function cierra(bien, html){
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
   setTimeout(()=>{ (iC<CASOS.length-1?$('rNext'):v).scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){

@@ -370,12 +370,12 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 
 <section>
-  <h2 class="sec"><span class="n">04</span> Lo que dicen los recursos de la semana y hay que precisar</h2>
+  <h2 class="sec"><span class="n">04</span> Precisiones sobre desbalanceo y desalineación</h2>
   <div class="card aviso">
-    <p><b>«El cambio en el centro de gravedad, multiplicado por la cantidad de RPM, nos proporciona una magnitud».</b> La fuerza no es proporcional a las rpm: es proporcional al cuadrado de la velocidad angular, F = m·r·ω².</p>
-    <p><b>«El desequilibrio también se ve afectado por el desalineamiento».</b> Son dos fallas distintas. Pueden presentarse juntas en la misma máquina, pero una no es parte de la otra, y se corrigen de forma distinta: el desbalanceo, balanceando; la desalineación, alineando.</p>
-    <p><b>«El desbalanceamiento genera una fuerza centrípeta»</b> (recurso de la Semana 12). La fuerza que el rotor desbalanceado ejerce sobre los rodamientos es la centrífuga, hacia afuera.</p>
-    <p style="margin-bottom:0"><b>«1X... multiplicado por (X), que representa las RPM».</b> 1X es una frecuencia: la de giro del eje, una vez por vuelta. 2X es el doble de esa frecuencia, 3X el triple.</p>
+    <p><b>La fuerza del desbalanceo no es proporcional a las rpm</b>: es proporcional al cuadrado de la velocidad angular, F = m·r·ω².</p>
+    <p><b>Desbalanceo y desalineación son dos fallas distintas.</b> Pueden presentarse juntas en la misma máquina, pero una no es parte de la otra, y se corrigen de forma distinta: el desbalanceo, balanceando; la desalineación, alineando.</p>
+    <p><b>El rotor desbalanceado ejerce sobre los rodamientos una fuerza centrífuga</b>, hacia afuera.</p>
+    <p style="margin-bottom:0"><b>1X es una frecuencia</b>: la de giro del eje, una vez por vuelta. 2X es el doble de esa frecuencia, 3X el triple.</p>
   </div>
 </section>
 
@@ -564,7 +564,7 @@ const TOUR=[
 
 const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Equipo liberado</h2>
   <p>Todos los controles quedaron libres: combina desbalanceo y desalineación y mira cómo se suman en el espectro.</p>
-  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se diagnostican. Más abajo queda abierta la ficha de consulta para repasar antes de la EVA3.</p>`;
+  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se diagnostican. Más abajo queda abierta la ficha de consulta para repasar antes de la evaluación de la unidad.</p>`;
 
 /* =============== casos =============== */
 function figEsp(rad,ax,tit){
@@ -797,7 +797,7 @@ function cierra(bien, html){
   v.innerHTML=html;
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){

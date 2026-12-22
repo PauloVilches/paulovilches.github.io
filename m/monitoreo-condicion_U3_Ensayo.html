@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic)">
-<meta name="description" content="Ensayo formativo de la EVA3 · Monitoreo de Condición en Maquinaria II">
+<meta name="description" content="Ensayo formativo de la Unidad 3 · Monitoreo de Condición en Maquinaria II">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:site_name" content="Paulo Vilches Kirmaÿr">
-<meta property="og:title" content="Ensayo EVA3 · U3">
-<meta property="og:description" content="Ensayo formativo de la EVA3 · Monitoreo de Condición en Maquinaria II">
-<meta property="og:url" content="https://pvilchesk.cl/m/monitoreo-condicion_U3_Ensayo_EVA3.html">
+<meta property="og:title" content="Ensayo de la Unidad 3 · U3">
+<meta property="og:description" content="Ensayo formativo de la Unidad 3 · Monitoreo de Condición en Maquinaria II">
+<meta property="og:url" content="https://pvilchesk.cl/m/monitoreo-condicion_U3_Ensayo.html">
 <meta name="twitter:card" content="summary">
-<title>Ensayo EVA3 · U3</title>
+<title>Ensayo de la Unidad 3 · U3</title>
 <style>
 
 :root{
@@ -241,7 +241,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 
 <div class="top">
   
-  <div class="id"><span>· U3 · Ensayo EVA3</span></div>
+  <div class="id"><span>· U3 · Ensayo de la Unidad 3</span></div>
   <div class="sp"></div>
   <div class="pasos-dots" id="dots"></div>
   <span class="cnt" id="cnt">0 / 21</span>
@@ -251,7 +251,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 
 <div class="portada" id="portada">
   <div class="eyebrow">Unidad 3 · Fundamentos del análisis de vibraciones</div>
-  <h1>Ensayo de la EVA3</h1>
+  <h1>Ensayo de la Unidad 3</h1>
   <p>Una prueba de práctica con el mismo tipo de preguntas de la evaluación: selección múltiple, verdadero o falso y dos de cálculo. <b style="color:var(--texto)">No tiene nota.</b> Sirve para que sepas qué dominas y qué tienes que repasar antes de la prueba.</p>
   <div class="cuanto">
     <div>⏱ <b>25 a 30 min</b></div>
@@ -291,7 +291,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 
 <footer class="pieStd">
   <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank">Licencia CC BY-NC-ND 4.0</a></p>
-  <p>Monitoreo de Condición en Maquinaria II · Unidad 3 · Ensayo formativo de la EVA3</p>
+  <p>Monitoreo de Condición en Maquinaria II · Unidad 3 · Ensayo formativo de la Unidad 3</p>
   <details><summary>Fuentes y notas</summary>
     <p>Todas las preguntas se responden con los cuatro interactivos de la unidad.</p>
   </details>
@@ -312,7 +312,7 @@ const GLOS={
  "gap":["GAP","Distancia media entre la punta de la sonda de corrientes parásitas y el eje. Aparece en la señal como componente DC."],
  "l10":["Vida L10","Vida que alcanza o supera el 90 % de un grupo de rodamientos iguales trabajando en las mismas condiciones."],
  "1x":["1X","Componente de vibración a la frecuencia de giro del eje: una vez por vuelta. 2X es el doble, 3X el triple."],
- "analizador":["Analizador de vibraciones","Instrumento portátil que recibe la señal del sensor, la convierte en aceleración, velocidad o desplazamiento y guarda las mediciones de la ruta. En los recursos del AAI aparece como recolector o colector de datos."]
+ "analizador":["Analizador de vibraciones","Instrumento portátil que recibe la señal del sensor, la convierte en aceleración, velocidad o desplazamiento y guarda las mediciones de la ruta. También se le llama recolector o colector de datos."]
 };
 const CRIT={
  "3.1.1":"Identifica los principios físicos del análisis de vibraciones",
@@ -616,7 +616,7 @@ function final(){
   $('tabRes').innerHTML=filas;
   const sem=[...new Set(orden.filter(qi=>!resp[qi]).map(qi=>Q[qi].s))].sort();
   $('recom').innerHTML = sem.length
-    ? `<p style="margin-top:0"><b>Qué repasar antes de la EVA3:</b></p>${sem.map(s=>`<p>· ${INT[s]}: recorre otra vez los pasos y vuelve a resolver sus casos.</p>`).join('')}<p style="margin-bottom:0">Después repite el ensayo. ${debil.length?'Pon atención a los criterios marcados en amarillo o rojo.':''}</p>`
+    ? `<p style="margin-top:0"><b>Qué repasar antes de la evaluación de la unidad:</b></p>${sem.map(s=>`<p>· ${INT[s]}: recorre otra vez los pasos y vuelve a resolver sus casos.</p>`).join('')}<p style="margin-bottom:0">Después repite el ensayo. ${debil.length?'Pon atención a los criterios marcados en amarillo o rojo.':''}</p>`
     : `<p style="margin:0"><b>Respondiste todo bien.</b> Repite el ensayo en otro orden para confirmar que no fue suerte, y revisa la ficha de consulta de cada interactivo.</p>`;
   $('bErr').style.display = ok<tot ? '' : 'none';
   pos=orden.length; pintaDots(); window.scrollTo({top:0,behavior:'smooth'});

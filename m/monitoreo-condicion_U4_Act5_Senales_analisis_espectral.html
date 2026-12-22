@@ -255,7 +255,7 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 <div class="portada" id="portada">
   <div class="eyebrow">Unidad 4 · Actividad 5 · Monitoreo de condiciones por análisis de vibraciones</div>
   <h1>Las señales de vibración: qué forma tienen y qué falla delatan</h1>
-  <p>El analizador entrega dos gráficos de cada punto: la forma de onda y el espectro. Cada falla deja una señal con forma propia: una sola frecuencia, varias sumadas, golpes que se repiten o un ruido sin ritmo. Acá vas a generar cada tipo de señal en la bomba BA-1 (código de la bomba de agua de lavado n.º 1 de la sala de bombas; motor a 1.480 rpm; es una de las bombas de la ruta de la Act. 4) y a aprender a reconocerla, para leer después el espectro de la EVA4.</p>
+  <p>El analizador entrega dos gráficos de cada punto: la forma de onda y el espectro. Cada falla deja una señal con forma propia: una sola frecuencia, varias sumadas, golpes que se repiten o un ruido sin ritmo. Acá vas a generar cada tipo de señal en la bomba BA-1 (código de la bomba de agua de lavado n.º 1 de la sala de bombas; motor a 1.480 rpm; es una de las bombas de la ruta de la Act. 4) y a aprender a reconocerla, para leer después el espectro de la evaluación de la unidad.</p>
   <div class="cuanto">
     <div>⏱ <b>15 a 20 min</b></div>
     <div>🎛 <b>7 pasos</b></div>
@@ -352,11 +352,11 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 <section>
   <h2 class="sec"><span class="n">03</span> Fuentes</h2>
-  <div class="card"><p style="margin:0">Material de la asignatura, «Semana 14. Severidad vibratoria y espectros vibratorios» (onda senoidal, repetitiva y aleatoria). Tractian, «<a href="https://tractian.com/es/glosario/vibration-frequencies-fault-signatures" target="_blank" rel="noopener">Firmas de falla en vibración: frecuencias y su significado</a>» (1X desbalanceo, 1X y 2X desalineación, armónicas holgura, frecuencias no síncronas de rodamiento).</p></div>
+  <div class="card"><p style="margin:0">Tractian, «<a href="https://tractian.com/es/glosario/vibration-frequencies-fault-signatures" target="_blank" rel="noopener">Firmas de falla en vibración: frecuencias y su significado</a>» (1X desbalanceo, 1X y 2X desalineación, armónicas holgura, frecuencias no síncronas de rodamiento).</p></div>
 </section>
 </div>
 
-<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la EVA4.</div>
+<div class="bloqueado" id="cerrojo">🔒 <b>Los casos y la ficha se abren al terminar los 7 pasos.</b><br>La ficha queda para repasar antes de la evaluación de la unidad.</div>
 <div id="burbuja"><span class="x" id="bx">✕</span><div class="t" id="bt"></div><div id="bd"></div></div>
 
 <footer class="pieStd">
@@ -376,7 +376,7 @@ const coma=(v,d)=>v.toFixed(d).replace('.',',');
 function miles(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 
 
-const EVAL="la EVA4";
+const EVAL="la evaluación de la unidad";
 const GLOS={
  "ba1":["BA-1","Código del equipo en la planta: bomba de agua de lavado n.º 1 de la sala de bombas (la BA-2 es su respaldo). En planta cada equipo se identifica con un código así en las rutas, el software y las órdenes de trabajo."],
  "forma":["Forma de onda","Gráfico de la vibración en el tiempo: cómo sube y baja la amplitud milisegundo a milisegundo. Es lo que se vería en un osciloscopio (instrumento que dibuja una señal en el tiempo)."],
@@ -807,7 +807,7 @@ function cierra(bien, html){
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
   setTimeout(()=>{ (iC<CASOS.length-1?$('rNext'):v).scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){

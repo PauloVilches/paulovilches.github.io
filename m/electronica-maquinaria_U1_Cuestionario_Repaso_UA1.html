@@ -74,7 +74,7 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
 
 <div class="card">
   <h2>Cómo se usa</h2>
-  <p style="margin:0 0 8px">Cada pregunta se responde una sola vez y entrega de inmediato el resultado y su fundamento. Los números van con coma decimal (por ejemplo 15,6). Los términos <span style="border-bottom:2px dotted var(--rotulo)">subrayados con puntos</span> muestran su definición al acercar el puntero o al tocarlos. Usa estos valores de referencia, los mismos del complemento al TD1:</p>
+  <p style="margin:0 0 8px">Cada pregunta se responde una sola vez y entrega de inmediato el resultado y su fundamento. Los números van con coma decimal (por ejemplo 15,6). Los términos <span style="border-bottom:2px dotted var(--rotulo)">subrayados con puntos</span> muestran su definición al acercar el puntero o al tocarlos. Usa estos valores de referencia, los de referencia de la unidad:</p>
   <table class="ref">
     <tr><td>Caída directa, diodo de silicio</td><td>0,6 – 0,7 V</td></tr>
     <tr><td>Caída directa, diodo Schottky</td><td>0,2 – 0,4 V</td></tr>
@@ -103,7 +103,7 @@ footer{color:var(--tx2);font-size:.8rem;margin:24px 0 8px;border-top:1px solid v
   <p>Electrónica Aplicada a Maquinaria Pesada · Unidad 1 · Repaso</p>
   <details><summary>Fuentes y notas</summary>
     <p class="pt">Fuentes</p>
-    <ul><li>Valores de referencia: complemento al TD1 de la asignatura.</li><li>TIP122: hoja de datos onsemi TIP120/TIP121/TIP122.</li></ul>
+    <ul><li>Valores de referencia de trabajo de la unidad.</li><li>TIP122: hoja de datos onsemi TIP120/TIP121/TIP122.</li></ul>
     <p>La forma de onda de la pregunta 7 se calculó para 12 V eficaces y 0,7 V de caída de tensión en el diodo; la amplitud medida en el laboratorio depende del transformador y de la carga. En el equipo real rige el manual del fabricante.</p>
   </details>
 </footer>
@@ -121,18 +121,18 @@ const P=[
  fb:'Con corrientes bajas, la caída directa del silicio es de 0,6 a 0,7 V, sin importar si el circuito es de 12 o de 24 V. Con corrientes altas sube un poco: cerca de 1 A, un 1N4007 cae unos 0,9 a 1,0 V, y su hoja de datos indica hasta 1,1 V. 0,2 a 0,4 V corresponde a un Schottky, y 1,4 V son dos uniones en serie, como en el puente.'},
 {b:'A',t:'mc',c:'1.1.6',q:'Mides un diodo desconectado del circuito, con el multímetro en escala de diodo. Roja en ánodo y negra en cátodo marca 0,00 V. Invirtiendo las puntas marca otra vez 0,00 V. ¿Cuál es el diagnóstico?',
  o:['Diodo en buen estado','Diodo abierto','Diodo en cortocircuito','No se puede saber fuera del circuito'],ok:2,
- ex:{0:'Un diodo en buen estado marca 0,6 a 0,7 V en directa y OL en inversa: conduce en un solo sentido. Este conduce en los dos.',1:'Un diodo abierto no conduce en ningún sentido: marca OL en los dos. 0,00 V es lo contrario, un paso directo.',3:'Fuera del circuito es justamente donde la escala de diodo da un diagnóstico seguro: no hay otros componentes en paralelo que alteren la lectura.'},rep:'TP1, actividad 3, recuadro «Cómo se mide», y guía del TIP122, parte 02 (el transistor 2 muestra cómo se ve un corto: 0,00 V en los dos sentidos).',
+ ex:{0:'Un diodo en buen estado marca 0,6 a 0,7 V en directa y OL en inversa: conduce en un solo sentido. Este conduce en los dos.',1:'Un diodo abierto no conduce en ningún sentido: marca OL en los dos. 0,00 V es lo contrario, un paso directo.',3:'Fuera del circuito es justamente donde la escala de diodo da un diagnóstico seguro: no hay otros componentes en paralelo que alteren la lectura.'},rep:'taller de circuitos, actividad 3, recuadro «Cómo se mide», y guía del TIP122, parte 02 (el transistor 2 muestra cómo se ve un corto: 0,00 V en los dos sentidos).',
  fb:'0,00 V en los dos sentidos es un camino directo, sin unión: cortocircuito. Un diodo abierto marca OL en los dos sentidos, y uno en buen estado marca 0,6 a 0,7 V en directa y OL en inversa.'},
 {b:'A',t:'mc',c:'1.1.1',q:'¿Qué ocurre en la unión PN de un diodo cuando lo polarizas en inversa?',
  o:['La barrera de potencial se ensancha y solo circula una corriente de fuga del orden de microampere','La barrera desaparece y el diodo conduce con 0,7 V','El diodo conduce igual que en directa, pero con la polaridad al revés','La unión se destruye apenas se aplica tensión inversa'],ok:0,
- ex:{1:'Eso ocurre en directa: con unos 0,7 V la barrera deja de oponerse y el diodo conduce. En inversa pasa lo contrario.',2:'Si el diodo condujera igual en los dos sentidos no serviría para rectificar. En inversa bloquea: por eso un diodo sano marca OL al medirlo al revés.',3:'La unión soporta tensión inversa hasta su tensión de ruptura: en un 1N4007, 1000 V. Bajo ese valor solo bloquea.'},rep:'complemento al TD1 (unión PN en directa y en inversa) y guía «Del protoboard al puente rectificador», bloque 03, recuadro «Hoja de datos» (1000 V en inversa del 1N4007).',
+ ex:{1:'Eso ocurre en directa: con unos 0,7 V la barrera deja de oponerse y el diodo conduce. En inversa pasa lo contrario.',2:'Si el diodo condujera igual en los dos sentidos no serviría para rectificar. En inversa bloquea: por eso un diodo sano marca OL al medirlo al revés.',3:'La unión soporta tensión inversa hasta su tensión de ruptura: en un 1N4007, 1000 V. Bajo ese valor solo bloquea.'},rep:'guía complementaria de la unidad (unión PN en directa y en inversa) y guía «Del protoboard al puente rectificador», bloque 03, recuadro «Hoja de datos» (1000 V en inversa del 1N4007).',
  fb:'En inversa la zona de agotamiento se ensancha y bloquea el paso de corriente; queda solo la fuga, del orden de µA. Por eso un diodo en buen estado marca OL en inversa. La unión se destruye recién si se supera su tensión de ruptura, que en un 1N4007 es de 1000 V.'},
-{b:'A',t:'num',c:'1.1.6',q:'Un LED indicador del tablero se alimenta con 24 V. El LED cae 2,0 V y debe trabajar con 20 mA. ¿Qué resistencia en serie necesita? Usa R = (V alimentación − V LED) ÷ I, la misma forma del caso 3 del complemento al TD1.',u:'Ω',val:1100,tol:30,
- rep:'complemento al TD1, caso 3 (resistencia en serie con un LED), y TP1, actividad 1 (R1 de 1 kΩ en serie con el LED D2).',
+{b:'A',t:'num',c:'1.1.6',q:'Un LED indicador del tablero se alimenta con 24 V. El LED cae 2,0 V y debe trabajar con 20 mA. ¿Qué resistencia en serie necesita? Usa R = (V alimentación − V LED) ÷ I, la misma forma del caso 3 de la guía complementaria de la unidad.',u:'Ω',val:1100,tol:30,
+ rep:'guía complementaria de la unidad, caso 3 (resistencia en serie con un LED), y taller de circuitos, actividad 1 (R1 de 1 kΩ en serie con el LED D2).',
  fb:v=>'R = (24 − 2,0) V ÷ 0,020 A = 22 ÷ 0,020 = 1100 Ω. Sin esa resistencia el LED queda conectado directo a 24 V y se quema: el diodo no limita la corriente, la deja pasar.',
  err:v=>Math.abs(v-1.1)<0.05?'Te dio en kΩ: 1,1 kΩ son 1100 Ω. Escríbelo en ohm.':Math.abs(v-1200)<20?'Usaste 24 V completos. Primero resta la caída del LED: a la resistencia le quedan 22 V.':'Resta la caída del LED a la alimentación y divide por la corriente en ampere (20 mA = 0,020 A).'},
 {b:'A',t:'num',c:'1.1.1',q:'La bobina de una electroválvula hidráulica tiene 40 mH y trabaja con 2 A. El transistor de salida de la UCE la desconecta en 20 µs y no hay diodo de supresión. ¿Qué tensión se induce en la bobina en la apertura? Usa v = L · Δi ÷ Δt.',u:'V',val:4000,tol:40,
- rep:'guía «Compuertas lógicas», parte 05 (diodo de supresión sobre la bobina del relé), y complemento al TD1 (tensión inducida en una bobina).',
+ rep:'guía «Compuertas lógicas», parte 05 (diodo de supresión sobre la bobina del relé), y guía complementaria de la unidad (tensión inducida en una bobina).',
  fb:v=>'v = 0,040 H × (2 A ÷ 0,000020 s) = 0,040 × 100 000 = 4000 V. Esa tensión cae sobre el transistor de salida y lo perfora. Es la razón de que una UCE de reemplazo vuelva a quemarse si la electroválvula perdió su diodo.',
  err:v=>Math.abs(v-4)<0.1?'Revisa las unidades: 40 mH = 0,040 H y 20 µs = 0,000020 s.':'Pasa todo a unidades base: 0,040 H, 2 A y 0,000020 s. Divide la corriente por el tiempo y multiplica por L.'},
 {b:'A',t:'mc',c:'1.1.3',q:'Un diodo Zener de 5,1 V se conecta polarizado en inversa, con una resistencia en serie, a una fuente de 12 V. ¿Qué tensión mides entre los terminales del Zener?',
@@ -140,9 +140,9 @@ const P=[
  ex:{1:'12 V los medirías si el Zener no condujera nunca. Al llegar a sus 5,1 V conduce en inversa y los sostiene; el resto cae en la resistencia.',2:'0,7 V es la caída de un diodo en directa. Aquí el Zener está polarizado en inversa.',3:'El Zener sí conduce en inversa una vez que la tensión aplicada alcanza la suya: esa es su función.'},
  fb:'El Zener no conduce en inversa mientras la tensión aplicada sea menor que la suya. Al alcanzarla conduce de cátodo a ánodo y mantiene sus 5,1 V entre terminales; los 6,9 V restantes caen en la resistencia. 0,7 V sería la caída de un diodo en directa. Es la diferencia con el diodo rectificador que describe el DR1: la zona de conducción directa es igual, el comportamiento en inversa no.'},
 /* ---------- B · Rectificación ---------- */
-{b:'B',t:'mc',c:'1.1.7',fig:'mediaOnda',q:'Esta es la pantalla del rectificador de media onda de la actividad 1 del TP1: secundario de 12 V eficaces a 50 Hz, diodo 1N4007, sin condensador. ¿Qué explica lo que ves en la traza de salida durante el semiciclo negativo?',
+{b:'B',t:'mc',c:'1.1.7',fig:'mediaOnda',q:'Esta es la pantalla del rectificador de media onda de la actividad 1 del taller de circuitos: secundario de 12 V eficaces a 50 Hz, diodo 1N4007, sin condensador. ¿Qué explica lo que ves en la traza de salida durante el semiciclo negativo?',
  o:['El diodo queda polarizado en inversa y bloquea: la salida queda en 0 V','El transformador deja de entregar tensión en ese semiciclo','El osciloscopio está en acople AC y recorta la parte negativa','La carga se descarga lentamente, como un condensador'],ok:0,
- ex:{1:'La traza azul punteada (CH1, secundario) muestra que el transformador sí entrega el semiciclo negativo. El que no lo deja pasar es el diodo.',2:'El acople AC solo quita la componente continua de la señal; no recorta un semiciclo. Además, el CH1 de la misma pantalla muestra el semiciclo negativo completo.',3:'En este montaje no hay condensador: no hay nada que se descargue lentamente. La salida baja a 0 V y se queda ahí.'},rep:'guía «Del protoboard al puente rectificador», bloque 03 (selecciona «Sin C» y compara la traza azul con la verde), y TP1, actividad 1, pregunta 1.5.',
+ ex:{1:'La traza azul punteada (CH1, secundario) muestra que el transformador sí entrega el semiciclo negativo. El que no lo deja pasar es el diodo.',2:'El acople AC solo quita la componente continua de la señal; no recorta un semiciclo. Además, el CH1 de la misma pantalla muestra el semiciclo negativo completo.',3:'En este montaje no hay condensador: no hay nada que se descargue lentamente. La salida baja a 0 V y se queda ahí.'},rep:'guía «Del protoboard al puente rectificador», bloque 03 (selecciona «Sin C» y compara la traza azul con la verde), y taller de circuitos, actividad 1, pregunta 1.5.',
  fb:'La traza azul muestra que el secundario sí entrega el semiciclo negativo. El diodo, con el cátodo más positivo que el ánodo, queda en inversa y no conduce: la carga no recibe nada y la salida queda en 0 V la mitad del tiempo. La descarga lenta aparece recién al agregar el condensador de filtro. En el semiciclo positivo la salida queda 0,7 V bajo el secundario: es la caída de tensión del diodo.'},
 
 {b:'B',t:'num',c:'1.1.6',q:'Un puente rectificador se alimenta con un secundario de 12 V eficaces. Sin condensador, ¿cuál es la tensión de peak sobre la carga? (V peak = V eficaz × 1,41)',u:'V',val:15.57,tol:0.35,
@@ -197,7 +197,7 @@ const P=[
  fb:'En un transistor simple, cualquier lectura entre colector y emisor sería falla. El TIP122 tiene componentes internos que dan lectura con la roja en E y la negra en C. Un corto marcaría 0,00 V en los dos sentidos. Es el caso 1 del simulador del TIP122.'},
 {b:'C',t:'mc',c:'1.1.8',q:'Un compañero mide un NPN en escala de diodo: roja en base y negra en emisor, 0,66 V; al invertir, OL. Escribe en el informe: «transistor en buen estado». ¿Qué sostiene la medición?',
  o:['Que el transistor está en buen estado','Solo que la unión base-emisor está bien. Faltan base-colector y colector-emisor para concluir algo del transistor','Que el transistor es PNP','Que está en cortocircuito'],ok:1,
- ex:{0:'Dos lecturas prueban una sola unión. Con B-C abierta o C-E en corto, estas mismas dos lecturas saldrían iguales.',2:'Con la roja en la base y lectura en directa, la unión base-emisor responde como la de un NPN. En un PNP la lectura directa sale con la negra en la base.',3:'Un corto marcaría 0,00 V en los dos sentidos. Aquí B-E conduce en un sentido y bloquea en el otro: esa unión está sana.'},rep:'TP1, actividad 3, tabla 3.1 (las seis mediciones), y guía del TIP122, parte 02 (las seis combinaciones).',
+ ex:{0:'Dos lecturas prueban una sola unión. Con B-C abierta o C-E en corto, estas mismas dos lecturas saldrían iguales.',2:'Con la roja en la base y lectura en directa, la unión base-emisor responde como la de un NPN. En un PNP la lectura directa sale con la negra en la base.',3:'Un corto marcaría 0,00 V en los dos sentidos. Aquí B-E conduce en un sentido y bloquea en el otro: esa unión está sana.'},rep:'taller de circuitos, actividad 3, tabla 3.1 (las seis mediciones), y guía del TIP122, parte 02 (las seis combinaciones).',
  fb:'Dos de seis lecturas prueban una unión, no el transistor. Con B-C abierta o C-E en corto, esas mismas dos lecturas saldrían iguales. «En buen estado» se escribe después de medir las seis combinaciones.'}
 ];
 
@@ -325,7 +325,7 @@ const FIGS=[
   W_('60,72 60,30 160,30')+G_(190,30,0,sR())+T_(190,15,'R',{c:CC,b:700,a:'middle'})+W_('220,30 260,30 260,58')+G_(260,80,-90,sZ)+W_('260,102 260,150 60,150 60,118')+G_(60,95,90,sBat())+masa(60,150)+
   T_(80,100,'12 V',{c:CR,s:15,b:700})+T_(200,74,'Zener',{c:CC,s:12,a:'end'})+T_(200,90,'5,1 V',{c:CC,s:12,a:'end'})+
   W_('260,58 330,58 330,63',CA,1.5)+W_('260,102 330,102 330,97',CA,1.5)+meter(290,63,90,'? V'),'Diodo Zener de 5,1 V polarizado en inversa con una resistencia en serie y una fuente de 12 V'); },
-/* 7 osciloscopio media onda (TP1) */
+/* 7 osciloscopio media onda (taller de circuitos) */
 ()=>figura('mediaOnda'),
 /* 8 puente rectificador */
 ()=>puente('V peak = ?'),
@@ -431,7 +431,7 @@ function final(){
   $('fin').style.display='block';
   $('finN').textContent=buenas+' / '+P.length;
   const pc=buenas/P.length;
-  $('finTxt').innerHTML= pc>=0.85?'Dominas la unidad. Repasa solo las preguntas marcadas en rojo.': pc>=0.6?'Sobre el 60 %. Vuelve a los bloques donde fallaste antes del cuestionario del AAI.':'Bajo el 60 %. Vuelve al complemento del TD1 y a los simuladores de rectificación y del TIP122, y repite este repaso.';
+  $('finTxt').innerHTML= pc>=0.85?'Dominas la unidad. Repasa solo las preguntas marcadas en rojo.': pc>=0.6?'Sobre el 60 %. Vuelve a los bloques donde fallaste antes del cuestionario de la plataforma.':'Bajo el 60 %. Vuelve a la guía complementaria de la unidad y a los simuladores de rectificación y del TIP122, y repite este repaso.';
   const nom={A:'Semiconductores',B:'Rectificación',C:'Transistor'};
   $('finTabla').innerHTML=Object.keys(res).map(k=>`<div><div class="r">${nom[k]}</div><div class="v">${res[k][0]} / ${res[k][1]}</div></div>`).join('');
   $('fin').scrollIntoView({behavior:'smooth',block:'start'});

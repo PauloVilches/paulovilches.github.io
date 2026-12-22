@@ -406,12 +406,12 @@ footer{margin-top:56px; border-top:1px solid var(--borde); padding-top:17px; col
 </section>
 
 <section>
-  <h2 class="sec"><span class="n">05</span> Lo que dicen los recursos de la semana y hay que precisar</h2>
+  <h2 class="sec"><span class="n">05</span> Precisiones sobre transductores</h2>
   <div class="card aviso">
-    <p><b>Sensores capacitivos.</b> El recurso dice que permiten detectar objetos no metálicos. Es correcto, pero no exclusivo: también detectan metálicos. Los que detectan solo metálicos son los inductivos.</p>
-    <p><b>«Los límites más conocidos son desde 2 Hz hasta 1.000 Hz».</b> Esa es la banda en que la norma ISO 10816-3 mide la severidad vibratoria (10 a 1.000 Hz, y 2 a 1.000 Hz en máquinas bajo 600 rpm). No es el límite del acelerómetro: montado con espárrago, un sensor de uso general mide bastante más arriba.</p>
-    <p><b>Desfase entre las tres magnitudes.</b> El recurso de desplazamiento, velocidad y aceleración dice que el desplazamiento va adelantado 90° respecto de la velocidad y que la aceleración va 90° delante del desplazamiento. Es al revés en el primer caso, y son 180° en el segundo: la velocidad adelanta 90° al desplazamiento, y la aceleración adelanta 90° a la velocidad, o sea 180° al desplazamiento. Es lo que viste en el interactivo de la Semana 10.</p>
-    <p style="margin-bottom:0"><b>«Voltaje».</b> El término técnico es tensión eléctrica.</p>
+    <p><b>Sensores capacitivos.</b> Detectan objetos no metálicos y también metálicos. Los que detectan solo metálicos son los inductivos.</p>
+    <p><b>La banda de 2 a 1.000 Hz es la de la norma, no la del acelerómetro.</b> ISO 10816-3 mide la severidad vibratoria entre 10 y 1.000 Hz, y entre 2 y 1.000 Hz en máquinas bajo 600 rpm. Montado con espárrago, un acelerómetro de uso general mide bastante más arriba.</p>
+    <p><b>Desfase entre las tres magnitudes.</b> La velocidad adelanta 90° al desplazamiento, y la aceleración adelanta 90° a la velocidad, o sea 180° al desplazamiento. Es lo que viste en el interactivo de la Semana 10.</p>
+    <p style="margin-bottom:0"><b>Tensión eléctrica.</b> Es el término técnico; «voltaje» es coloquial.</p>
   </div>
 </section>
 
@@ -453,7 +453,7 @@ const GLOS={
  "sensibilidad":["Sensibilidad","Tensión eléctrica que entrega el sensor por cada unidad de la magnitud medida. En acelerómetros se expresa en mV/g: 100 mV/g significa que con 1 g de aceleración el sensor entrega 100 mV."],
  "g":["g (aceleración)","Unidad de aceleración igual a la de gravedad: 1 g = 9,81 m/s². Es la unidad habitual de los acelerómetros."],
  "iepe":["IEPE / ICP","Acelerómetro con preamplificador integrado. El cristal entrega una carga eléctrica pequeña y de alta impedancia, que la mayoría de los instrumentos no puede leer directo; el preamplificador la convierte en tensión eléctrica de baja impedancia. Lo alimenta el analizador de vibraciones."],
- "analizador":["Analizador de vibraciones","Instrumento portátil con el que el técnico recorre la planta midiendo vibraciones. Recibe la señal del sensor, la convierte en aceleración, velocidad o desplazamiento, muestra la forma de onda y el espectro, y guarda las mediciones de cada punto de la ruta para analizarlas después en el computador. También alimenta al acelerómetro IEPE. En los recursos del AAI aparece como «recolector de datos» o «colector de datos»."],
+ "analizador":["Analizador de vibraciones","Instrumento portátil con el que el técnico recorre la planta midiendo vibraciones. Recibe la señal del sensor, la convierte en aceleración, velocidad o desplazamiento, muestra la forma de onda y el espectro, y guarda las mediciones de cada punto de la ruta para analizarlas después en el computador. También alimenta al acelerómetro IEPE. También se le llama «recolector de datos» o «colector de datos»."],
  "impedancia":["Alta impedancia","Señal que solo puede entregar una intensidad de corriente eléctrica muy pequeña: se deforma o se pierde apenas se conecta a un cable largo o a un instrumento común. Por eso el acelerómetro necesita preamplificador."],
  "cpm":["cpm","Ciclos por minuto. Es otra unidad de frecuencia: cpm = Hz × 60. En vibraciones se usa mucho porque se compara directo con las rpm de la máquina."],
  "esparrago":["Espárrago","Perno sin cabeza, roscado en ambos extremos. Un lado entra en la perforación roscada de la máquina y el otro en la base del acelerómetro."],
@@ -695,7 +695,7 @@ const TOUR=[
 
 const FIN_HTML=`<div class="paso-n">Recorrido completo</div><h2>Equipo liberado</h2>
   <p>Todos los controles quedaron libres: vuelve cuando quieras a probar combinaciones de sensor, sensibilidad, frecuencia y montaje.</p>
-  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se deciden. Más abajo queda abierta la ficha de consulta para repasar antes de la EVA3.</p>`;
+  <p>Abajo hay seis casos. Los dos primeros se calculan con lápiz; los otros cuatro se deciden. Más abajo queda abierta la ficha de consulta para repasar antes de la evaluación de la unidad.</p>`;
 
 /* =============== casos =============== */
 const FIG_OSC=(txt)=>`<svg viewBox="0 0 320 120"><rect x="1" y="1" width="318" height="118" rx="8" fill="#0a1410" stroke="#33393f"/>
@@ -930,7 +930,7 @@ function cierra(bien, html){
   v.innerHTML=html;
   if(bien){ score++; $('rScore').textContent=score; }
   $('rNext').style.display = iC<CASOS.length-1 ? '' : 'none';
-  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la EVA3"}.</div>`;
+  if(iC===CASOS.length-1) v.innerHTML+=`<div class="calc" style="margin-top:8px"><b style="color:var(--texto)">Serie terminada: ${score} de ${CASOS.length} correctos.</b> La ficha de consulta, más abajo, queda para repasar antes de ${typeof EVAL!=="undefined"?EVAL:"la evaluación de la unidad"}.</div>`;
 }
 /* Acepta 4,5 · 4.5 · 10.800 · 10800 · 10.800,5 (punto de miles a la chilena) */
 function parseNum(txt){
