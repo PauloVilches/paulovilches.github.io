@@ -199,7 +199,7 @@ const hid=f=>f.replace(/\.html$/,'').replace(/[^A-Za-z0-9-]/g,'-');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const row=x=>`<button class="it" type="button" data-f="${esc(x.f)}"><span>${esc(x.t)}</span><em class="${esc(x.k)}">${esc(x.k)}</em></button>`;
 $('grid').innerHTML=codes.map(c=>`<a class="app" href="#${c}" target="_blank" rel="noopener"><b>${esc(D.s[c])}</b><small>${D.m.filter(x=>x.c===c).length} recursos</small></a>`).join('');
-$('foot').textContent=`${D.m.length} recursos interactivos de libre acceso · creados en 2026 para mis cursos vespertinos en INACAP · recursos educativos abiertos, licencia CC BY-NC-SA 4.0`;
+$('foot').textContent=`${D.m.length} recursos interactivos de libre acceso · creados en 2026 para mis cursos vespertinos en INACAP · recursos educativos abiertos, licencia CC BY-NC-ND 4.0`;
 function show(id){for(const s of ['home','subj','view'])$(s).hidden=s!==id;document.body.style.overflow=id==='view'?'hidden':''}
 function home(){document.title='Paulo Vilches Kirmaÿr · Docente e instructor técnico automotriz';show('home');$('vf').src='about:blank'}
 function subj(c){

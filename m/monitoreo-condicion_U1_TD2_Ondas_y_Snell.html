@@ -366,7 +366,7 @@ footer{margin-top:34px; padding-top:20px; border-top:1px solid var(--line); colo
 </div>
 
 <footer class="pieStd">
-  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank">Licencia CC BY-NC-ND 4.0</a></p>
   <p>Monitoreo de Condición en Maquinaria II · Unidad 1 · Trabajo Dirigido N.º 2</p>
   <details><summary>Fuentes y notas</summary>
     <p>Velocidades y densidades de acero al carbono, aluminio, cobre y acrílico a temperatura ambiente. Son valores de trabajo para esta guía; en un ensayo real se calibra sobre un bloque patrón del mismo material.</p>
@@ -1245,7 +1245,7 @@ function generaPDFtd(){
     else {const t=c.querySelector('textarea');if(t&&t.value.trim()){r=t.value.trim();col=[0,0,0];}}
     salto(14);tx('Pregunta '+q.n+' ('+(q.t==='alt'?'alternativa':q.t==='num'?'cálculo':'desarrollo')+')',10,true);
     tx(c.querySelector('.q-txt').textContent,9.5);tx('Respuesta: '+r,9.5,false,col);y+=1.5;});
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(__L('TD2 · '+'Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia CC BY-NC-SA 4.0' +' · página '+i+' de '+n),M,292);doc.setTextColor(0);}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(__L('TD2 · '+'Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia CC BY-NC-ND 4.0' +' · página '+i+' de '+n),M,292);doc.setTextColor(0);}
   const g=(v('tdG')||'grupo').normalize('NFD').replace(/[^A-Za-z0-9]/g,'');
   __entregaPDF(doc,'TD2_Grupo'+g+'.pdf','pdfTd');
 }

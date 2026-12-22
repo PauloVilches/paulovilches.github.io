@@ -621,7 +621,7 @@ select,input[type=text]{width:100%; background:var(--surface-2); color:var(--ink
 </section>
 
 <footer class="pieStd">
-  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank">Licencia CC BY-NC-SA 4.0</a></p>
+  <p><b>Autor: Paulo Vilches</b>, docente, con la asistencia de Claude (IA de Anthropic) · 2026 · <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank">Licencia CC BY-NC-ND 4.0</a></p>
   <p>Gestión de Riesgos del Área de Trabajo · Unidad 2 · Sesión 11</p>
   <details><summary>Fuentes y notas</summary>
     <p class="pt">Fuentes</p>
@@ -1213,7 +1213,7 @@ function generaPDFmx(){
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(__L('Gestión de Riesgos del Área de Trabajo · Matriz de aspectos e impactos ambientales'),14,16);
   const filas=[...document.querySelectorAll('#mx tbody tr')].map(tr=>[...tr.querySelectorAll('td')].slice(0,10).map(td=>{const e=td.querySelector('input,select');return __L(e?e.value:td.textContent.trim());}));
   doc.autoTable({head:[['Tarea','Aspecto','Impacto','Factor','Alcance','F','S','Legal','Signif.','Medida propuesta']],body:filas,startY:22,theme:'grid',styles:{fontSize:8,cellPadding:1.5,overflow:'linebreak'},headStyles:{fillColor:[60,60,60]},margin:{left:14,right:14}});
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(__L('Matriz de aspectos e impactos · '+'Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia CC BY-NC-SA 4.0'+' · página '+i+' de '+n),14,203);doc.setTextColor(0);}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(__L('Matriz de aspectos e impactos · '+'Autor: Paulo Vilches, docente, con la asistencia de Claude (IA de Anthropic) · Licencia CC BY-NC-ND 4.0'+' · página '+i+' de '+n),14,203);doc.setTextColor(0);}
   __entregaPDF(doc,'Matriz_aspectos_impactos.pdf','pdfMx');
 }
 
